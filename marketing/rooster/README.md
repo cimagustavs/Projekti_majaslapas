@@ -18,3 +18,4 @@ The plan is the same idea as Grilvista's, adjusted for tourists: English first, 
 - [ ] Is The Rooster the same place as Pētergailis, or separate? Web search finds only Pētergailis ("rooster" in Latvian) in Old Town.
 - [ ] Their logo file, the exact address and the booking system (for the booking link).
 - [ ] Ask at the meeting: joint posts with The Crust, yes or no?
+- [ ] Mention TripAdvisor at the meeting (left out of the documents on purpose; Google only).
