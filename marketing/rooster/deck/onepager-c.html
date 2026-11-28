@@ -33,8 +33,8 @@ html[lang='lv'] [data-l='en'], html[lang='en'] [data-l='lv'] { display: none !im
 .photos span { position: absolute; left: 2.4mm; bottom: 2.2mm; z-index: 2; font-size: 5.8pt; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
 
 /* right */
-.main { padding: 13mm 15mm 11mm 12mm; display: flex; flex-direction: column; }
-.block + .block { margin-top: 12mm; }
+.main { padding: 13mm 15mm 11mm 12mm; display: flex; flex-direction: column; justify-content: space-between; }
+
 .head { display: flex; align-items: baseline; gap: 3mm; padding-bottom: 2.4mm; border-bottom: 0.3mm solid var(--ink); margin-bottom: 3.6mm; }
 .head i { font-style: normal; font-family: Fraunces, Georgia, serif; font-size: 12pt; color: var(--accent); }
 .head h2 { font-size: 18pt; }
@@ -55,7 +55,7 @@ html[lang='lv'] [data-l='en'], html[lang='en'] [data-l='lv'] { display: none !im
 .nums div:first-child b { color: var(--accent); }
 .nums span span { display: block; margin-top: 1.4mm; font-size: 8.2pt; line-height: 1.3; color: var(--muted); }
 
-footer { margin-top: auto; background: var(--dark); color: #eef1f8; border-radius: 3mm; padding: 5mm 6mm; display: flex; justify-content: space-between; align-items: center; gap: 5mm; }
+footer { background: var(--dark); color: #eef1f8; border-radius: 3mm; padding: 5mm 6mm; display: flex; justify-content: space-between; align-items: center; gap: 5mm; }
 footer h2 { font-size: 13pt; }
 footer h2 .soft { color: #a2acc0; font-weight: 400; }
 .cta { display: inline-flex; align-items: center; height: 9.5mm; padding: 0 5mm; border-radius: 2.2mm; background: linear-gradient(180deg, #7aaaf0, #4f8be9); color: #05070c; font-weight: 700; font-size: 9.6pt; white-space: nowrap; }
@@ -80,11 +80,11 @@ footer h2 .soft { color: #a2acc0; font-weight: 400; }
       <div class="head"><i>01</i><h2 class="serif"><span data-l="lv">Ko varam filmēt</span><span data-l="en">What we could film</span></h2></div>
       <div class="ideas">
         <div><b><span data-l="lv">Ēdiens tuvplānā</span><span data-l="en">Food, up close</span></b><p><span data-l="lv">Kadri, kas liek apstāties un saglabāt.</span><span data-l="en">Shots that make people stop and save.</span></p></div>
-        <div><b><span data-l="lv">Tirdziņa stends</span><span data-l="en">The market stand</span></b><p><span data-l="lv">Īsi video no Doma laukuma decembrī.</span><span data-l="en">Short videos from Dome Square in December.</span></p></div>
+        <div><b><span data-l="lv">Tirdziņa stends</span><span data-l="en">The market stand</span></b><p><span data-l="lv">Īsi video no Doma laukuma.</span><span data-l="en">Short videos from Dome Square.</span></p></div>
         <div><b><span data-l="lv">Aiz virtuves durvīm</span><span data-l="en">Behind the kitchen door</span></b><p><span data-l="lv">Kā top jūsu ēdieni, 30 sekundēs.</span><span data-l="en">How your dishes are made, in 30 seconds.</span></p></div>
-        <div><b><span data-l="lv">Viesi nogaršo</span><span data-l="en">Guests taste it</span></b><p><span data-l="lv">Tūristi no dažādām valstīm, pirmais kumoss.</span><span data-l="en">Tourists from different countries, first bite.</span></p></div>
-        <div><b><span data-l="lv">Vecrīga 30 sekundēs</span><span data-l="en">Old Town in 30 seconds</span></b><p><span data-l="lv">Ceļš no Doma laukuma līdz jūsu durvīm.</span><span data-l="en">The walk from Dome Square to your door.</span></p></div>
-        <div><b><span data-l="lv">Virālie āķi</span><span data-l="en">Viral hooks</span></b><p><span data-l="lv">Trendi un pirmās 2 sekundes, kas liek noskatīties līdz galam.</span><span data-l="en">Trends and a first 2 seconds that keep people watching to the end.</span></p></div>
+        <div><b><span data-l="lv">Viesi nogaršo</span><span data-l="en">Guests taste it</span></b><p><span data-l="lv">Tūristu pirmais kumoss.</span><span data-l="en">A tourist's first bite.</span></p></div>
+        <div><b><span data-l="lv">Vecrīga 30 sekundēs</span><span data-l="en">Old Town in 30 seconds</span></b><p><span data-l="lv">No Doma laukuma līdz jūsu durvīm.</span><span data-l="en">From Dome Square to your door.</span></p></div>
+        <div><b><span data-l="lv">Virālie āķi</span><span data-l="en">Viral hooks</span></b><p><span data-l="lv">Trendi un āķis pirmajās 2 sekundēs.</span><span data-l="en">Trends and a hook in the first 2 seconds.</span></p></div>
       </div>
       <p class="note"><span class="k"><span data-l="lv">Tie ir piemēri.</span><span data-l="en">These are examples.</span></span> <span data-l="lv">Stilu izvēlamies kopā ar jums. Ja jums ir sava ideja, filmējam to.</span><span data-l="en">We choose the style together with you. If you have your own idea, we film that.</span></p>
     </div>

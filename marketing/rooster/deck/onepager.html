@@ -21,7 +21,7 @@ html[lang='lv'] [data-l='en'], html[lang='en'] [data-l='lv'] { display: none !im
 .serif { font-family: Fraunces, Georgia, serif; font-weight: 600; letter-spacing: -0.01em; line-height: 1.14; }
 .soft { color: var(--muted); font-weight: 400; }
 .label { font-size: 7.4pt; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--subtle); }
-.rule { display: flex; align-items: center; gap: 3mm; margin-bottom: 4mm; }
+.rule { display: flex; align-items: center; gap: 3mm; margin-bottom: 1mm; }
 .rule::after { content: ''; flex: 1; height: 0.25mm; background: var(--line-2); }
 
 /* hero */
@@ -31,7 +31,7 @@ html[lang='lv'] [data-l='en'], html[lang='en'] [data-l='lv'] { display: none !im
 h1 { font-size: 31pt; }
 .lede { margin-top: 6mm; font-size: 11pt; line-height: 1.55; color: var(--muted); max-width: 98mm; }
 .lede b { color: var(--fg); font-weight: 600; }
-.phones { position: relative; height: 86mm; }
+.phones { position: relative; height: 80mm; }
 .phone { position: absolute; width: 31mm; height: 63mm; border-radius: 5mm; padding: 1mm; background: linear-gradient(145deg, #2d3342, #0c0f15 45%, #1b202b); }
 .phone .scr { position: relative; width: 100%; height: 100%; border-radius: 4.2mm; overflow: hidden; background: #111 center / cover; }
 .phone .scr::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgb(0 0 0 / 0.75)); }
@@ -39,17 +39,17 @@ h1 { font-size: 31pt; }
 .phone > span { position: absolute; left: 2.6mm; bottom: 2.6mm; z-index: 2; font-size: 6pt; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
 
 /* ideas: editorial numbered list, no boxes */
-.ideas { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10mm; }
-.idea { display: grid; grid-template-columns: 8mm 1fr; gap: 1mm; padding: 3.2mm 0; border-top: 0.25mm solid var(--line); }
-.idea:nth-child(-n+2) { border-top: 0; padding-top: 0; }
+.ideas { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10mm; margin-top: -1.1mm; }
+.idea { display: grid; grid-template-columns: 8mm 1fr; gap: 1mm; padding: 3.2mm 0; border-bottom: 0.25mm solid var(--line); }
+.idea:nth-last-child(-n+2) { border-bottom: 0; }
 .idea i { font-style: normal; font-family: Fraunces, Georgia, serif; font-size: 11pt; color: var(--accent); line-height: 1.3; }
 .idea b { display: block; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 12pt; line-height: 1.3; }
 .idea p { margin-top: 0.8mm; font-size: 8.8pt; line-height: 1.45; color: var(--muted); }
-.note { margin-top: 4mm; font-size: 9.6pt; line-height: 1.5; color: var(--fg); }
+.note { margin-top: 3mm; font-size: 9.6pt; line-height: 1.5; color: var(--fg); }
 .note .k { color: var(--gold); font-weight: 700; }
 
 /* how */
-.how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; }
+.how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; margin-top: 3mm; }
 .how div { border-top: 0.5mm solid var(--accent); padding-top: 3mm; }
 .how div:nth-child(2) { border-color: rgb(110 161 237 / 0.6); }
 .how div:nth-child(3) { border-color: rgb(110 161 237 / 0.35); }
@@ -59,14 +59,14 @@ h1 { font-size: 31pt; }
 .where b { color: var(--fg); font-weight: 600; }
 
 /* numbers */
-.nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5mm; }
+.nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5mm; margin-top: 3mm; }
 .nums b { display: block; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 24pt; line-height: 1; letter-spacing: -0.01em; }
 .nums div:first-child b { color: var(--accent); }
 .nums span span { display: block; margin-top: 1.6mm; font-size: 8.4pt; line-height: 1.35; color: var(--muted); }
 
-section { margin-top: 7.6mm; }
+section { margin-top: 8mm; }
 
-footer { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; padding-top: 6mm; border-top: 0.25mm solid var(--line-2); }
+footer { margin-bottom: 0; display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; padding-top: 6mm; border-top: 0.25mm solid var(--line-2); }
 footer h2 { font-size: 16pt; max-width: 112mm; }
 .cta { display: inline-flex; align-items: center; height: 11mm; padding: 0 6mm; border-radius: 2.6mm; background: linear-gradient(180deg, #7aaaf0, #4f8be9); color: #05070c; font-weight: 700; font-size: 10.4pt; white-space: nowrap; }
 .who { margin-top: 2.2mm; text-align: right; font-size: 8.4pt; color: var(--muted); }
@@ -92,11 +92,11 @@ footer h2 { font-size: 16pt; max-width: 112mm; }
     <div class="rule label"><span data-l="lv">Ko varam filmēt</span><span data-l="en">What we could film</span></div>
     <div class="ideas">
       <div class="idea"><i>01</i><div><b><span data-l="lv">Ēdiens tuvplānā</span><span data-l="en">Food, up close</span></b><p><span data-l="lv">Kadri, kas liek apstāties un saglabāt.</span><span data-l="en">Shots that make people stop and save.</span></p></div></div>
-      <div class="idea"><i>02</i><div><b><span data-l="lv">Tirdziņa stends</span><span data-l="en">The market stand</span></b><p><span data-l="lv">Īsi video no Doma laukuma decembrī.</span><span data-l="en">Short videos from Dome Square in December.</span></p></div></div>
+      <div class="idea"><i>02</i><div><b><span data-l="lv">Tirdziņa stends</span><span data-l="en">The market stand</span></b><p><span data-l="lv">Īsi video no Doma laukuma.</span><span data-l="en">Short videos from Dome Square.</span></p></div></div>
       <div class="idea"><i>03</i><div><b><span data-l="lv">Aiz virtuves durvīm</span><span data-l="en">Behind the kitchen door</span></b><p><span data-l="lv">Kā top jūsu ēdieni, 30 sekundēs.</span><span data-l="en">How your dishes are made, in 30 seconds.</span></p></div></div>
-      <div class="idea"><i>04</i><div><b><span data-l="lv">Viesi nogaršo</span><span data-l="en">Guests taste it</span></b><p><span data-l="lv">Tūristi no dažādām valstīm, pirmais kumoss.</span><span data-l="en">Tourists from different countries, first bite.</span></p></div></div>
-      <div class="idea"><i>05</i><div><b><span data-l="lv">Vecrīga 30 sekundēs</span><span data-l="en">Old Town in 30 seconds</span></b><p><span data-l="lv">Ceļš no Doma laukuma līdz jūsu durvīm.</span><span data-l="en">The walk from Dome Square to your door.</span></p></div></div>
-      <div class="idea"><i>06</i><div><b><span data-l="lv">Virālie āķi</span><span data-l="en">Viral hooks</span></b><p><span data-l="lv">Trendi un pirmās 2 sekundes, kas liek noskatīties līdz galam.</span><span data-l="en">Trends and a first 2 seconds that keep people watching to the end.</span></p></div></div>
+      <div class="idea"><i>04</i><div><b><span data-l="lv">Viesi nogaršo</span><span data-l="en">Guests taste it</span></b><p><span data-l="lv">Tūristu pirmais kumoss.</span><span data-l="en">A tourist's first bite.</span></p></div></div>
+      <div class="idea"><i>05</i><div><b><span data-l="lv">Vecrīga 30 sekundēs</span><span data-l="en">Old Town in 30 seconds</span></b><p><span data-l="lv">No Doma laukuma līdz jūsu durvīm.</span><span data-l="en">From Dome Square to your door.</span></p></div></div>
+      <div class="idea"><i>06</i><div><b><span data-l="lv">Virālie āķi</span><span data-l="en">Viral hooks</span></b><p><span data-l="lv">Trendi un āķis pirmajās 2 sekundēs.</span><span data-l="en">Trends and a hook in the first 2 seconds.</span></p></div></div>
     </div>
     <p class="note"><span class="k"><span data-l="lv">Tie ir piemēri.</span><span data-l="en">These are examples.</span></span> <span data-l="lv">Stilu izvēlamies kopā ar jums. Ja jums ir sava ideja, filmējam to.</span><span data-l="en">We choose the style together with you. If you have your own idea, we film that.</span></p>
   </section>
@@ -121,6 +121,7 @@ footer h2 { font-size: 16pt; max-width: 112mm; }
     </div>
   </section>
 
+  <div style="flex:1;min-height:8mm"></div>
   <footer>
     <h2 class="serif"><span data-l="lv">Parādīsim idejas klātienē. <span class="soft">Bez saistībām.</span></span><span data-l="en">Let us show you in person. <span class="soft">No commitment.</span></span></h2>
     <div><span class="cta"><span data-l="lv">Satiekamies →</span><span data-l="en">Let's meet →</span></span><p class="who">Kārlis &amp; Gustavs · kagus.eu</p></div>
