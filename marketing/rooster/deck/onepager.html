@@ -27,7 +27,7 @@ html[lang='lv'] [data-l='en'], html[lang='en'] [data-l='lv'] { display: none !im
 /* hero */
 .brand { font-size: 8pt; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
 .brand em { font-style: normal; color: var(--gold); }
-.hero { display: grid; grid-template-columns: 1fr 70mm; gap: 4mm; margin-top: 9mm; min-height: 84mm; }
+.hero { display: grid; grid-template-columns: 1fr 70mm; gap: 4mm; margin-top: 9mm; min-height: 80mm; }
 h1 { font-size: 31pt; }
 .lede { margin-top: 6mm; font-size: 11pt; line-height: 1.55; color: var(--muted); max-width: 98mm; }
 .lede b { color: var(--fg); font-weight: 600; }
@@ -61,7 +61,9 @@ h1 { font-size: 31pt; }
 /* numbers */
 .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5mm; margin-top: 3mm; }
 .nums b { display: block; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 24pt; line-height: 1; letter-spacing: -0.01em; }
-.nums div:first-child b { color: var(--accent); }
+.nums .only b { color: var(--gold); }
+.nums .only b small { font-family: Manrope, sans-serif; font-size: 8pt; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; margin-right: 1.6mm; vertical-align: 0.25em; }
+.nums .only span span { color: inherit; }
 .nums span span { display: block; margin-top: 1.6mm; font-size: 8.4pt; line-height: 1.35; color: var(--muted); }
 
 section { margin-top: 8mm; }
@@ -117,7 +119,7 @@ footer h2 { font-size: 16pt; max-width: 112mm; }
       <div><b>15–30</b><span><span data-l="lv">video</span><span data-l="en">videos</span></span></div>
       <div><b>30–60</b><span><span data-l="lv">publikācijas IG un TikTok</span><span data-l="en">posts on IG and TikTok</span></span></div>
       <div><b>2–4</b><span><span data-l="lv">filmēšanas reizes</span><span data-l="en">shoots</span></span></div>
-      <div><b>5 min</b><span><span data-l="lv">jūsu laiks nedēļā</span><span data-l="en">of your time a week</span></span></div>
+      <div class="only"><b><small><span data-l="lv">tikai</span><span data-l="en">only</span></small>5 min</b><span><span data-l="lv">jūsu laiks nedēļā. Pārējo darām mēs.</span><span data-l="en">of your time a week. We do the rest.</span></span></div>
     </div>
   </section>
 

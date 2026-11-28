@@ -50,7 +50,9 @@ hr { border: 0; height: 0.3mm; background: var(--ink); margin: 7mm 0 5mm; }
 .where b { color: var(--ink); }
 .nums { margin-top: 3mm; display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 5mm; }
 .nums b { display: block; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 22pt; line-height: 1; }
-.nums div:first-child b { color: var(--accent); }
+.nums .only b { color: var(--gold); }
+.nums .only b small { font-family: Manrope, sans-serif; font-size: 8pt; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; margin-right: 1.6mm; vertical-align: 0.25em; }
+.nums .only span span { color: inherit; }
 .nums span span { display: block; margin-top: 1.2mm; font-size: 8.2pt; color: var(--muted); }
 
 footer { margin-top: auto; padding-top: 6mm; position: relative; top: 0; border-top: 0.3mm solid var(--ink); display: flex; justify-content: space-between; align-items: center; gap: 8mm; }
@@ -99,7 +101,7 @@ footer h2 { font-size: 15pt; }
           <div><b>15–30</b><span><span data-l="lv">video</span><span data-l="en">videos</span></span></div>
           <div><b>30–60</b><span><span data-l="lv">publikācijas IG un TikTok</span><span data-l="en">posts on IG and TikTok</span></span></div>
           <div><b>2–4</b><span><span data-l="lv">filmēšanas reizes</span><span data-l="en">shoots</span></span></div>
-          <div><b>5 min</b><span><span data-l="lv">jūsu laiks nedēļā</span><span data-l="en">of your time a week</span></span></div>
+          <div class="only"><b><small><span data-l="lv">tikai</span><span data-l="en">only</span></small>5 min</b><span><span data-l="lv">jūsu laiks nedēļā. Pārējo darām mēs.</span><span data-l="en">of your time a week. We do the rest.</span></span></div>
         </div>
       </div>
     </div>
