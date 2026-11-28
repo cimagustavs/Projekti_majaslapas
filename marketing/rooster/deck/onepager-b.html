@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<title>The Rooster × kagus.eu (B)</title>
+<!-- Layout B: light, magazine style. A strip of the three real photos on top, serif headline under it.
+     Same content as onepager.html. Latvian by default, ?lang=en for English. -->
+<style>
+@import url(fonts/fonts.css);
+@page { size: A4; margin: 0; }
+:root { --paper: #f6f1e8; --ink: #14110f; --muted: #5e564e; --subtle: #8a8076; --line: #1411101f; --accent: #2f5fb3; --gold: #a8792a; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 210mm; height: 297mm; background: var(--paper); color: var(--ink); font-family: Manrope, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+html[lang='lv'] [data-l='en'], html[lang='en'] [data-l='lv'] { display: none !important; }
+.page { position: relative; width: 210mm; height: 297mm; overflow: hidden; display: flex; flex-direction: column; }
+.serif { font-family: Fraunces, Georgia, serif; font-weight: 600; letter-spacing: -0.01em; line-height: 1.14; }
+.soft { color: var(--muted); font-weight: 400; }
+.label { font-size: 7.2pt; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--subtle); }
+
+/* photo strip */
+.strip { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 1.6mm; height: 82mm; padding: 1.6mm 1.6mm 0; }
+.strip div { position: relative; background: center / cover; overflow: hidden; }
+.strip div::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 60%, rgb(0 0 0 / 0.55)); }
+.strip span { position: absolute; left: 3.4mm; bottom: 3mm; z-index: 2; color: #fff; font-size: 6.8pt; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; }
+
+.body { flex: 1; display: flex; flex-direction: column; padding: 9mm 16mm 11mm; }
+.mast { display: flex; justify-content: space-between; align-items: baseline; }
+.mast b { font-size: 8pt; letter-spacing: 0.2em; text-transform: uppercase; }
+.mast em { font-style: normal; color: var(--gold); }
+h1 { margin-top: 5mm; font-size: 30pt; max-width: 165mm; }
+.lede { margin-top: 4mm; font-size: 10.6pt; line-height: 1.55; color: var(--muted); max-width: 150mm; }
+.lede b { color: var(--ink); font-weight: 700; }
+
+hr { border: 0; height: 0.3mm; background: var(--ink); margin: 7mm 0 5mm; }
+
+.ideas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4.5mm 7mm; margin-top: 3.6mm; }
+.ideas div i { font-style: normal; font-family: Fraunces, Georgia, serif; font-size: 10pt; color: var(--gold); }
+.ideas div b { display: block; margin-top: 0.6mm; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 12pt; line-height: 1.25; }
+.ideas div p { margin-top: 0.8mm; font-size: 8.6pt; line-height: 1.45; color: var(--muted); }
+.note { margin-top: 4.4mm; font-size: 9.4pt; color: var(--ink); }
+.note .k { font-weight: 700; color: var(--accent); }
+
+.lower { display: grid; grid-template-columns: 1.15fr 1fr; gap: 10mm; margin-top: 7mm; }
+.how { margin-top: 3mm; display: grid; gap: 2.6mm; }
+.how > div { display: grid; grid-template-columns: 7mm 1fr; align-items: baseline; }
+.how i { font-style: normal; font-family: Fraunces, Georgia, serif; font-size: 13pt; color: var(--accent); }
+.how b { font-size: 10pt; font-weight: 700; }
+.how p { font-size: 8.6pt; line-height: 1.4; color: var(--muted); margin-top: 0.4mm; }
+.where { margin-top: 3.6mm; font-size: 8.6pt; color: var(--muted); }
+.where b { color: var(--ink); }
+.nums { margin-top: 3mm; display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 5mm; }
+.nums b { display: block; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 22pt; line-height: 1; }
+.nums div:first-child b { color: var(--accent); }
+.nums span span { display: block; margin-top: 1.2mm; font-size: 8.2pt; color: var(--muted); }
+
+footer { margin-top: auto; padding-top: 6mm; border-top: 0.3mm solid var(--ink); display: flex; justify-content: space-between; align-items: center; gap: 8mm; }
+footer h2 { font-size: 15pt; }
+.cta { display: inline-flex; align-items: center; height: 10.5mm; padding: 0 6mm; border-radius: 99mm; background: var(--ink); color: var(--paper); font-weight: 700; font-size: 10pt; white-space: nowrap; }
+.who { margin-top: 1.8mm; text-align: right; font-size: 8.2pt; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="strip">
+    <div style="background-image:url(../plan/frame-1.jpg)"><span data-l="lv">Restorāns</span><span data-l="en">Restaurant</span></div>
+    <div style="background-image:url(../plan/frame-2.jpg)"><span data-l="lv">Skatlogs</span><span data-l="en">Window</span></div>
+    <div style="background-image:url(../plan/frame-3.jpg)"><span data-l="lv">Tirdziņš</span><span data-l="en">Market</span></div>
+  </div>
+  <div class="body">
+    <div class="mast"><b>kagus.eu &nbsp;×&nbsp; <em>The Rooster</em></b><span class="label">Instagram · TikTok</span></div>
+    <h1 class="serif"><span data-l="lv">Lai Vecrīgā jūs atrod telefonā, <span class="soft">pirms atrod uz ielas.</span></span><span data-l="en">Be found on the phone <span class="soft">before you're found on the street.</span></span></h1>
+    <p class="lede"><span data-l="lv">Tūrists izvēlas, kur ēst, stāvot uz Doma laukuma ar telefonu rokā. <b>Mēs veidojam un vadām The Rooster Instagram un TikTok</b>, filmējam paši, un jūs vadāt restorānu.</span><span data-l="en">A tourist picks where to eat standing on Dome Square, phone in hand. <b>We create and run The Rooster's Instagram and TikTok</b>, film it ourselves, and you run the restaurant.</span></p>
+
+    <hr>
+    <div class="label"><span data-l="lv">Ko varam filmēt</span><span data-l="en">What we could film</span></div>
+    <div class="ideas">
+      <div><i>01</i><b><span data-l="lv">Ēdiens tuvplānā</span><span data-l="en">Food, up close</span></b><p><span data-l="lv">Kadri, kas liek apstāties un saglabāt.</span><span data-l="en">Shots that make people stop and save.</span></p></div>
+      <div><i>02</i><b><span data-l="lv">Tirdziņa stends</span><span data-l="en">The market stand</span></b><p><span data-l="lv">Īsi video no Doma laukuma decembrī.</span><span data-l="en">Short videos from Dome Square in December.</span></p></div>
+      <div><i>03</i><b><span data-l="lv">Aiz virtuves durvīm</span><span data-l="en">Behind the kitchen door</span></b><p><span data-l="lv">Kā top jūsu ēdieni, 30 sekundēs.</span><span data-l="en">How your dishes are made, in 30 seconds.</span></p></div>
+      <div><i>04</i><b><span data-l="lv">Viesi nogaršo</span><span data-l="en">Guests taste it</span></b><p><span data-l="lv">Tūristi no dažādām valstīm, pirmais kumoss.</span><span data-l="en">Tourists from different countries, first bite.</span></p></div>
+      <div><i>05</i><b><span data-l="lv">Vecrīga 30 sekundēs</span><span data-l="en">Old Town in 30 seconds</span></b><p><span data-l="lv">Ceļš no Doma laukuma līdz jūsu durvīm.</span><span data-l="en">The walk from Dome Square to your door.</span></p></div>
+      <div><i>06</i><b><span data-l="lv">Atbildes kadrā</span><span data-l="en">Answers on camera</span></b><p><span data-l="lv">„Kur paēst Vecrīgā?” Atbildam ar video.</span><span data-l="en">"Where to eat in Old Town?" We answer with a video.</span></p></div>
+    </div>
+    <p class="note"><span class="k"><span data-l="lv">Tie ir piemēri.</span><span data-l="en">These are examples.</span></span> <span data-l="lv">Stilu izvēlamies kopā ar jums. Ja jums ir sava ideja, filmējam to.</span><span data-l="en">We choose the style together with you. If you have your own idea, we film that.</span></p>
+
+    <div class="lower">
+      <div>
+        <div class="label"><span data-l="lv">Kā tas strādā</span><span data-l="en">How it works</span></div>
+        <div class="how">
+          <div><i>1</i><div><b><span data-l="lv">Filmējam pie jums</span><span data-l="en">We film at your place</span></b><p><span data-l="lv">2–3 stundas, 2–4 reizes mēnesī.</span><span data-l="en">2–3 hours, 2–4 times a month.</span></p></div></div>
+          <div><i>2</i><div><b><span data-l="lv">Jūs apstiprināt</span><span data-l="en">You approve</span></b><p><span data-l="lv">Reizi nedēļā, 5 minūtes telefonā.</span><span data-l="en">Once a week, 5 minutes on your phone.</span></p></div></div>
+          <div><i>3</i><div><b><span data-l="lv">Mēs publicējam</span><span data-l="en">We post</span></b><p><span data-l="lv">Un atbildam uz komentāriem un ziņām.</span><span data-l="en">And reply to comments and messages.</span></p></div></div>
+        </div>
+        <p class="where"><b>Instagram · TikTok · Google Maps.</b> <span data-l="lv">QR uz galdiem Google atsauksmēm.</span><span data-l="en">QR on tables for Google reviews.</span></p>
+      </div>
+      <div>
+        <div class="label"><span data-l="lv">Katru mēnesi</span><span data-l="en">Every month</span></div>
+        <div class="nums">
+          <div><b>15–30</b><span><span data-l="lv">video</span><span data-l="en">videos</span></span></div>
+          <div><b>30–60</b><span><span data-l="lv">publikācijas IG un TikTok</span><span data-l="en">posts on IG and TikTok</span></span></div>
+          <div><b>2–4</b><span><span data-l="lv">filmēšanas reizes</span><span data-l="en">shoots</span></span></div>
+          <div><b>1</b><span><span data-l="lv">atskaite ar skaitļiem</span><span data-l="en">report with the numbers</span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <h2 class="serif"><span data-l="lv">Parādīsim idejas klātienē. <span class="soft">Bez saistībām.</span></span><span data-l="en">Let us show you in person. <span class="soft">No commitment.</span></span></h2>
+      <div><span class="cta"><span data-l="lv">Satiekamies →</span><span data-l="en">Let's meet →</span></span><p class="who">Kārlis &amp; Gustavs · kagus.eu</p></div>
+    </footer>
+  </div>
+</div>
+<script>if (location.search.includes('lang=en')) document.documentElement.lang = 'en';</script>
+</body>
+</html>
