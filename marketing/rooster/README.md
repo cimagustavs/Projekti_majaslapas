@@ -11,6 +11,8 @@ The plan is the same idea as Grilvista's, adjusted for tourists: English first, 
 
 - `deck/deck.html`: the kagus.eu-style deck (7 slides, 16:9), built around the "One Bite of Riga" series. LV by default, `?lang=en` for English. `node marketing/rooster/deck/export.mjs` writes `rooster-deck-lv.pdf`, `rooster-deck-en.pdf` and slide previews. This replaces the one-page plans as the main pitch.
 
+- `deck/onepager.html`: the same content on one A4 page in the kagus.eu style, for sending before the meeting. `node marketing/rooster/deck/export-onepager.mjs` writes `rooster-1lapa-lv.pdf` and `rooster-1lapa-en.pdf`.
+
 ## Open
 
 - [ ] Is The Rooster the same place as Pētergailis, or separate? Web search finds only Pētergailis ("rooster" in Latvian) in Old Town.
