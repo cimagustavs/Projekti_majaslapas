@@ -15,6 +15,7 @@ main { flex: 1 1 auto; min-height: 0; }
 header, footer { flex: none; }
 .big { font-family: Anton, Impact, sans-serif; text-transform: uppercase; letter-spacing: 0.005em; line-height: 0.95; font-weight: 400; }
 html[lang='lv'] [data-l='en'], html[lang='en'] [data-l='lv'] { display: none !important; }
+h1.big { line-height: 1.12; }  /* room for the macrons on Ā, Ī, Ū */
 
 header { background: var(--wood); color: #fff; padding: 9mm 14mm 8mm; position: relative; overflow: hidden; }
 header::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, rgb(217 173 91 / 0.14) 1.2px, transparent 1.7px) 0 0 / 12px 12px; pointer-events: none; }
@@ -23,7 +24,7 @@ header::after { content: ''; position: absolute; inset: 0; background: radial-gr
 .logo { width: 19mm; height: 19mm; border-radius: 50%; background: url(../assets/logo.png) center / cover; box-shadow: 0 0 0 1.4mm #fff; flex: none; }
 .x { font-size: 13pt; font-weight: 700; opacity: 0.9; }
 .top .from { margin-left: auto; text-align: right; font-size: 9pt; opacity: 0.9; line-height: 1.35; }
-h1 { position: relative; z-index: 1; margin-top: 4.5mm; font-size: 32pt; line-height: 1.04; }
+h1 { position: relative; z-index: 1; margin-top: 4.5mm; font-size: 32pt; line-height: 1.13; }
 h1 .soft { color: var(--gold); }
 .lede { position: relative; z-index: 1; margin-top: 3mm; max-width: 150mm; font-size: 10.6pt; color: #fff; opacity: 0.95; }
 
@@ -91,7 +92,7 @@ footer { margin: 4mm 14mm 8mm; padding-top: 4mm; border-top: 0.4mm solid var(--l
       <span class="x">× kagus.eu</span>
       <span class="from"><span data-l="lv">Sagatavots The Rooster<br>2026. gada novembris</span><span data-l="en">Prepared for The Rooster<br>November 2026</span></span>
     </div>
-    <h1 class="big"><span data-l="lv">Instagram un TikTok.<br><span class="soft">Pirmās 90 dienas.</span></span><span data-l="en">Instagram and TikTok.<br><span class="soft">The first 90 days.</span></span></h1>
+    <h1 class="big"><span data-l="lv">Instagram un TikTok.<br><span class="soft">Lai jūs atrod Vecrīgā.</span></span><span data-l="en">Instagram and TikTok.<br><span class="soft">So Old Town finds you.</span></span></h1>
     <p class="lede"><span data-l="lv">Vecrīgā katru dienu garām iet tūristi un rīdzinieki. Mēs parūpēsimies, lai viņi The Rooster ierauga jau telefonā, pirms vēl ir pie jūsu durvīm.</span><span data-l="en">Old Town is full of tourists and locals walking past every day. We make sure they see The Rooster on their phone before they reach your door.</span></p>
   </header>
 
@@ -115,7 +116,7 @@ footer { margin: 4mm 14mm 8mm; padding-top: 4mm; border-top: 0.4mm solid var(--l
         <div class="steps">
           <div class="step"><span class="n">01</span><strong><span data-l="lv">Konti gatavi 1 dienā</span><span data-l="en">Accounts live in 1 day</span></strong><span><span data-l="lv">Izveidojam The Rooster Instagram un TikTok: bio, adrese, darba laiks, ēdienkarte, rezervāciju saite.</span><span data-l="en">We set up The Rooster on Instagram and TikTok: bio, address, hours, menu, booking link.</span></span></div>
           <div class="step"><span class="n">02</span><strong><span data-l="lv">Filmējam pie jums</span><span data-l="en">We film on site</span></strong><span><span data-l="lv">2–4 reizes mēnesī: restorāns, tirdziņa stends, ēdiens, viesi, mēs kadrā.</span><span data-l="en">2–4 times a month: the restaurant, the market stand, the food, the guests, us on camera.</span></span></div>
-          <div class="step"><span class="n">03</span><strong><span data-l="lv">Kopā ar The Crust</span><span data-l="en">Together with The Crust</span></strong><span><span data-l="lv">Saskaņojam ar The Crust kontu: kopīgi posti un savstarpēja reklāma.</span><span data-l="en">We coordinate with The Crust's account: joint posts and cross-promotion.</span></span></div>
+          <div class="step"><span class="n">03</span><strong><span data-l="lv">Google un TripAdvisor kārtībā</span><span data-l="en">Google and TripAdvisor in order</span></strong><span><span data-l="lv">Sakārtojam profilus, bildes un darba laiku. QR uz galdiem, lai tūristi atstāj atsauksmes.</span><span data-l="en">We tidy up the listings, photos and hours, and put QR codes on tables so tourists leave reviews.</span></span></div>
           <div class="step"><span class="n">04</span><strong><span data-l="lv">Angliski tūristiem</span><span data-l="en">English for tourists</span></strong><span><span data-l="lv">Video un subtitri angliski, arī latviski un krieviski pēc vēlēšanās.</span><span data-l="en">Videos and captions in English, plus Latvian and Russian if you like.</span></span></div>
           <div class="step wide"><span class="n">05</span><strong><span data-l="lv">Vadām kontus jūsu vietā</span><span data-l="en">We run the accounts for you</span></strong><span><span data-l="lv">Publicējam, atbildam uz komentāriem un ziņām. Jūs reizi nedēļā apstiprināt plānu, un viss.</span><span data-l="en">We post and answer comments and messages. You approve the plan once a week, and that's it.</span></span></div>
         </div>
@@ -155,10 +156,10 @@ footer { margin: 4mm 14mm 8mm; padding-top: 4mm; border-top: 0.4mm solid var(--l
         <ul>
           <li><span data-l="lv">Vieta katrā video: Vecrīga, Doma laukums</span><span data-l="en">Location on every video: Old Town, Dome Square</span></li>
           <li><span data-l="lv">#oldtownriga, #rigachristmasmarket, lai atrod tūristi</span><span data-l="en">#oldtownriga, #rigachristmasmarket, so tourists find you</span></li>
-          <li><span data-l="lv">QR uz galdiem un pie stenda: Google un TripAdvisor</span><span data-l="en">QR on tables and at the stand: Google and TripAdvisor</span></li>
+          <li><span data-l="lv">Viesu stāstus pārpublicējam un saglabājam</span><span data-l="en">Guest stories reposted and kept</span></li>
           <li><span data-l="lv">Ielūdzam Rīgas ceļojumu un ēdiena blogerus</span><span data-l="en">Riga travel and food bloggers invited</span></li>
           <li><span data-l="lv">Labākos video rādām cilvēkiem, kas tagad ir Rīgā</span><span data-l="en">Best videos shown to people who are in Riga right now</span></li>
-          <li><span data-l="lv">Kopīgi konkursi ar The Crust</span><span data-l="en">Joint giveaways with The Crust</span></li>
+          <li><span data-l="lv">Konkurss: „Atzīmē draugu, laimē vakariņas divatā”</span><span data-l="en">Giveaway: "Tag a friend, win dinner for two"</span></li>
         </ul>
       </div>
     </aside>

@@ -15,6 +15,7 @@ main { flex: 1 1 auto; min-height: 0; }
 header, footer { flex: none; }
 .big { font-family: Anton, Impact, sans-serif; text-transform: uppercase; letter-spacing: 0.005em; line-height: 0.95; font-weight: 400; }
 html[lang='lv'] [data-l='en'], html[lang='en'] [data-l='lv'] { display: none !important; }
+h1.big { line-height: 1.12; }  /* room for the macrons on Ā, Ī, Ū */
 
 header { background: var(--red); color: #fff; padding: 9mm 14mm 8mm; position: relative; overflow: hidden; }
 header::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, rgb(255 255 255 / 0.1) 1.2px, transparent 1.7px) 0 0 / 12px 12px; pointer-events: none; }
@@ -90,8 +91,8 @@ footer { margin: 4mm 14mm 8mm; padding-top: 4mm; border-top: 0.4mm solid var(--l
       <span class="x">× kagus.eu</span>
       <span class="from"><span data-l="lv">Sagatavots Grilvista<br>2026. gada novembris</span><span data-l="en">Prepared for Grilvista<br>November 2026</span></span>
     </div>
-    <h1 class="big"><span data-l="lv">Instagram un TikTok.<br><span class="soft">Pirmās 90 dienas.</span></span><span data-l="en">Instagram and TikTok.<br><span class="soft">The first 90 days.</span></span></h1>
-    <p class="lede"><span data-l="lv">Jūs esat atvērušies, tagad par to jāuzzina visai Rīgai. Mēs uzņemamies Instagram un TikTok, lai jūs varat cept vistas.</span><span data-l="en">You're open. Now all of Riga needs to know. We take over Instagram and TikTok, so you can focus on the chicken.</span></p>
+    <h1 class="big"><span data-l="lv">Instagram un TikTok.<br><span class="soft">Lai par jums uzzina visa Rīga.</span></span><span data-l="en">Instagram and TikTok.<br><span class="soft">So all of Riga knows you.</span></span></h1>
+    <p class="lede"><span data-l="lv">Jūs esat atvērušies. Mēs uzņemamies Instagram un TikTok, lai jūs varat cept vistas.</span><span data-l="en">You're open. We take over Instagram and TikTok, so you can focus on the chicken.</span></p>
   </header>
 
   <main>

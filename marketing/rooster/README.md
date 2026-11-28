@@ -2,7 +2,7 @@
 
 The Rooster is a restaurant in Riga Old Town, near Dome Square. It has a new stand at the Christmas market. The owner is Sandis, who also owns The Crust (@the.crust.riga). His wife runs The Crust's Instagram. The Rooster has no Instagram or TikTok yet. Shaun, our agent, introduced him on 25 Nov 2026.
 
-The plan is the same idea as Grilvista's, adjusted for tourists: English first, Old Town and Christmas-market formats, Google and TripAdvisor reviews, and cross-promotion with The Crust. There is no price in it; price is discussed at the meeting.
+The plan is the same idea as Grilvista's, adjusted for tourists: English first, Old Town and Christmas-market formats, and Google and TripAdvisor reviews. The Crust is left out of the plan on purpose: ask Sandis at the meeting whether joint posts with The Crust are welcome, because his wife runs that account. There is no price and no fixed term in it (no "90 days"); both are discussed at the meeting.
 
 ## Files
 
@@ -13,4 +13,4 @@ The plan is the same idea as Grilvista's, adjusted for tourists: English first, 
 
 - [ ] Is The Rooster the same place as Pētergailis, or separate? Web search finds only Pētergailis ("rooster" in Latvian) in Old Town.
 - [ ] Their logo file, the exact address and the booking system (for the booking link).
-- [ ] How to work alongside The Crust's account without stepping on his wife's toes.
+- [ ] Ask at the meeting: joint posts with The Crust, yes or no?
