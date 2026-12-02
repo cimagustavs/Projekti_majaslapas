@@ -22,6 +22,8 @@ What the agent already promised them:
   - four AI illustrations of food and the room. They are not their food.
   - Anton and Figtree fonts (OFL).
 
+- `deck/onepager.html`: the improved one-pager in the same layout as The Rooster's (dark, Fraunces + Manrope, ideas as examples, "only 5 min"), for walking Rainis through at the meeting. `node marketing/grilvista/deck/export.mjs` writes `grilvista-1lapa-lv.pdf` and `grilvista-1lapa-en.pdf` (flat images, safe on iPhone). It replaces `plan/` as the version to show.
+
 ## Open before sending
 
 - [x] No price in the PDF. Price is discussed in person at the meeting, to judge his response.

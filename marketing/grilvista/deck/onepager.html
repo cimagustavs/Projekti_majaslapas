@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<title>Grilvista × kagus.eu</title>
+<!-- Grilvista one-pager in the same layout as marketing/rooster/deck/onepager.html (layout A), for walking through at the meeting. Its only job is to get the meeting:
+     a clear promise, a few example ideas (not one concept to accept or reject), how it works, what you get.
+     Latvian by default, ?lang=en for English. Exported by export-onepager.mjs. -->
+<style>
+@import url(../../rooster/deck/fonts/fonts.css);
+@page { size: A4; margin: 0; }
+:root { --bg: #05070c; --line: #ffffff17; --line-2: #ffffff2a; --fg: #eef1f8; --muted: #a2acc0; --subtle: #7f8aa3; --accent: #6ea1ed; --gold: #ff6a5c; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 210mm; height: 297mm; background: var(--bg); color: var(--fg); font-family: Manrope, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+html[lang='lv'] [data-l='en'], html[lang='en'] [data-l='lv'] { display: none !important; }
+.page { position: relative; width: 210mm; height: 297mm; overflow: hidden; padding: 14mm 16mm 12mm; display: flex; flex-direction: column; }
+.page::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(55% 32% at 86% 13%, rgb(28 58 112 / 0.85), transparent 72%), radial-gradient(40% 20% at 10% 100%, rgb(217 173 91 / 0.08), transparent 70%); }
+.page > * { position: relative; z-index: 1; }
+
+.serif { font-family: Fraunces, Georgia, serif; font-weight: 600; letter-spacing: -0.01em; line-height: 1.14; }
+.soft { color: var(--muted); font-weight: 400; }
+.label { font-size: 7.4pt; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--subtle); }
+.rule { display: flex; align-items: center; gap: 3mm; margin-bottom: 1mm; }
+.rule::after { content: ''; flex: 1; height: 0.25mm; background: var(--line-2); }
+
+/* hero */
+.brand { font-size: 8pt; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+.brand em { font-style: normal; color: var(--gold); }
+.hero { display: grid; grid-template-columns: 1fr 70mm; gap: 4mm; margin-top: 9mm; min-height: 80mm; }
+h1 { font-size: 31pt; }
+.lede { margin-top: 6mm; font-size: 11pt; line-height: 1.55; color: var(--muted); max-width: 98mm; }
+.lede b { color: var(--fg); font-weight: 600; }
+.phones { position: relative; height: 80mm; }
+.phone { position: absolute; width: 31mm; height: 63mm; border-radius: 5mm; padding: 1mm; background: linear-gradient(145deg, #2d3342, #0c0f15 45%, #1b202b); }
+.phone .scr { position: relative; width: 100%; height: 100%; border-radius: 4.2mm; overflow: hidden; background: #111 center / cover; }
+.phone .scr::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgb(0 0 0 / 0.75)); }
+.phone .isl { position: absolute; top: 1.6mm; left: 50%; width: 9mm; height: 2.5mm; margin-left: -4.5mm; border-radius: 1.4mm; background: #000; z-index: 2; }
+.illu { display: block; margin-top: 3mm; font-size: 7.2pt; color: var(--subtle); }
+.phone > span { position: absolute; left: 2.6mm; bottom: 2.6mm; z-index: 2; font-size: 6pt; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
+
+/* ideas: editorial numbered list, no boxes */
+.ideas { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10mm; margin-top: -1.1mm; }
+.idea { display: grid; grid-template-columns: 8mm 1fr; gap: 1mm; padding: 3.2mm 0; border-bottom: 0.25mm solid var(--line); }
+.idea:nth-last-child(-n+2) { border-bottom: 0; }
+.idea i { font-style: normal; font-family: Fraunces, Georgia, serif; font-size: 11pt; color: var(--accent); line-height: 1.3; }
+.idea b { display: block; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 12pt; line-height: 1.3; }
+.idea p { margin-top: 0.8mm; font-size: 8.8pt; line-height: 1.45; color: var(--muted); }
+.note { margin-top: 3mm; font-size: 9.6pt; line-height: 1.5; color: var(--fg); }
+.note .k { color: var(--gold); font-weight: 700; }
+
+/* how */
+.how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; margin-top: 3mm; }
+.how div { border-top: 0.5mm solid var(--accent); padding-top: 3mm; }
+.how div:nth-child(2) { border-color: rgb(110 161 237 / 0.6); }
+.how div:nth-child(3) { border-color: rgb(110 161 237 / 0.35); }
+.how b { display: block; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 13pt; }
+.how p { margin-top: 1.4mm; font-size: 8.8pt; line-height: 1.45; color: var(--muted); }
+.where { margin-top: 4mm; font-size: 8.8pt; color: var(--muted); }
+.where b { color: var(--fg); font-weight: 600; }
+
+/* numbers */
+.nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5mm; margin-top: 3mm; }
+.nums b { display: block; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 24pt; line-height: 1; letter-spacing: -0.01em; }
+.nums .only b { color: var(--gold); }
+.nums .only b small { font-family: Manrope, sans-serif; font-size: 8pt; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; margin-right: 1.6mm; vertical-align: 0.25em; }
+.nums .only span span { color: inherit; }
+.nums span span { display: block; margin-top: 1.6mm; font-size: 8.4pt; line-height: 1.35; color: var(--muted); }
+
+section { margin-top: 8mm; }
+
+footer { margin-bottom: 0; display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; padding-top: 6mm; border-top: 0.25mm solid var(--line-2); }
+footer h2 { font-size: 16pt; max-width: 112mm; }
+.cta { display: inline-flex; align-items: center; height: 11mm; padding: 0 6mm; border-radius: 2.6mm; background: linear-gradient(180deg, #7aaaf0, #4f8be9); color: #05070c; font-weight: 700; font-size: 10.4pt; white-space: nowrap; }
+.who { margin-top: 2.2mm; text-align: right; font-size: 8.4pt; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="brand">kagus.eu &nbsp;×&nbsp; <em>Grilvista</em></div>
+
+  <div class="hero">
+    <div>
+      <h1 class="serif"><span data-l="lv">Rīga jau runā par jūsu vistu. <span class="soft">Parūpēsimies, lai to dzird visi.</span></span><span data-l="en">Riga is talking about your chicken. <span class="soft">Let's get everyone listening.</span></span></h1>
+      <p class="lede"><span data-l="lv">Viesi jau liek stāstus par Grilvista. <b>Mēs veidojam un vadām jūsu Instagram un TikTok</b>, filmējam paši, un jūs varat cept vistas.<small class="illu">Bildes ir ilustrācija. Video būs ar jūsu ēdienu.</small></span><span data-l="en">Guests are already posting stories about Grilvista. <b>We create and run your Instagram and TikTok</b>, film it ourselves, and you can focus on the chicken.<small class="illu">The photos are illustrations. The videos will show your food.</small></span></p>
+    </div>
+    <div class="phones">
+      <div class="phone" style="left:0;top:16mm;transform:rotate(-7deg)"><div class="isl"></div><div class="scr" style="background-image:url(../assets/skin.png)"></div><span data-l="lv">Kraukšķis</span><span data-l="en">The crunch</span></div>
+      <div class="phone" style="left:20mm;top:4mm;z-index:2;transform:rotate(1deg)"><div class="isl"></div><div class="scr" style="background-image:url(../assets/plate.png)"></div><span data-l="lv">Šķīvis</span><span data-l="en">The plate</span></div>
+      <div class="phone" style="right:-2mm;top:20mm;transform:rotate(8deg)"><div class="isl"></div><div class="scr" style="background-image:url(../assets/rotisserie.png)"></div><span data-l="lv">Grils</span><span data-l="en">The grill</span></div>
+    </div>
+  </div>
+
+  <section>
+    <div class="rule label"><span data-l="lv">Ko varam filmēt</span><span data-l="en">What we could film</span></div>
+    <div class="ideas">
+      <div class="idea"><i>01</i><div><b><span data-l="lv">Kraukšķa tests</span><span data-l="en">The crunch test</span></b><p><span data-l="lv">Kumoss tuvplānā, ar skaņu.</span><span data-l="en">A close-up bite, with the sound.</span></p></div></div>
+      <div class="idea"><i>02</i><div><b><span data-l="lv">„Uzmini cenu”</span><span data-l="en">"Guess the price"</span></b><p><span data-l="lv">Kurš minēs tuvāk, tas ēd bez maksas.</span><span data-l="en">The closest guess eats for free.</span></p></div></div>
+      <div class="idea"><i>03</i><div><b><span data-l="lv">Akls tests uz ielas</span><span data-l="en">Blind street test</span></b><p><span data-l="lv">Garāmgājēji Valdemāra ielā garšo un min.</span><span data-l="en">Passers-by on Valdemāra iela taste and guess.</span></p></div></div>
+      <div class="idea"><i>04</i><div><b><span data-l="lv">Viena maiņa Grilvista</span><span data-l="en">One shift at Grilvista</span></b><p><span data-l="lv">Viens no mums aiz letes.</span><span data-l="en">One of us behind the counter.</span></p></div></div>
+      <div class="idea"><i>05</i><div><b><span data-l="lv">Rīgas jaunākā vista</span><span data-l="en">Riga's newest chicken</span></b><p><span data-l="lv">Nogaršojam un vērtējam no 1 līdz 10.</span><span data-l="en">We taste it and rate it out of 10.</span></p></div></div>
+      <div class="idea"><i>06</i><div><b><span data-l="lv">Virālie āķi</span><span data-l="en">Viral hooks</span></b><p><span data-l="lv">Trendi un āķis pirmajās 2 sekundēs.</span><span data-l="en">Trends and a hook in the first 2 seconds.</span></p></div></div>
+    </div>
+    <p class="note"><span class="k"><span data-l="lv">Tie ir piemēri.</span><span data-l="en">These are examples.</span></span> <span data-l="lv">Stilu izvēlamies kopā ar jums. Ja jums ir sava ideja, filmējam to.</span><span data-l="en">We choose the style together with you. If you have your own idea, we film that.</span></p>
+  </section>
+
+  <section>
+    <div class="rule label"><span data-l="lv">Kā tas strādā</span><span data-l="en">How it works</span></div>
+    <div class="how">
+      <div><b><span data-l="lv">Filmējam pie jums</span><span data-l="en">We film at your place</span></b><p><span data-l="lv">2–3 stundas, 2–4 reizes mēnesī. Netraucējam viesiem.</span><span data-l="en">2–3 hours, 2–4 times a month, without disturbing guests.</span></p></div>
+      <div><b><span data-l="lv">Jūs apstiprināt</span><span data-l="en">You approve</span></b><p><span data-l="lv">Reizi nedēļā, 5 minūtes telefonā.</span><span data-l="en">Once a week, 5 minutes on your phone.</span></p></div>
+      <div><b><span data-l="lv">Mēs publicējam</span><span data-l="en">We post</span></b><p><span data-l="lv">Atbildam uz komentāriem, katru mēnesi atskaite.</span><span data-l="en">We reply to comments and report every month.</span></p></div>
+    </div>
+    <p class="where"><b>Instagram · TikTok · Google Maps.</b> <span data-l="lv">Strādājam arī ar jūsu fotogrāfa materiālu. Balss latviski un angliski.</span><span data-l="en">We also work with your photographer's material. Voice-over in Latvian and English.</span></p>
+  </section>
+
+  <section>
+    <div class="rule label"><span data-l="lv">Katru mēnesi</span><span data-l="en">Every month</span></div>
+    <div class="nums">
+      <div><b>15–30</b><span><span data-l="lv">video</span><span data-l="en">videos</span></span></div>
+      <div><b>30–60</b><span><span data-l="lv">publikācijas IG un TikTok</span><span data-l="en">posts on IG and TikTok</span></span></div>
+      <div><b>2–4</b><span><span data-l="lv">filmēšanas reizes</span><span data-l="en">shoots</span></span></div>
+      <div class="only"><b><small><span data-l="lv">tikai</span><span data-l="en">only</span></small>5 min</b><span><span data-l="lv">jūsu laiks nedēļā. Pārējo darām mēs.</span><span data-l="en">of your time a week. We do the rest.</span></span></div>
+    </div>
+  </section>
+
+  <div style="flex:1;min-height:8mm"></div>
+  <footer>
+    <h2 class="serif"><span data-l="lv">Sāksim ar pirmo filmēšanu. <span class="soft">Kura diena jums der?</span></span><span data-l="en">Let's start with the first shoot. <span class="soft">Which day suits you?</span></span></h2>
+    <div><span class="cta"><span data-l="lv">Pirmā filmēšana →</span><span data-l="en">First shoot →</span></span><p class="who">Kārlis &amp; Gustavs · kagus.eu</p></div>
+  </footer>
+</div>
+<script>if (location.search.includes('lang=en')) document.documentElement.lang = 'en';</script>
+</body>
+</html>
