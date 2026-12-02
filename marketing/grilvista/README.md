@@ -24,6 +24,8 @@ What the agent already promised them:
 
 - `deck/onepager.html`: the improved one-pager in the same layout as The Rooster's (dark, Fraunces + Manrope, ideas as examples, "only 5 min"), for walking Rainis through at the meeting. `node marketing/grilvista/deck/export.mjs` writes `grilvista-1lapa-lv.pdf` and `grilvista-1lapa-en.pdf` (flat images, safe on iPhone). It replaces `plan/` as the version to show.
 
+- `scroll/index.html`: the plan as a scroll page for walking Rainis through it on a phone or laptop. A sticky phone plays each idea as a small reel while the list scrolls. LV/EN toggle. `python3 marketing/grilvista/scroll/bundle.py marketing/grilvista/scroll/grilvista-plans.html` builds one offline file (fonts and images inlined). `grilvista-plans-telefons.mp4` is a 30 s phone recording. Private: open it as a local file, do not publish.
+
 ## Open before sending
 
 - [x] No price in the PDF. Price is discussed in person at the meeting, to judge his response.

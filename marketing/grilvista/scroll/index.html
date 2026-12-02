@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Grilvista × kagus.eu</title>
+<!-- Scroll version of the Grilvista plan, for walking the owner through it on a phone or laptop.
+     Private pitch material: opened as a local file, never published.
+     Signature: a sticky phone that plays each idea as a little reel while the list scrolls past.
+     bundle.py inlines the fonts and images into one file. -->
+<style>
+@import url(../../rooster/deck/fonts/fonts.css);
+:root { --bg: #05070c; --bg-2: #0a0f1c; --line: #ffffff17; --line-2: #ffffff2a; --fg: #eef1f8; --muted: #a2acc0; --subtle: #7f8aa3; --accent: #6ea1ed; --red: #ff6a5c; --pad: clamp(20px, 5vw, 64px); }
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--bg); color: var(--fg); font-family: Manrope, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+body { overflow-x: clip; }
+html[lang='lv'] [data-l='en'], html[lang='en'] [data-l='lv'] { display: none !important; }
+.serif { font-family: Fraunces, Georgia, serif; font-weight: 600; letter-spacing: -0.01em; line-height: 1.14; }
+.soft { color: var(--muted); font-weight: 400; }
+.label { font-size: 12px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--subtle); }
+.wrap { width: min(1120px, 100%); margin: 0 auto; padding: 0 var(--pad); }
+
+/* top bar + progress */
+.bar { position: fixed; inset: 0 0 auto 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; padding: 14px var(--pad); background: linear-gradient(180deg, rgb(5 7 12 / 0.92), rgb(5 7 12 / 0)); }
+.bar .brand { font-size: 12px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+.bar .brand em { font-style: normal; color: var(--red); }
+.lang { min-width: 44px; min-height: 36px; border: 1px solid var(--line-2); border-radius: 10px; background: rgb(255 255 255 / 0.04); color: var(--fg); font: 700 12px Manrope, sans-serif; letter-spacing: 0.1em; cursor: pointer; }
+.progress { position: fixed; left: 0; top: 0; height: 3px; width: 100%; z-index: 21; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg, var(--accent), var(--red)); }
+
+/* hero */
+.hero { min-height: 100svh; display: grid; align-items: center; padding: 96px 0 56px; position: relative; overflow: hidden; }
+.hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(60% 45% at 80% 30%, rgb(28 58 112 / 0.8), transparent 70%); }
+.hero .wrap { position: relative; display: grid; gap: 40px; grid-template-columns: 1.1fr 0.9fr; align-items: center; }
+.hero h1 { font-size: clamp(40px, 6.4vw, 76px); }
+.hero .lede { margin-top: 24px; font-size: clamp(17px, 1.6vw, 20px); line-height: 1.55; color: var(--muted); max-width: 520px; }
+.hero .lede b { color: var(--fg); font-weight: 600; }
+.hint { margin-top: 36px; display: inline-flex; align-items: center; gap: 10px; font-size: 13px; color: var(--subtle); }
+.hint i { width: 22px; height: 34px; border: 1.5px solid var(--line-2); border-radius: 12px; position: relative; }
+.hint i::after { content: ''; position: absolute; left: 50%; top: 7px; width: 4px; height: 7px; margin-left: -2px; border-radius: 2px; background: var(--fg); animation: wheel 1.6s ease-in-out infinite; }
+@keyframes wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(10px); opacity: 0; } 100% { opacity: 0; } }
+.fan { position: relative; height: min(70vh, 560px); }
+.fan .phone { position: absolute; top: 50%; left: 50%; }
+.fan .phone:nth-child(1) { --r: -9deg; --x: -78%; }
+.fan .phone:nth-child(2) { --r: 0deg; --x: -50%; z-index: 2; }
+.fan .phone:nth-child(3) { --r: 9deg; --x: -22%; }
+.fan .phone { transform: translate(var(--x), -50%) rotate(var(--r)); transition: transform 1.1s cubic-bezier(.2,.8,.2,1), opacity 0.9s; }
+.pre .fan .phone { transform: translate(-50%, -40%) rotate(0deg); opacity: 0; }
+.ill { margin-top: 18px; font-size: 12px; color: var(--subtle); }
+
+/* phone */
+.phone { width: clamp(150px, 17vw, 230px); aspect-ratio: 9 / 19; border-radius: 34px; padding: 7px; background: linear-gradient(145deg, #2d3342, #0c0f15 45%, #1b202b); box-shadow: 0 30px 70px -30px rgb(73 134 233 / 0.55), 0 20px 50px -20px rgb(0 0 0 / 0.9); }
+.screen { position: relative; width: 100%; height: 100%; border-radius: 28px; overflow: hidden; background: #111; }
+.screen .shot { position: absolute; inset: -6%; background: center / cover; opacity: 0; transform: scale(1.08); transition: opacity 0.6s, transform 3.2s ease-out; }
+.screen .shot.on { opacity: 1; transform: scale(1); }
+.screen::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / 0.35), transparent 25%, transparent 55%, rgb(0 0 0 / 0.8)); pointer-events: none; }
+.isl { position: absolute; top: 9px; left: 50%; width: 30%; height: 18px; transform: translateX(-50%); border-radius: 10px; background: #000; z-index: 3; }
+.cap { position: absolute; left: 12px; right: 12px; bottom: 18px; z-index: 3; }
+.cap b { display: block; font-family: Fraunces, Georgia, serif; font-size: clamp(18px, 2vw, 24px); line-height: 1.1; }
+.cap span { display: block; margin-top: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--red); }
+.hook { position: absolute; left: 10px; right: 10px; top: 42px; z-index: 3; text-align: center; font-weight: 800; font-size: clamp(14px, 1.5vw, 17px); line-height: 1.2; padding: 6px 8px; border-radius: 8px; background: #fff; color: #000; transform: scale(0.9); opacity: 0; transition: transform 0.4s cubic-bezier(.3,1.6,.5,1), opacity 0.3s; }
+.hook.on { transform: scale(1); opacity: 1; }
+.rail { position: absolute; right: 8px; bottom: 120px; z-index: 3; display: grid; gap: 14px; }
+.rail i { width: 26px; height: 26px; border-radius: 50%; background: rgb(255 255 255 / 0.85); }
+.tbar { position: absolute; left: 12px; right: 12px; bottom: 8px; height: 3px; border-radius: 2px; background: rgb(255 255 255 / 0.25); z-index: 3; overflow: hidden; }
+.tbar::after { content: ''; position: absolute; inset: 0; background: #fff; transform-origin: left; transform: scaleX(var(--t, 0)); }
+
+/* section heads */
+section { position: relative; }
+.head { padding-top: 110px; padding-bottom: 32px; }
+.head h2 { margin-top: 14px; font-size: clamp(32px, 4.4vw, 52px); max-width: 760px; }
+.line { display: block; overflow: hidden; padding-bottom: 0.08em; }
+.line > span { display: inline-block; transform: translateY(105%); transition: transform 0.9s cubic-bezier(.2,.8,.2,1); }
+.in .line > span { transform: none; }
+.in .line:nth-child(2) > span { transition-delay: 0.1s; }
+
+/* ideas: sticky phone + list */
+.split { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 56px; }
+.stick { position: sticky; top: 12vh; height: 76vh; display: grid; place-items: center; }
+.list { padding: 8vh 0 24vh; }
+.idea { min-height: 52vh; display: grid; align-content: center; gap: 10px; opacity: 0.28; transition: opacity 0.5s; }
+.idea.on { opacity: 1; }
+.idea i { font-style: normal; font-family: Fraunces, Georgia, serif; font-size: 18px; color: var(--accent); }
+.idea h3 { font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.12; }
+.idea p { font-size: 18px; line-height: 1.55; color: var(--muted); max-width: 440px; }
+.note { margin: 0 0 40px; padding: 18px 20px; border-left: 3px solid var(--red); background: rgb(255 255 255 / 0.03); font-size: 17px; line-height: 1.55; max-width: 620px; }
+.note b { color: var(--red); }
+
+/* how: three steps along a line that fills while you scroll */
+.how { padding-bottom: 40px; }
+.steps { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; padding-top: 30px; }
+.steps::before, .steps::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--line-2); }
+.steps::after { background: linear-gradient(90deg, var(--accent), var(--red)); transform-origin: left; transform: scaleX(var(--fill, 0)); }
+.step { opacity: 0; transform: translateY(18px); transition: opacity 0.7s, transform 0.7s cubic-bezier(.2,.8,.2,1); }
+.in .step { opacity: 1; transform: none; }
+.in .step:nth-child(2) { transition-delay: 0.15s; } .in .step:nth-child(3) { transition-delay: 0.3s; }
+.step .n { font-family: Fraunces, Georgia, serif; font-size: 44px; color: var(--accent); line-height: 1; }
+.step h3 { margin-top: 14px; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 24px; }
+.step p { margin-top: 8px; font-size: 16px; line-height: 1.55; color: var(--muted); }
+.where { margin-top: 36px; font-size: 16px; color: var(--muted); line-height: 1.6; }
+.where b { color: var(--fg); }
+
+/* month */
+.nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.num { border-top: 1px solid var(--line-2); padding-top: 18px; }
+.num b { display: block; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: clamp(44px, 6vw, 72px); line-height: 1; }
+.num span { display: block; margin-top: 10px; font-size: 16px; color: var(--muted); }
+.only { margin-top: 70px; min-height: 60vh; display: grid; align-content: center; justify-items: start; }
+.only small { font-size: 14px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: var(--red); }
+.only .big { font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: clamp(96px, 18vw, 220px); line-height: 0.95; color: var(--red); letter-spacing: -0.02em; transform: scale(0.86); opacity: 0; transition: transform 1s cubic-bezier(.2,.8,.2,1), opacity 0.8s; }
+.in .only .big, .only.in .big { transform: none; opacity: 1; }
+.only p { margin-top: 14px; font-size: clamp(20px, 2.4vw, 28px); line-height: 1.4; }
+.only p span.soft { display: block; }
+
+/* close */
+.close { min-height: 90svh; display: grid; align-content: center; padding: 80px 0 60px; }
+.close h2 { font-size: clamp(36px, 5.4vw, 64px); max-width: 820px; }
+.cta { margin-top: 34px; display: inline-flex; align-items: center; gap: 10px; height: 58px; padding: 0 28px; border-radius: 14px; background: linear-gradient(180deg, #7aaaf0, #4f8be9); color: #05070c; font-weight: 800; font-size: 18px; }
+.who { margin-top: 18px; color: var(--muted); font-size: 15px; }
+.logo { width: 64px; height: 64px; border-radius: 50%; background: center / cover; box-shadow: 0 0 0 3px #fff; margin-bottom: 28px; }
+
+/* phone layout */
+@media (max-width: 820px) {
+  .hero .wrap { grid-template-columns: 1fr; gap: 10px; }
+  .fan { height: 360px; order: -1; margin-top: 10px; }
+  .phone { width: 148px; border-radius: 26px; padding: 5px; }
+  .screen { border-radius: 21px; }
+  .split { grid-template-columns: 1fr; gap: 0; }
+  .stick { top: 64px; height: 46vh; z-index: 2; background: linear-gradient(180deg, var(--bg) 85%, rgb(5 7 12 / 0)); }
+  .stick .phone { width: 150px; }
+  .list { padding-top: 2vh; }
+  .idea { min-height: 46vh; }
+  .steps { grid-template-columns: 1fr; gap: 28px; padding-top: 0; padding-left: 26px; }
+  .steps::before, .steps::after { left: 0; right: auto; top: 0; bottom: 0; width: 2px; height: auto; }
+  .steps::after { transform-origin: top; transform: scaleY(var(--fill, 0)); }
+  .nums { grid-template-columns: 1fr; gap: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .line > span, .step, .only .big { transform: none !important; opacity: 1 !important; }
+}
+</style>
+</head>
+<body class="pre">
+<div class="progress" id="progress"></div>
+<div class="bar"><span class="brand">kagus.eu &nbsp;×&nbsp; <em>Grilvista</em></span><button class="lang" id="lang" type="button" aria-label="English / Latviski">EN</button></div>
+
+<!-- 1 hero -->
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <h1 class="serif"><span data-l="lv">Rīga jau runā par jūsu vistu. <span class="soft">Parūpēsimies, lai to dzird visi.</span></span><span data-l="en">Riga is talking about your chicken. <span class="soft">Let's get everyone listening.</span></span></h1>
+      <p class="lede"><span data-l="lv">Viesi jau liek stāstus par Grilvista. <b>Mēs veidojam un vadām jūsu Instagram un TikTok</b>, filmējam paši, un jūs varat cept vistas.</span><span data-l="en">Guests are already posting stories about Grilvista. <b>We create and run your Instagram and TikTok</b>, film it ourselves, and you can focus on the chicken.</span></p>
+      <div class="hint"><i></i><span data-l="lv">Ritiniet uz leju</span><span data-l="en">Scroll down</span></div>
+    </div>
+    <div class="fan">
+      <div class="phone"><div class="screen"><div class="isl"></div><div class="shot on" style="background-image:url(img/skin.jpg)"></div></div></div>
+      <div class="phone"><div class="screen"><div class="isl"></div><div class="shot on" style="background-image:url(img/plate.jpg)"></div></div></div>
+      <div class="phone"><div class="screen"><div class="isl"></div><div class="shot on" style="background-image:url(img/rotisserie.jpg)"></div></div></div>
+    </div>
+  </div>
+</header>
+
+<!-- 2 ideas -->
+<section class="ideas" id="ideas">
+  <div class="wrap head reveal">
+    <span class="label"><span data-l="lv">Ko varam filmēt</span><span data-l="en">What we could film</span></span>
+    <h2 class="serif"><span class="line"><span data-l="lv">Seši piemēri.</span><span data-l="en">Six examples.</span></span><span class="line"><span class="soft" data-l="lv">Mēs paši kadrā.</span><span class="soft" data-l="en">With us on camera.</span></span></h2>
+  </div>
+  <div class="wrap split">
+    <div class="stick">
+      <div class="phone" id="reel">
+        <div class="screen">
+          <div class="isl"></div>
+          <div class="shot on" style="background-image:url(img/skin.jpg)"></div>
+          <div class="shot" style="background-image:url(img/plate.jpg)"></div>
+          <div class="shot" style="background-image:url(img/ambience.jpg)"></div>
+          <div class="shot" style="background-image:url(img/rotisserie.jpg)"></div>
+          <div class="hook on" id="hook"></div>
+          <div class="rail"><i></i><i></i><i></i></div>
+          <div class="cap"><b id="capT"></b><span id="capN"></span></div>
+          <div class="tbar" id="tbar"></div>
+        </div>
+      </div>
+    </div>
+    <div class="list">
+      <article class="idea" data-shot="0" data-hook-lv="Kraukšķ. 🔊" data-hook-en="Crunch. 🔊"><i>01</i><h3><span data-l="lv">Kraukšķa tests</span><span data-l="en">The crunch test</span></h3><p><span data-l="lv">Kumoss tuvplānā, ar skaņu. Īss, cilpā skatāms, ar trenda skaņu.</span><span data-l="en">A close-up bite, with the sound. Short, made to loop, with a trending sound.</span></p></article>
+      <article class="idea" data-shot="1" data-hook-lv="Cik maksā šis šķīvis?" data-hook-en="How much is this plate?"><i>02</i><h3><span data-l="lv">„Uzmini cenu”</span><span data-l="en">"Guess the price"</span></h3><p><span data-l="lv">Garāmgājēji min cenu. Kurš minēs tuvāk, tas ēd bez maksas.</span><span data-l="en">Passers-by guess the price. The closest guess eats for free.</span></p></article>
+      <article class="idea" data-shot="2" data-hook-lv="Grilēta vai fritēta?" data-hook-en="Grilled or fried?"><i>03</i><h3><span data-l="lv">Akls tests uz ielas</span><span data-l="en">Blind street test</span></h3><p><span data-l="lv">Valdemāra ielā cilvēki garšo ar aizvērtām acīm un min.</span><span data-l="en">People on Valdemāra iela taste with their eyes closed and guess.</span></p></article>
+      <article class="idea" data-shot="3" data-hook-lv="Mana pirmā maiņa pie grila" data-hook-en="My first shift at the grill"><i>04</i><h3><span data-l="lv">Viena maiņa Grilvista</span><span data-l="en">One shift at Grilvista</span></h3><p><span data-l="lv">Viens no mums aiz letes: pasūtījumi, grils, rinda.</span><span data-l="en">One of us behind the counter: orders, the grill, the rush.</span></p></article>
+      <article class="idea" data-shot="1" data-hook-lv="Rīgas jaunākā vista: 1–10?" data-hook-en="Riga's newest chicken: 1–10?"><i>05</i><h3><span data-l="lv">Rīgas jaunākā vista</span><span data-l="en">Riga's newest chicken</span></h3><p><span data-l="lv">Nogaršojam, reaģējam un vērtējam no 1 līdz 10.</span><span data-l="en">We taste it, react, and rate it out of 10.</span></p></article>
+      <article class="idea" data-shot="0" data-hook-lv="Neritini tālāk 👀" data-hook-en="Don't scroll past this 👀"><i>06</i><h3><span data-l="lv">Virālie āķi</span><span data-l="en">Viral hooks</span></h3><p><span data-l="lv">Trendi un āķis pirmajās 2 sekundēs, lai video noskatās līdz galam.</span><span data-l="en">Trends and a hook in the first 2 seconds, so people watch to the end.</span></p></article>
+    </div>
+  </div>
+  <div class="wrap"><p class="note"><b><span data-l="lv">Tie ir piemēri.</span><span data-l="en">These are examples.</span></b> <span data-l="lv">Stilu izvēlamies kopā ar jums. Ja jums ir sava ideja, filmējam to. Bildes šeit ir ilustrācija, video būs ar jūsu ēdienu.</span><span data-l="en">We choose the style together with you. If you have your own idea, we film that. The photos here are illustrations; the videos will show your food.</span></p></div>
+</section>
+
+<!-- 3 how -->
+<section class="how" id="how">
+  <div class="wrap head reveal">
+    <span class="label"><span data-l="lv">Kā tas strādā</span><span data-l="en">How it works</span></span>
+    <h2 class="serif"><span class="line"><span data-l="lv">Jūs gatavojat ēdienu.</span><span data-l="en">You cook.</span></span><span class="line"><span class="soft" data-l="lv">Mēs parūpējamies par pārējo.</span><span class="soft" data-l="en">We take care of the rest.</span></span></h2>
+  </div>
+  <div class="wrap reveal">
+    <div class="steps" id="steps">
+      <div class="step"><span class="n">1</span><h3><span data-l="lv">Filmējam pie jums</span><span data-l="en">We film at your place</span></h3><p><span data-l="lv">2–3 stundas, 2–4 reizes mēnesī, pusdienlaikā un vakarā. Netraucējam viesiem.</span><span data-l="en">2–3 hours, 2–4 times a month, at lunch and in the evening, without disturbing guests.</span></p></div>
+      <div class="step"><span class="n">2</span><h3><span data-l="lv">Jūs apstiprināt</span><span data-l="en">You approve</span></h3><p><span data-l="lv">Reizi nedēļā, 5 minūtes telefonā.</span><span data-l="en">Once a week, 5 minutes on your phone.</span></p></div>
+      <div class="step"><span class="n">3</span><h3><span data-l="lv">Mēs publicējam</span><span data-l="en">We post</span></h3><p><span data-l="lv">Instagram un TikTok, atbildam uz komentāriem, katru mēnesi atskaite.</span><span data-l="en">Instagram and TikTok; we reply to comments and report every month.</span></p></div>
+    </div>
+    <p class="where"><b>Instagram · TikTok · Google Maps.</b> <span data-l="lv">Strādājam arī ar jūsu fotogrāfa materiālu. Balss latviski un angliski.</span><span data-l="en">We also work with your photographer's material. Voice-over in Latvian and English.</span></p>
+  </div>
+</section>
+
+<!-- 4 month -->
+<section class="month" id="month">
+  <div class="wrap head reveal">
+    <span class="label"><span data-l="lv">Katru mēnesi</span><span data-l="en">Every month</span></span>
+  </div>
+  <div class="wrap">
+    <div class="nums">
+      <div class="num"><b>15–30</b><span><span data-l="lv">video</span><span data-l="en">videos</span></span></div>
+      <div class="num"><b>30–60</b><span><span data-l="lv">publikācijas Instagram un TikTok</span><span data-l="en">posts on Instagram and TikTok</span></span></div>
+      <div class="num"><b>2–4</b><span><span data-l="lv">filmēšanas reizes pie jums</span><span data-l="en">shoots at your place</span></span></div>
+    </div>
+    <div class="only reveal">
+      <small><span data-l="lv">Jūsu laiks nedēļā: tikai</span><span data-l="en">Your time a week: only</span></small>
+      <div class="big">5 min</div>
+      <p><span data-l="lv">Pārējo darām mēs.</span><span data-l="en">We do the rest.</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 close -->
+<section class="close">
+  <div class="wrap reveal">
+    <div class="logo" style="background-image:url(img/logo.png)"></div>
+    <h2 class="serif"><span class="line"><span data-l="lv">Sāksim ar pirmo filmēšanu.</span><span data-l="en">Let's start with the first shoot.</span></span><span class="line"><span class="soft" data-l="lv">Kura diena jums der?</span><span class="soft" data-l="en">Which day suits you?</span></span></h2>
+    <span class="cta"><span data-l="lv">Pirmā filmēšana →</span><span data-l="en">First shoot →</span></span>
+    <p class="who">Kārlis &amp; Gustavs · kagus.eu</p>
+  </div>
+</section>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const L = () => document.documentElement.lang;
+
+  // language toggle
+  $('#lang').addEventListener('click', () => {
+    document.documentElement.lang = L() === 'lv' ? 'en' : 'lv';
+    $('#lang').textContent = L() === 'lv' ? 'EN' : 'LV';
+    setIdea(current, true);
+  });
+  if (location.search.includes('lang=en')) { document.documentElement.lang = 'en'; $('#lang').textContent = 'LV'; }
+
+  // hero phones fan out after load
+  requestAnimationFrame(() => setTimeout(() => document.body.classList.remove('pre'), reduce ? 0 : 150));
+
+  // reveal sections once
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.25 });
+  $$('.reveal').forEach((el) => io.observe(el));
+
+  // sticky phone plays the idea in view
+  const ideas = $$('.idea'), shots = $$('#reel .shot'), hook = $('#hook');
+  let current = -1;
+  function setIdea(i, force) {
+    if (i === current && !force) return;
+    current = i;
+    const el = ideas[i];
+    ideas.forEach((x, k) => x.classList.toggle('on', k === i));
+    shots.forEach((s, k) => s.classList.toggle('on', k === +el.dataset.shot));
+    hook.classList.remove('on');
+    hook.textContent = el.dataset['hook' + (L() === 'lv' ? 'Lv' : 'En')];
+    void hook.offsetWidth; hook.classList.add('on');
+    $('#capT').textContent = el.querySelector(`h3 [data-l="${L()}"]`).textContent;
+    $('#capN').textContent = '@grilvista · ' + el.querySelector('i').textContent;
+  }
+  setIdea(0);
+
+  // scroll-linked: progress bar, active idea, reel timeline, steps line
+  const steps = $('#steps'), tbar = $('#tbar'), prog = $('#progress');
+  let ticking = false;
+  function onScroll() {
+    ticking = false;
+    const h = document.documentElement.scrollHeight - innerHeight;
+    prog.style.transform = `scaleX(${Math.min(1, scrollY / h)})`;
+    // the idea whose centre is closest to 55% of the viewport
+    let best = 0, bestD = Infinity;
+    ideas.forEach((el, k) => { const r = el.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - innerHeight * 0.55); if (d < bestD) { bestD = d; best = k; } });
+    setIdea(best);
+    const r = ideas[best].getBoundingClientRect();
+    tbar.style.setProperty('--t', Math.min(1, Math.max(0, (innerHeight * 0.8 - r.top) / (r.height + innerHeight * 0.3))).toFixed(3));
+    const s = steps.getBoundingClientRect();
+    steps.style.setProperty('--fill', Math.min(1, Math.max(0, (innerHeight * 0.85 - s.top) / (s.height + innerHeight * 0.25))).toFixed(3));
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  addEventListener('resize', onScroll);
+  onScroll();
+})();
+</script>
+</body>
+</html>
