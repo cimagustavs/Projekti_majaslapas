@@ -102,7 +102,9 @@ function render(t) {
   ring.style.boxShadow = `0 0 0 ${2 + near * 2}px rgb(110 161 237 / ${0.25 * near * (1 - seg(t, 7, 7.4))})`;
 
   // countdown 180 → 001, faster towards the end, then gone
-  const c = Math.max(1, Math.round(180 - 179 * Math.pow(seg(t, 0.2, COUNT_END), 0.85)));
+  // the number changes once per video frame, so the motion blur never smears it
+  const tf = Math.floor(t * 30) / 30;
+  const c = Math.max(1, Math.round(180 - 179 * Math.pow(seg(tf, 0.2, COUNT_END), 0.85)));
   $('#count').textContent = String(c).padStart(3, '0');
   $('#count').style.color = c <= 30 ? '#6ea1ed' : '';
   show($('#hud'), seg(t, 0.15, 0.5) * (1 - seg(t, 7.15, 7.35)), 8);

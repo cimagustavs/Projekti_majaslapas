@@ -87,7 +87,9 @@ function render(t) {
   $('#ghost').style.transform = `translateY(${(1 - gk) * -20}px)`;
 
   // countdown 7.00 → 0.01
-  const left = Math.max(0.01, 7 * (1 - seg(t, 0.2, COUNT_END)));
+  // the number changes once per video frame, so the motion blur never smears it
+  const tf = Math.floor(t * 30) / 30;
+  const left = Math.max(0.01, 7 * (1 - seg(tf, 0.2, COUNT_END)));
   $('#count').textContent = left.toFixed(2);
   $('#count').style.color = left < 1 ? '#6ea1ed' : '';
   show($('#hud'), seg(t, 0.15, 0.5) * (1 - seg(t, 7.15, 7.35)), 8);
