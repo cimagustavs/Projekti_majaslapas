@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="lv" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>kagus.eu: Balons</title>
+    <!-- Hook reel "Balons" (15 s, 1080×1920). A glossy blue balloon inflates while a pin creeps towards it
+         and a countdown runs out; at 0.00 nothing happens. The lines name it (7 seconds is how long a
+         client decides to stay), then the pin goes in and the pop cuts to the kagus.eu outro.
+         The 3D layer is three.js drawn from timeline time; text lives in compositions/. -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #05070c; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #05070c; }
+      #bg-glow { position: absolute; inset: 0; z-index: 0;
+        background: radial-gradient(52% 30% at 50% 32%, rgb(32 66 128 / 0.85), transparent 72%); }
+      #stage { position: absolute; inset: 0; z-index: 1; }
+      #gl { position: absolute; inset: 0; width: 1080px; height: 1920px; display: block; }
+      #flash { position: absolute; left: 540px; top: 620px; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; z-index: 2;
+        background: radial-gradient(circle, rgb(220 235 255 / 0.95) 0%, rgb(110 161 237 / 0.5) 30%, transparent 62%); }
+      #vignette { position: absolute; inset: 0; z-index: 49; pointer-events: none;
+        background: radial-gradient(120% 80% at 50% 45%, transparent 55%, rgb(0 0 0 / 0.6) 100%); }
+      #grain-wrap { position: absolute; inset: 0; z-index: 50; overflow: hidden; pointer-events: none; }
+      #grain { position: absolute; inset: -120px; opacity: 0.08; mix-blend-mode: overlay;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='440' height='440'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.45' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="16" data-width="1080" data-height="1920">
+      <div id="bg-glow" data-layout-ignore></div>
+      <div id="stage" data-layout-ignore><canvas id="gl" width="1080" height="1920"></canvas></div>
+      <div id="flash" data-layout-ignore></div>
+
+      <div id="text" data-composition-id="text" data-composition-src="compositions/text.html"
+        data-start="0" data-duration="13.3" data-track-index="1" data-track-kind="graphics"
+        data-width="1080" data-height="1920" style="z-index: 5"></div>
+
+      <div id="outro" data-composition-id="outro" data-composition-src="compositions/outro.html"
+        data-start="13.3" data-duration="2.7" data-track-index="1" data-track-kind="graphics"
+        data-width="1080" data-height="1920" style="z-index: 6"></div>
+
+      <div id="vignette" data-layout-ignore></div>
+      <div id="grain-wrap" data-layout-ignore><div id="grain"></div></div>
+
+      <!-- synthesised in sound.py next to this file, loudness-normalised to -14 LUFS -->
+      <audio id="sound" class="clip" src="assets/sound.wav" data-start="0" data-duration="16" data-track-index="5" data-volume="1"></audio>
+    </div>
+
+    <script>
+      // Timing shared with the 3D module and sound.py
+      window.BALONS = { COUNT_END: 7.0, JAB: 13.18, POP: 13.3 };
+      const B = window.BALONS;
+      const scene3d = { render: null, t: 0 };
+      window.__balons = scene3d;
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady["main"] = new Promise((resolve) => { scene3d.ready = resolve; });
+
+      const tl = gsap.timeline({ paused: true });
+      const grain = document.getElementById("grain");
+      const clock = { t: 0 };
+      tl.fromTo(clock, { t: 0 }, {
+        t: 16, duration: 16, ease: "none",
+        onUpdate() {
+          scene3d.t = clock.t;
+          if (scene3d.render) scene3d.render(clock.t);
+          const n = Math.floor(clock.t * 30);
+          gsap.set(grain, { x: ((n * 73) % 240) - 120, y: ((n * 151) % 240) - 120 });
+        },
+      }, 0);
+
+      // the glow behind the balloon swells as it inflates, and dies with the pop
+      tl.fromTo("#bg-glow", { opacity: 0.55 }, { opacity: 1, duration: B.COUNT_END, ease: "power2.in" }, 0);
+      tl.fromTo("#bg-glow", { opacity: 1 }, { opacity: 0.6, duration: 0.5, ease: "power2.out", immediateRender: false }, B.POP);
+      // the pop: a flash and a short hard shake
+      tl.fromTo("#flash", { opacity: 0, scale: 0.25 }, { opacity: 0, scale: 0.25, duration: 0.01 }, 0);
+      tl.fromTo("#flash", { opacity: 1, scale: 0.3 }, { opacity: 0, scale: 1.5, duration: 0.32, ease: "power2.out", immediateRender: false }, B.POP);
+      tl.fromTo("#stage", { x: 0, y: 0 }, {
+        keyframes: [{ x: 14, y: -10 }, { x: -12, y: 8 }, { x: 8, y: 6 }, { x: -4, y: -3 }, { x: 0, y: 0 }],
+        duration: 0.22, ease: "none", immediateRender: false,
+      }, B.POP);
+      window.__timelines["main"] = tl;
+    </script>
+
+    <script type="module">
+      import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.184.0/+esm";
+      const host = window.__balons;
+      const { COUNT_END, JAB, POP } = window.BALONS;
+
+      const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+      const seg = (t, a, b) => clamp((t - a) / (b - a));
+      const smooth = (k) => k * k * (3 - 2 * k);
+      const outCubic = (k) => 1 - Math.pow(1 - k, 3);
+      // seeded PRNG for the fragments
+      let seed = 7;
+      const rnd = () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+
+      const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("gl"), antialias: true, alpha: true, preserveDrawingBuffer: true });
+      renderer.setPixelRatio(1);
+      renderer.setSize(1080, 1920, false);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.NeutralToneMapping;
+      renderer.toneMappingExposure = 1.05;
+
+      const scene = new THREE.Scene();
+      // studio reflections: a big soft key up-left, a tall strip on the right, a faint one on the left
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const studio = new THREE.Scene();
+      studio.background = new THREE.Color(0.02, 0.025, 0.04);
+      const softbox = (w, h, x, y, z, r, g, b) => {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b), side: THREE.DoubleSide }));
+        m.position.set(x, y, z); m.lookAt(0, 0, 0); studio.add(m);
+      };
+      softbox(5, 4, -4, 5, 6, 3.2, 3.2, 3.4);
+      softbox(1.0, 9, 7, 0.5, 1, 2.2, 2.6, 3.4);
+      softbox(0.8, 7, -7, -1, 0, 0.6, 0.8, 1.3);
+      softbox(6, 1, 0, -6, 3, 0.4, 0.5, 0.9);
+      scene.environment = pmrem.fromScene(studio, 0.03).texture;
+
+      const camera = new THREE.PerspectiveCamera(30, 1080 / 1920, 0.1, 100);
+      camera.position.set(0, 0, 10);
+      const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(-4, 6, 6); scene.add(key);
+      const rim = new THREE.DirectionalLight(0x9cc0ff, 1.4); rim.position.set(5, 1, -3); scene.add(rim);
+      scene.add(new THREE.AmbientLight(0x22355c, 0.6));
+
+      // ---- balloon: a lathe profile, round on top, pulled into a neck at the bottom
+      const prof = [new THREE.Vector2(0.0, -1.33), new THREE.Vector2(0.05, -1.32), new THREE.Vector2(0.065, -1.27)];
+      for (let i = 0; i <= 80; i++) {
+        const t = 0.04 + 0.96 * (i / 80), th = t * Math.PI;
+        let x = Math.sin(th), y = -Math.cos(th);
+        if (y < 0) { x *= 1 - 0.2 * Math.pow(-y, 1.6); y *= 1.2; }
+        prof.push(new THREE.Vector2(Math.max(x, 0.065 + 0.2 * Math.max(0, 0.12 - t)), y));
+      }
+      prof[prof.length - 1].x = 0;
+      const latex = new THREE.MeshPhysicalMaterial({
+        color: new THREE.Color("#3f7fe6"), roughness: 0.3, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.08,
+        sheen: 0.4, sheenColor: new THREE.Color("#a9c8ff"), sheenRoughness: 0.5, emissive: new THREE.Color("#0c2350"), emissiveIntensity: 0.55,
+        envMapIntensity: 1.0,
+      });
+      const balloon = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.LatheGeometry(prof, 128), latex);
+      balloon.add(body);
+      const knot = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.04, 16, 32), latex);
+      knot.rotation.x = Math.PI / 2; knot.position.y = -1.3; balloon.add(knot);
+      const frill = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.12, 24, 1, true), latex);
+      frill.position.y = -1.39; balloon.add(frill);
+      const stringMat = new THREE.MeshStandardMaterial({ color: 0xdfe6f5, roughness: 0.6 });
+      let stringMesh = null;
+      scene.add(balloon);
+
+      // ---- the pin: a pearl head and a steel shaft
+      const pin = new THREE.Group();
+      const steel = new THREE.MeshStandardMaterial({ color: 0xd9dee8, metalness: 1, roughness: 0.22, envMapIntensity: 1.3 });
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.5, 24), steel);
+      shaft.rotation.z = Math.PI / 2; shaft.position.x = 0.75 + 0.1; pin.add(shaft);
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.1, 24), steel);
+      tip.rotation.z = Math.PI / 2; tip.position.x = 0.05; pin.add(tip);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.085, 48, 32), new THREE.MeshPhysicalMaterial({ color: 0xf2f4f8, roughness: 0.18, clearcoat: 1, envMapIntensity: 1.2 }));
+      head.position.x = 1.62; pin.add(head);
+      scene.add(pin);
+
+      // ---- fragments for the pop, simulated once from a seed
+      const frags = [];
+      const fragGeos = [5, 6, 7].map((n) => new THREE.CircleGeometry(0.075, n));
+      const fragMat = latex.clone(); fragMat.side = THREE.DoubleSide;
+      for (let i = 0; i < 70; i++) {
+        const u = rnd() * 2 - 1, a = rnd() * Math.PI * 2, s = Math.sqrt(1 - u * u);
+        const dir = new THREE.Vector3(s * Math.cos(a), u, s * Math.sin(a) * 0.6 + 0.3).normalize();
+        const m = new THREE.Mesh(fragGeos[i % 3], fragMat);
+        m.visible = false; scene.add(m);
+        frags.push({ m, dir, speed: 3 + rnd() * 5, spin: new THREE.Vector3(rnd() * 14 - 7, rnd() * 14 - 7, rnd() * 14 - 7), size: 0.4 + rnd() * 0.9, sx: 0.5 + rnd() * 0.9, sy: 0.3 + rnd() * 0.6 });
+      }
+
+      const CENTER_Y = 0.95, R = 0.72;      // world units; 1 unit ≈ 358 px at the balloon's depth
+      const BREATH = COUNT_END / 8;
+      // how full the balloon is: eight breaths, each a push and a short rest
+      function fill(t) {
+        const n = clamp(t / BREATH, 0, 8), k = Math.floor(n), f = n - k;
+        return Math.min(1, (k + smooth(clamp(f / 0.68))) / 8);
+      }
+
+      host.render = (t) => {
+        const p = fill(t);
+        const sc = R * (0.6 + 0.4 * Math.pow(p, 0.9));
+        // a small overshoot wobble after each breath, and a slow bob
+        const n = t / BREATH, f = n - Math.floor(n);
+        const jig = t < COUNT_END ? 0.012 * Math.sin(f * 30) * Math.exp(-f * 6) * (f > 0.68 ? 1 : 0) : 0;
+        const bob = Math.sin(t * 1.25) * 0.025;
+        const popped = t >= POP;
+        balloon.visible = !popped;
+        balloon.position.set(0, CENTER_Y + bob, 0);
+        balloon.scale.set(sc * (1 + jig), sc * (1 - jig * 0.6), sc * (1 + jig));
+        balloon.rotation.set(0.08, t * 0.25, Math.sin(t * 0.9) * 0.05);
+        // stretched latex goes lighter and shinier as it fills
+        latex.color.set("#3f7fe6").lerp(new THREE.Color("#78a8f2"), Math.pow(p, 2) * 0.55);
+        latex.clearcoatRoughness = 0.08 - 0.05 * p;
+
+        // string, swaying, from the knot down
+        if (stringMesh) { stringMesh.geometry.dispose(); scene.remove(stringMesh); stringMesh = null; }
+        if (!popped) {
+          const top = new THREE.Vector3(0, CENTER_Y + bob - 1.42 * sc, 0);
+          const sway = Math.sin(t * 1.1) * 0.08;
+          const curve = new THREE.CatmullRomCurve3([top, top.clone().add(new THREE.Vector3(-0.03 + sway * 0.2, -0.1, 0)), top.clone().add(new THREE.Vector3(-0.07 + sway * 0.5, -0.19, 0)), top.clone().add(new THREE.Vector3(-0.04 + sway * 0.8, -0.27, 0))]);
+          stringMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.007, 8, false), stringMat);
+          scene.add(stringMesh);
+        }
+
+        // the pin points at the balloon's upper right; its tip creeps in to 0.02 units (about 7 px)
+        const ang = THREE.MathUtils.degToRad(14);
+        const dir = new THREE.Vector3(Math.cos(ang), Math.sin(ang), 0);
+        const surf = new THREE.Vector3(0, CENTER_Y + bob, 0).add(dir.clone().multiplyScalar(sc));
+        let gap = 0.6 - 0.58 * outCubic(seg(t, 0, COUNT_END));
+        gap -= 0.08 * smooth(seg(t, JAB, POP));                           // the jab
+        gap += 2.4 * Math.pow(seg(t, POP + 0.05, POP + 0.6), 2);         // and it flies off after the pop
+        const tipPos = surf.add(dir.clone().multiplyScalar(gap));
+        pin.position.copy(tipPos);
+        pin.rotation.set(0, 0, ang);
+        pin.position.z = 0.15;
+        // the tiniest hand tremor while it waits
+        const tr = t < COUNT_END ? 0.004 : 0.002;
+        pin.position.x += Math.sin(t * 11) * tr; pin.position.y += Math.cos(t * 8) * tr;
+
+        // fragments: out fast, slowed by drag, falling, shrinking away
+        const dt = t - POP;
+        frags.forEach((fr) => {
+          if (dt < 0 || dt > 0.9) { fr.m.visible = false; return; }
+          fr.m.visible = true;
+          const travel = fr.speed * (1 - Math.exp(-dt * 6)) / 6;
+          fr.m.position.set(0, CENTER_Y, 0).add(fr.dir.clone().multiplyScalar(R * 0.9 + travel));
+          fr.m.position.y -= 1.2 * dt * dt;
+          fr.m.rotation.set(fr.spin.x * dt, fr.spin.y * dt, fr.spin.z * dt);
+          const k = fr.size * Math.max(0, 1 - dt / 0.9); fr.m.scale.set(k * fr.sx, k * fr.sy, k);
+        });
+        renderer.render(scene, camera);
+      };
+      await renderer.compileAsync(scene, camera);
+      host.render(host.t);
+      host.ready();
+    </script>
+  </body>
+</html>

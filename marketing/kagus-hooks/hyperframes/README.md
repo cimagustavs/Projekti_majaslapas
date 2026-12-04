@@ -24,3 +24,17 @@ A test: the same hook reel (`../poga/`) rebuilt with HyperFrames by HeyGen (open
 - The outro lines arrive sooner, so they stay on screen for 2 s or more.
 
 The sound is the same `../sound.py poga`, normalised in advance. HyperFrames' own music and sound effects need a HeyGen account.
+
+# "Balons" (new hook reel, 16 s)
+
+- **0–7 s:** a glossy blue 3D balloon inflates in eight breaths while a pin creeps to about 7 px from it. A countdown reads "SEKUNDES LĪDZ SPRĀDZIENAM" 7.00 → 0.00.
+- **At 0.00 nothing happens:** silence.
+- **Lines:** "Tu tikko skatījies uz balonu 7 sekundes. / Tik ilgi klients izlemj: palikt vai skrollēt. / Mēs taisām saturu, no kura neaiziet."
+- **13.3 s:** the pin jabs, the balloon bursts with a flash and a shake, and the cut goes to the outro: the KG logo, kagus.eu, "Saturs, kas notur. Lapa, kas pieraksta.", "Raksti mums →".
+
+The hook is deliberately not about our niche, so that any viewer stops. The lines make the bridge to kagus.
+
+**Files:**
+- `kagus-balons.mp4` is the result.
+- `balons/` is the project. `index.html` holds the three.js balloon, pin and burst, drawn from timeline time. `compositions/text.html` holds the countdown and lines; `compositions/outro.html` holds the outro.
+- `balons/sound.py` writes the soundtrack. It is normalised linearly (volume + alimiter rather than loudnorm), so that the pop stays the loudest moment; that gives about -15 LUFS.
