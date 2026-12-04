@@ -1,0 +1,37 @@
+<template>
+  <style>
+    @font-face { font-family: 'Manrope'; font-weight: 600; src: url('assets/fonts/manrope-600-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2192; }
+    @font-face { font-family: 'Manrope'; font-weight: 600; src: url('assets/fonts/manrope-600-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA; }
+    @font-face { font-family: 'Manrope'; font-weight: 700 800; src: url('assets/fonts/manrope-700-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2192; }
+    @font-face { font-family: 'Manrope'; font-weight: 700 800; src: url('assets/fonts/manrope-700-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA; }
+    @font-face { font-family: 'Geist Mono'; font-weight: 100 900; src: url('assets/fonts/geist-mono-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    @font-face { font-family: 'Geist Mono'; font-weight: 100 900; src: url('assets/fonts/geist-mono-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA; }
+    #root { position: absolute; inset: 0; font-family: Manrope, sans-serif; color: #eef1f8; -webkit-font-smoothing: antialiased; }
+    #outro-box { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-bottom: 120px; }
+    #outro-word { font-weight: 800; font-size: 120px; letter-spacing: -0.04em; line-height: 1.1; }
+    #outro-word i { font-style: normal; color: #6ea1ed; }
+    #outro-line { margin-top: 24px; font-size: 42px; font-weight: 600; color: #a2acc0; line-height: 1.4; }
+    #outro-line b { color: #eef1f8; font-weight: 700; }
+    #outro-cta { margin-top: 60px; height: 116px; padding: 0 56px; border-radius: 32px; display: inline-flex; align-items: center;
+      background: linear-gradient(180deg, #7aaaf0, #4f8be9); color: #05070c; font-weight: 800; font-size: 40px; }
+    #outro-handle { margin-top: 32px; font-family: 'Geist Mono', monospace; font-size: 28px; letter-spacing: 0.18em; color: #7f8aa3; }
+  </style>
+  <div id="root" data-composition-id="outro" data-width="1080" data-height="1920">
+    <div id="outro-box">
+      <div id="outro-word">kagus<i>.</i>eu</div>
+      <p id="outro-line">Online pieraksts tavā lapā.<br><b>Lai klikšķis notiek.</b></p>
+      <span id="outro-cta">Raksti mums →</span>
+      <small id="outro-handle">@KAGUS.EU</small>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // scene time starts at 12.5 s of the film
+    tl.fromTo("#outro-box", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "none" }, 0.1);
+    tl.fromTo("#outro-word", { opacity: 0, scale: 1.2 }, { opacity: 1, scale: 1, duration: 0.5, ease: "expo.out" }, 0.1);
+    tl.fromTo("#outro-line", { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 0.3);
+    tl.fromTo("#outro-cta", { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 0.45);
+    tl.fromTo("#outro-handle", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.4);
+    window.__timelines["outro"] = tl;
+  </script>
+</template>

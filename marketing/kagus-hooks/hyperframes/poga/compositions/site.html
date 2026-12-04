@@ -1,0 +1,107 @@
+<template>
+  <style>
+    @font-face { font-family: 'Manrope'; font-weight: 600; src: url('assets/fonts/manrope-600-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2192; }
+    @font-face { font-family: 'Manrope'; font-weight: 600; src: url('assets/fonts/manrope-600-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA; }
+    @font-face { font-family: 'Manrope'; font-weight: 700 800; src: url('assets/fonts/manrope-700-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2192; }
+    @font-face { font-family: 'Manrope'; font-weight: 700 800; src: url('assets/fonts/manrope-700-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA; }
+    @font-face { font-family: 'Geist Mono'; font-weight: 100 900; src: url('assets/fonts/geist-mono-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    @font-face { font-family: 'Geist Mono'; font-weight: 100 900; src: url('assets/fonts/geist-mono-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA; }
+    #root { position: absolute; inset: 0; font-family: Manrope, sans-serif; color: #eef1f8; -webkit-font-smoothing: antialiased; }
+    #site-cam { position: absolute; inset: 0; transform-origin: 50% 34%; }
+    #site-card { position: absolute; left: 180px; top: 288px; width: 720px; height: 720px; border-radius: 52px; overflow: hidden; z-index: 3;
+      background: linear-gradient(180deg, #121a2c, #0b1120); border: 2px solid #ffffff1c; box-shadow: 0 80px 180px -80px rgb(73 134 233 / 0.6); }
+    #site-page { position: absolute; inset: 0; padding: 52px 56px; }
+    .site-nav { display: flex; align-items: center; gap: 20px; }
+    .site-nav i { width: 56px; height: 56px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #f3c9d8, #b75b85); }
+    .site-nav b { font-size: 32px; font-weight: 800; letter-spacing: -0.01em; }
+    .site-nav span { margin-left: auto; display: flex; gap: 28px; font-size: 24px; font-weight: 600; color: #a2acc0; }
+    .site-photo { position: relative; margin-top: 44px; height: 160px; border-radius: 32px; overflow: hidden; background: linear-gradient(135deg, #3a2a3c, #1c2238 60%, #233a5e); }
+    .site-photo::after { content: ''; position: absolute; inset: 0; background: radial-gradient(40% 60% at 70% 40%, rgb(255 210 230 / 0.25), transparent 70%); }
+    #site-page h3 { margin-top: 40px; font-size: 52px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.14; }
+    #site-page p { margin-top: 16px; font-size: 28px; font-weight: 600; color: #a2acc0; }
+    #site-btn { position: absolute; left: 56px; bottom: 50px; width: 344px; height: 116px; border-radius: 30px; display: flex; align-items: center; justify-content: center; gap: 20px;
+      background: linear-gradient(180deg, #7aaaf0, #4f8be9); color: #05070c; font-weight: 800; font-size: 38px; }
+    /* the wireframe the site turns into: it does not exist */
+    #site-wire { position: absolute; inset: 0; padding: 52px 56px;
+      background: linear-gradient(rgb(110 161 237 / 0.16) 2px, transparent 2px) 0 0 / 44px 44px, linear-gradient(90deg, rgb(110 161 237 / 0.16) 2px, transparent 2px) 0 0 / 44px 44px; }
+    #site-wire div { border: 3px dashed rgb(110 161 237 / 0.7); border-radius: 24px; }
+    #site-wire .w1 { height: 56px; width: 46%; } #site-wire .w2 { margin-top: 44px; height: 160px; } #site-wire .w3 { margin-top: 40px; height: 118px; width: 80%; } #site-wire .w4 { margin-top: 16px; height: 34px; width: 60%; }
+    #site-wire .w5 { position: absolute; left: 56px; bottom: 50px; width: 344px; height: 116px; border-radius: 30px; }
+    #site-wire small { position: absolute; left: 56px; top: 16px; font-family: 'Geist Mono', monospace; font-size: 18px; letter-spacing: 0.14em; color: rgb(110 161 237 / 0.85); }
+    #site-ring { position: absolute; left: 208px; top: 818px; width: 400px; height: 172px; border-radius: 48px; z-index: 2; }
+    #site-cursor { position: absolute; left: 0; top: 0; width: 68px; height: 68px; z-index: 4; }
+    #site-cursor svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 12px 20px rgb(0 0 0 / 0.6)); }
+    #site-hud { position: absolute; left: 0; right: 0; top: 1078px; text-align: center; z-index: 5; }
+    #site-hud small { display: block; font-family: 'Geist Mono', monospace; font-size: 28px; letter-spacing: 0.2em; color: #a2acc0; }
+    #site-count { display: block; margin-top: 10px; font-family: 'Geist Mono', monospace; font-weight: 500; font-size: 100px; letter-spacing: 0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+  </style>
+  <div id="root" data-composition-id="site" data-width="1080" data-height="1920">
+    <div id="site-cam">
+      <div id="site-ring"></div>
+      <div id="site-card">
+        <div id="site-page">
+          <div class="site-nav"><i></i><b>Tavs salons</b><span data-layout-ignore><span>Cenas</span><span>Kontakti</span></span></div>
+          <div class="site-photo"></div>
+          <h3>Skaistums, kas<br>paliek atmiņā.</h3>
+          <p>Raiņa iela 18, Jelgava · O–Pk 10–19</p>
+          <div id="site-btn">Pieteikties <span>→</span></div>
+        </div>
+        <div id="site-wire" data-layout-ignore><small>WIREFRAME · 0 KLIENTI</small><div class="w1"></div><div class="w2"></div><div class="w3"></div><div class="w4"></div><div class="w5"></div></div>
+      </div>
+      <div id="site-cursor"><svg id="site-cursor-svg" viewBox="0 0 24 24"><path d="M4 2l15 9.5-6.6 1.4 3.9 7.4-2.6 1.3-3.9-7.5L4 18.6z" fill="#fff" stroke="#05070c" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+    </div>
+    <div id="site-hud"><small>KADRI LĪDZ KLIKŠĶIM</small><b id="site-count">180</b></div>
+  </div>
+  <script>
+    const COUNT_END = 6.8;
+    const BLUE = "rgba(110,161,237,";
+    const tl = gsap.timeline({ paused: true });
+
+    // slow push-in on everything while the count runs
+    tl.fromTo("#site-cam", { scale: 1 }, { scale: 1.035, duration: COUNT_END, ease: "none" }, 0);
+
+    // the card arrives, and leaves before the outro
+    tl.fromTo("#site-card", { opacity: 1, y: 30, scale: 0.985 }, { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: "expo.out" }, 0);
+    tl.fromTo("#site-card", { opacity: 1, y: 0, scale: 1 }, { opacity: 0, y: -80, scale: 0.92, duration: 0.6, ease: "power4.inOut", immediateRender: false }, 12.2);
+
+    // cursor: from the bottom-right corner to just past the button's right edge, slowing all the way
+    tl.fromTo("#site-cursor", { x: 960, y: 1500 }, { x: 582, y: 882, duration: COUNT_END, ease: "power3.out" }, 0);
+    tl.fromTo("#site-cursor", { opacity: 1 }, { opacity: 1, duration: 0.3, ease: "none" }, 0);
+    tl.fromTo("#site-cursor", { opacity: 1 }, { opacity: 0, duration: 0.3, ease: "none", immediateRender: false }, 9.0);
+
+    // the button glows harder and a ring tightens as the cursor closes in
+    tl.fromTo("#site-btn",
+      { boxShadow: "0 20px 60px -20px " + BLUE + "0.9), 0 0 0px 0px " + BLUE + "0)" },
+      { boxShadow: "0 20px 60px -20px " + BLUE + "0.9), 0 0 100px 12px " + BLUE + "0.5)", duration: COUNT_END - 3.5, ease: "none" }, 3.5);
+    tl.fromTo("#site-ring", { boxShadow: "0 0 0 4px " + BLUE + "0)" }, { boxShadow: "0 0 0 8px " + BLUE + "0.25)", duration: COUNT_END - 3.5, ease: "none" }, 3.5);
+    tl.fromTo("#site-ring", { opacity: 1 }, { opacity: 0, duration: 0.4, ease: "none" }, 7.0);
+
+    // countdown in and out
+    tl.fromTo("#site-hud", { opacity: 1, y: 8 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0);
+    tl.fromTo("#site-hud", { opacity: 1 }, { opacity: 0, duration: 0.2, ease: "none", immediateRender: false }, 7.15);
+
+    // "neeksistē": the site turns into a wireframe
+    tl.fromTo("#site-page", { opacity: 1 }, { opacity: 0, duration: 0.4, ease: "power4.inOut" }, 9.55);
+    tl.fromTo("#site-wire", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power4.inOut" }, 9.55);
+
+    // driven by time: the countdown number (changes once per video frame) and the hand tremor
+    const count = document.getElementById("site-count");
+    const svg = document.getElementById("site-cursor-svg");
+    const clock = { t: 0 };
+    tl.fromTo(clock, { t: 0 }, {
+      t: 12.8, duration: 12.8, ease: "none",
+      onUpdate() {
+        const t = clock.t, tf = Math.floor(t * 30) / 30;
+        const k = Math.min(1, Math.max(0, tf / COUNT_END));
+        const c = Math.max(1, Math.round(180 - 179 * Math.pow(k, 0.85)));
+        count.textContent = String(c).padStart(3, "0");
+        count.style.color = c <= 30 ? "#6ea1ed" : "";
+        const p = 1 - Math.pow(1 - Math.min(1, Math.max(0, t / COUNT_END)), 4);
+        const a = 2.4 * (1 - p * 0.6);
+        gsap.set(svg, { x: Math.sin(t * 9) * a, y: Math.cos(t * 7) * a });
+      },
+    }, 0);
+
+    window.__timelines["site"] = tl;
+  </script>
+</template>

@@ -1,0 +1,42 @@
+<template>
+  <style>
+    @font-face { font-family: 'Manrope'; font-weight: 600; src: url('assets/fonts/manrope-600-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2192; }
+    @font-face { font-family: 'Manrope'; font-weight: 600; src: url('assets/fonts/manrope-600-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA; }
+    @font-face { font-family: 'Manrope'; font-weight: 700 800; src: url('assets/fonts/manrope-700-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2192; }
+    @font-face { font-family: 'Manrope'; font-weight: 700 800; src: url('assets/fonts/manrope-700-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA; }
+    @font-face { font-family: 'Geist Mono'; font-weight: 100 900; src: url('assets/fonts/geist-mono-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    @font-face { font-family: 'Geist Mono'; font-weight: 100 900; src: url('assets/fonts/geist-mono-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA; }
+    #root { position: absolute; inset: 0; font-family: Manrope, sans-serif; color: #eef1f8; -webkit-font-smoothing: antialiased; }
+    .lines-say { position: absolute; left: 60px; right: 60px; top: 1080px; text-align: center; }
+    .lines-say p { font-size: 40px; font-weight: 600; line-height: 1.3; }
+    .lines-say h2 { margin-top: 10px; font-size: 76px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.14; }
+    .lines-say em { font-style: normal; color: #6ea1ed; }
+    .lines-say span { display: inline-block; }
+  </style>
+  <div id="root" data-composition-id="lines" data-width="1080" data-height="1920">
+    <div id="lines-1" class="lines-say clip" data-start="0.05" data-duration="1.75" data-track-index="0">
+      <p><span>Tu</span> <span>tikko</span> <span>skatījies</span> <span>uz</span> <span>pogu</span></p>
+      <h2><span><em>7</em></span> <span>sekundes.</span></h2>
+    </div>
+    <div id="lines-2" class="lines-say clip" data-start="1.95" data-duration="1.65" data-track-index="0">
+      <p><span>Pogu,</span> <span>kas</span></p>
+      <h2><span><em>neeksistē.</em></span></h2>
+    </div>
+    <div id="lines-3" class="lines-say clip" data-start="3.65" data-duration="1.65" data-track-index="0">
+      <p><span>Un</span> <span>tieši</span> <span>tāpat</span> <span>gaida</span></p>
+      <h2><span>tavi</span> <span><em>klienti.</em></span></h2>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // [line, first word appears, line gone]; scene time starts at 7.3 s of the film
+    [["#lines-1", 0.1, 1.8], ["#lines-2", 2.0, 3.6], ["#lines-3", 3.7, 5.3]].forEach(([id, a, b]) => {
+      const from = { opacity: 0, y: 24, filter: "blur(12px)" };
+      const to = { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.35, ease: "expo.out" };
+      tl.fromTo(id + " p span", from, { ...to, stagger: 0.08 }, a);
+      tl.fromTo(id + " h2 span", from, { ...to, stagger: 0.12 }, a + 0.35);
+      tl.fromTo(id, { opacity: 1 }, { opacity: 0, duration: 0.25, ease: "none" }, b - 0.25);
+    });
+    window.__timelines["lines"] = tl;
+  </script>
+</template>

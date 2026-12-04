@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="lv" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>kagus.eu: Poga, kas neeksistē (HyperFrames)</title>
+    <!-- Hook reel "Poga, kas neeksistē" rebuilt in HyperFrames (15 s, 1080×1920).
+         A cursor creeps to a salon site's "Pieteikties" button while a countdown runs out; the click
+         never comes. Scenes: site (card, cursor, countdown), lines (the payoff), outro. -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --bg: #05070c;
+        --fg: #eef1f8;
+        --muted: #a2acc0;
+        --accent: #6ea1ed;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
+      #glow { position: absolute; inset: 0; z-index: 0;
+        background: radial-gradient(60% 40% at 50% 37%, rgb(28 58 112 / 0.75), transparent 72%); }
+      #vignette { position: absolute; inset: 0; z-index: 49; pointer-events: none;
+        background: radial-gradient(120% 80% at 50% 45%, transparent 55%, rgb(0 0 0 / 0.6) 100%); }
+      #grain-wrap { position: absolute; inset: 0; z-index: 50; overflow: hidden; pointer-events: none; }
+      #grain { position: absolute; inset: -120px; opacity: 0.08; mix-blend-mode: overlay;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='440' height='440'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.45' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="15"
+      data-width="1080"
+      data-height="1920"
+      data-motion-blur="on"
+      data-motion-blur-events="on"
+    >
+      <div id="glow" data-layout-ignore></div>
+
+      <div id="site" data-composition-id="site" data-composition-src="compositions/site.html"
+        data-start="0" data-duration="12.8" data-track-index="1" data-track-kind="graphics"
+        data-width="1080" data-height="1920" style="z-index: 2"></div>
+
+      <div id="lines" data-composition-id="lines" data-composition-src="compositions/lines.html"
+        data-start="7.3" data-duration="5.4" data-track-index="2" data-track-kind="graphics"
+        data-width="1080" data-height="1920" style="z-index: 3"></div>
+
+      <div id="outro" data-composition-id="outro" data-composition-src="compositions/outro.html"
+        data-start="12.5" data-duration="2.5" data-track-index="1" data-track-kind="graphics"
+        data-width="1080" data-height="1920" style="z-index: 4"></div>
+
+      <div id="vignette" data-layout-ignore data-motion-blur="off"></div>
+      <div id="grain-wrap" data-layout-ignore data-motion-blur="off"><div id="grain"></div></div>
+
+      <!-- synthesised in marketing/kagus-hooks/sound.py, loudness-normalised to -14 LUFS -->
+      <audio id="sound" class="clip" src="assets/sound.wav" data-start="0" data-duration="15"
+        data-track-index="5" data-volume="1"></audio>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      // film grain that jumps to a new offset every frame (deterministic, from the frame number)
+      const grain = document.getElementById("grain");
+      const clock = { t: 0 };
+      tl.fromTo(clock, { t: 0 }, {
+        t: 15, duration: 15, ease: "none",
+        onUpdate() {
+          const n = Math.floor(clock.t * 30);
+          gsap.set(grain, { x: ((n * 73) % 240) - 120, y: ((n * 151) % 240) - 120 });
+        },
+      }, 0);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
