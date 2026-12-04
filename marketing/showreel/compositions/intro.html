@@ -1,0 +1,50 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0b0b10; overflow: hidden; color: #f3f0e8; }
+    .in-h { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: #f3f0e8; transform-origin: 50% 50%; }
+    .in-v { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: #f3f0e8; opacity: 0.22; transform-origin: 50% 50%; }
+    #in-dot { position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: #ff4a1c; }
+    #in-ring { position: absolute; left: 50%; top: 50%; width: 300px; height: 300px; margin: -150px 0 0 -150px; border-radius: 50%; border: 2px solid #ff4a1c; }
+    #in-word { position: absolute; left: 0; right: 0; top: 50%; margin-top: -150px; height: 300px; display: flex; justify-content: center; align-items: center;
+      font-family: "Archivo Black", sans-serif; font-size: 260px; letter-spacing: -0.02em; line-height: 1; }
+    #in-word span { display: inline-block; }
+    #in-word em { font-style: normal; color: #ff4a1c; }
+    #in-cap { position: absolute; left: 50%; top: 50%; margin-top: 46px; transform: translateX(-50%); font-family: "JetBrains Mono", monospace; font-size: 28px; letter-spacing: 0.3em; color: #8a8a95; white-space: nowrap; }
+  </style>
+  <div id="root" data-composition-id="intro" data-width="1920" data-height="1080">
+    <div id="in-grid">
+      <div class="in-v" id="in-v0" style="left: 20%"></div><div class="in-v" id="in-v1" style="left: 35%"></div><div class="in-v" id="in-v2" style="left: 50%"></div>
+      <div class="in-v" id="in-v3" style="left: 65%"></div><div class="in-v" id="in-v4" style="left: 80%"></div>
+    </div>
+    <div class="in-h" id="in-h0"></div><div class="in-h" id="in-h1"></div><div class="in-h" id="in-h2"></div><div class="in-h" id="in-h3"></div><div class="in-h" id="in-h4"></div>
+    <div id="in-ring"></div>
+    <div id="in-dot"></div>
+    <div id="in-cap">EVERY FRAME · EVERY NOTE · CODE</div>
+    <div id="in-word"><span>M</span><span>O</span><span>T</span><span>I</span><span>O</span><span>N</span><span><em>.</em></span></div>
+  </div>
+  <script>
+    const B = 60 / 128;
+    const tl = gsap.timeline({ paused: true });
+    // frame 0 already has the dot, the line and the caption (the thumbnail)
+    tl.fromTo("#in-h0", { scaleX: 0.25 }, { scaleX: 1, duration: B, ease: "expo.out" }, 0);
+    tl.fromTo("#in-dot", { scale: 1 }, { keyframes: [{ scale: 1.8, duration: 0.08 }, { scale: 1, duration: 0.3, ease: "power3.out" }] }, B);
+    tl.fromTo("#in-cap", { opacity: 1 }, { opacity: 0, duration: 0.2 }, B * 2.6);
+    // beat 2: the line becomes five
+    ["#in-h1", "#in-h2", "#in-h3", "#in-h4"].forEach((id, i) => {
+      const y = [-180, 180, -360, 360][i];
+      tl.fromTo(id, { y: 0, opacity: 0 }, { y, opacity: 0.35, duration: 0.5, ease: "expo.out" }, B + i * 0.03);
+    });
+    tl.fromTo("#in-h0", { opacity: 1 }, { opacity: 0.35, duration: 0.3 }, B);
+    // beat 3: the verticals drop in, the ring opens
+    tl.fromTo("#in-grid .in-v", { scaleY: 0 }, { scaleY: 1, duration: 0.45, ease: "expo.out", stagger: { each: 0.04, from: "center" } }, 2 * B);
+    tl.fromTo("#in-ring", { scale: 0, opacity: 1 }, { scale: 1, opacity: 1, duration: 0.33, ease: "expo.out" }, 2 * B);
+    tl.fromTo("#in-dot", { scale: 1 }, { scale: 0, duration: 0.25, ease: "power2.in", immediateRender: false }, 2.6 * B);
+    // beat 4: MOTION drops in letter by letter, the grid closes on the snare roll
+    tl.fromTo("#in-word span", { yPercent: -140, opacity: 0, rotation: -12 }, { yPercent: 0, opacity: 1, rotation: 0, duration: 0.32, ease: "back.out(2.2)", stagger: 0.035 }, 2.75 * B);
+    tl.fromTo("#in-ring", { scale: 1 }, { scale: 3.2, opacity: 0, duration: 0.6, ease: "power2.in", immediateRender: false }, 2.75 * B);
+    tl.fromTo("#in-grid .in-v", { scaleY: 1, opacity: 0.22 }, { scaleY: 0, opacity: 0, duration: 0.35, ease: "power3.in", immediateRender: false }, 3.3 * B);
+    tl.fromTo(".in-h", { scaleX: 1 }, { scaleX: 0, duration: 0.35, ease: "power3.in", immediateRender: false }, 3.3 * B);
+    tl.fromTo("#in-word", { scale: 1 }, { scale: 1.12, duration: 0.6, ease: "power2.in" }, 3 * B);
+    window.__timelines["intro"] = tl;
+  </script>
+</template>

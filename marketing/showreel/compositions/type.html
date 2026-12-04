@@ -1,0 +1,48 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #f3f0e8; overflow: hidden; color: #0b0b10; font-family: "Archivo Black", sans-serif; }
+    .ty-w { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 360px; line-height: 1; letter-spacing: -0.03em; }
+    .ty-w span { display: inline-block; }
+    .ty-mask span { overflow: hidden; display: inline-block; padding: 0 2px; }
+    .ty-mask span i { display: inline-block; font-style: normal; }
+    #ty-time { color: #ff4a1c; }
+    #ty-time span { transform-origin: 50% 100%; }
+    .ty-row { position: absolute; left: 0; white-space: nowrap; font-size: 210px; line-height: 1; letter-spacing: -0.02em; }
+    .ty-row.o { color: transparent; -webkit-text-stroke: 3px #0b0b10; }
+    .ty-row.r { color: #ff4a1c; }
+    #ty-r0 { top: 120px; } #ty-r1 { top: 435px; } #ty-r2 { top: 750px; }
+    #ty-kick { position: absolute; left: 50%; top: 50%; width: 1400px; height: 1400px; margin: -700px 0 0 -700px; border-radius: 50%; border: 6px solid #ff4a1c; }
+  </style>
+  <div id="root" data-composition-id="type" data-width="1920" data-height="1080">
+    <div id="ty-kick"></div>
+    <div class="ty-w clip" id="ty-move" data-start="0" data-duration="0.46875" data-track-index="0"><span>M</span><span>O</span><span>V</span><span>E</span></div>
+    <div class="ty-w ty-mask clip" id="ty-shape" data-start="0.46875" data-duration="0.46875" data-track-index="0"><span><i>S</i></span><span><i>H</i></span><span><i>A</i></span><span><i>P</i></span><span><i>E</i></span></div>
+    <div class="ty-w clip" id="ty-time" data-start="0.9375" data-duration="0.46875" data-track-index="0"><span>T</span><span>I</span><span>M</span><span>E</span></div>
+    <div class="clip" id="ty-rows" data-start="1.40625" data-duration="0.47" data-track-index="0" style="position:absolute; inset:0">
+      <div class="ty-row o" id="ty-r0">RHYTHM · RHYTHM · RHYTHM · RHYTHM · RHYTHM</div>
+      <div class="ty-row r" id="ty-r1">RHYTHM · RHYTHM · RHYTHM · RHYTHM · RHYTHM</div>
+      <div class="ty-row o" id="ty-r2">RHYTHM · RHYTHM · RHYTHM · RHYTHM · RHYTHM</div>
+    </div>
+  </div>
+  <script>
+    const B = 60 / 128;
+    const tl = gsap.timeline({ paused: true });
+    // beat 1 (the drop): MOVE slams down from huge, with a shockwave ring
+    tl.fromTo("#ty-move", { scale: 2.6, filter: "blur(18px)" }, { scale: 1, filter: "blur(0px)", duration: 0.22, ease: "expo.out" }, 0);
+    tl.fromTo("#ty-move span", { x: (i) => (i - 1.5) * 90 }, { x: 0, duration: 0.3, ease: "expo.out" }, 0);
+    tl.fromTo("#ty-move", { x: 0 }, { keyframes: [{ x: 16, duration: 0.03 }, { x: -12, duration: 0.03 }, { x: 6, duration: 0.03 }, { x: 0, duration: 0.03 }] }, 0.02);
+    tl.fromTo("#ty-kick", { scale: 0.1, opacity: 1 }, { scale: 1, opacity: 0, duration: 0.45, ease: "expo.out" }, 0);
+    // beat 2: SHAPE rises out of masks, letter by letter, with a little rotation
+    tl.fromTo("#ty-shape i", { yPercent: 110, rotation: 8 }, { yPercent: 0, rotation: 0, duration: 0.28, ease: "expo.out", stagger: 0.035 }, B);
+    tl.fromTo("#ty-shape > span", { x: (i) => (i - 2) * 46 }, { x: 0, duration: 0.45, ease: "power2.out" }, B);
+    // beat 3: TIME stretches up from the baseline, red
+    tl.fromTo("#ty-time span", { scaleY: 0, scaleX: 1.4 }, { scaleY: 1, scaleX: 1, duration: 0.3, ease: "back.out(2.4)", stagger: { each: 0.03, from: "end" } }, 2 * B);
+    tl.fromTo("#ty-time", { skewX: -18 }, { skewX: 0, duration: 0.35, ease: "expo.out" }, 2 * B);
+    // beat 4: RHYTHM rows sweep in opposite directions
+    tl.fromTo("#ty-r0", { x: -900 }, { x: -300, duration: 0.47, ease: "power2.out" }, 3 * B);
+    tl.fromTo("#ty-r1", { x: 200 }, { x: -700, duration: 0.47, ease: "power2.out" }, 3 * B);
+    tl.fromTo("#ty-r2", { x: -1100 }, { x: -400, duration: 0.47, ease: "power2.out" }, 3 * B);
+    tl.fromTo("#ty-rows", { scale: 1.15 }, { scale: 1, duration: 0.47, ease: "expo.out" }, 3 * B);
+    window.__timelines["type"] = tl;
+  </script>
+</template>

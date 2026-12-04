@@ -1,0 +1,132 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0b0b10; overflow: hidden; }
+    .sh-c { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: #f3f0e8; display: block; }
+    #sh-core { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; background: #ff4a1c; }
+    #sh-label { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-family: "Archivo Black", sans-serif; font-size: 120px; color: #0b0b10; letter-spacing: -0.02em; white-space: nowrap; }
+  </style>
+  <div id="root" data-composition-id="shapes" data-width="1920" data-height="1080">
+    <div id="sh-grid">
+      <i class="sh-c" style="left:180px;top:180px" data-cx="180" data-cy="180" data-k="0"></i>
+      <i class="sh-c" style="left:300px;top:180px" data-cx="300" data-cy="180" data-k="1"></i>
+      <i class="sh-c" style="left:420px;top:180px" data-cx="420" data-cy="180" data-k="0"></i>
+      <i class="sh-c" style="left:540px;top:180px" data-cx="540" data-cy="180" data-k="1"></i>
+      <i class="sh-c" style="left:660px;top:180px" data-cx="660" data-cy="180" data-k="0"></i>
+      <i class="sh-c" style="left:780px;top:180px" data-cx="780" data-cy="180" data-k="1"></i>
+      <i class="sh-c" style="left:900px;top:180px" data-cx="900" data-cy="180" data-k="0"></i>
+      <i class="sh-c" style="left:1020px;top:180px" data-cx="1020" data-cy="180" data-k="1"></i>
+      <i class="sh-c" style="left:1140px;top:180px" data-cx="1140" data-cy="180" data-k="0"></i>
+      <i class="sh-c" style="left:1260px;top:180px" data-cx="1260" data-cy="180" data-k="1"></i>
+      <i class="sh-c" style="left:1380px;top:180px" data-cx="1380" data-cy="180" data-k="0"></i>
+      <i class="sh-c" style="left:1500px;top:180px" data-cx="1500" data-cy="180" data-k="1"></i>
+      <i class="sh-c" style="left:1620px;top:180px" data-cx="1620" data-cy="180" data-k="0"></i>
+      <i class="sh-c" style="left:1740px;top:180px" data-cx="1740" data-cy="180" data-k="1"></i>
+      <i class="sh-c" style="left:180px;top:300px" data-cx="180" data-cy="300" data-k="1"></i>
+      <i class="sh-c" style="left:300px;top:300px" data-cx="300" data-cy="300" data-k="0"></i>
+      <i class="sh-c" style="left:420px;top:300px" data-cx="420" data-cy="300" data-k="1"></i>
+      <i class="sh-c" style="left:540px;top:300px" data-cx="540" data-cy="300" data-k="0"></i>
+      <i class="sh-c" style="left:660px;top:300px" data-cx="660" data-cy="300" data-k="1"></i>
+      <i class="sh-c" style="left:780px;top:300px" data-cx="780" data-cy="300" data-k="0"></i>
+      <i class="sh-c" style="left:900px;top:300px" data-cx="900" data-cy="300" data-k="1"></i>
+      <i class="sh-c" style="left:1020px;top:300px" data-cx="1020" data-cy="300" data-k="0"></i>
+      <i class="sh-c" style="left:1140px;top:300px" data-cx="1140" data-cy="300" data-k="1"></i>
+      <i class="sh-c" style="left:1260px;top:300px" data-cx="1260" data-cy="300" data-k="0"></i>
+      <i class="sh-c" style="left:1380px;top:300px" data-cx="1380" data-cy="300" data-k="1"></i>
+      <i class="sh-c" style="left:1500px;top:300px" data-cx="1500" data-cy="300" data-k="0"></i>
+      <i class="sh-c" style="left:1620px;top:300px" data-cx="1620" data-cy="300" data-k="1"></i>
+      <i class="sh-c" style="left:1740px;top:300px" data-cx="1740" data-cy="300" data-k="0"></i>
+      <i class="sh-c" style="left:180px;top:420px" data-cx="180" data-cy="420" data-k="0"></i>
+      <i class="sh-c" style="left:300px;top:420px" data-cx="300" data-cy="420" data-k="1"></i>
+      <i class="sh-c" style="left:420px;top:420px" data-cx="420" data-cy="420" data-k="0"></i>
+      <i class="sh-c" style="left:540px;top:420px" data-cx="540" data-cy="420" data-k="1"></i>
+      <i class="sh-c" style="left:660px;top:420px" data-cx="660" data-cy="420" data-k="0"></i>
+      <i class="sh-c" style="left:780px;top:420px" data-cx="780" data-cy="420" data-k="1"></i>
+      <i class="sh-c" style="left:900px;top:420px" data-cx="900" data-cy="420" data-k="0"></i>
+      <i class="sh-c" style="left:1020px;top:420px" data-cx="1020" data-cy="420" data-k="1"></i>
+      <i class="sh-c" style="left:1140px;top:420px" data-cx="1140" data-cy="420" data-k="0"></i>
+      <i class="sh-c" style="left:1260px;top:420px" data-cx="1260" data-cy="420" data-k="1"></i>
+      <i class="sh-c" style="left:1380px;top:420px" data-cx="1380" data-cy="420" data-k="0"></i>
+      <i class="sh-c" style="left:1500px;top:420px" data-cx="1500" data-cy="420" data-k="1"></i>
+      <i class="sh-c" style="left:1620px;top:420px" data-cx="1620" data-cy="420" data-k="0"></i>
+      <i class="sh-c" style="left:1740px;top:420px" data-cx="1740" data-cy="420" data-k="1"></i>
+      <i class="sh-c" style="left:180px;top:540px" data-cx="180" data-cy="540" data-k="1"></i>
+      <i class="sh-c" style="left:300px;top:540px" data-cx="300" data-cy="540" data-k="0"></i>
+      <i class="sh-c" style="left:420px;top:540px" data-cx="420" data-cy="540" data-k="1"></i>
+      <i class="sh-c" style="left:540px;top:540px" data-cx="540" data-cy="540" data-k="0"></i>
+      <i class="sh-c" style="left:660px;top:540px" data-cx="660" data-cy="540" data-k="1"></i>
+      <i class="sh-c" style="left:780px;top:540px" data-cx="780" data-cy="540" data-k="0"></i>
+      <i class="sh-c" style="left:900px;top:540px" data-cx="900" data-cy="540" data-k="1"></i>
+      <i class="sh-c" style="left:1020px;top:540px" data-cx="1020" data-cy="540" data-k="0"></i>
+      <i class="sh-c" style="left:1140px;top:540px" data-cx="1140" data-cy="540" data-k="1"></i>
+      <i class="sh-c" style="left:1260px;top:540px" data-cx="1260" data-cy="540" data-k="0"></i>
+      <i class="sh-c" style="left:1380px;top:540px" data-cx="1380" data-cy="540" data-k="1"></i>
+      <i class="sh-c" style="left:1500px;top:540px" data-cx="1500" data-cy="540" data-k="0"></i>
+      <i class="sh-c" style="left:1620px;top:540px" data-cx="1620" data-cy="540" data-k="1"></i>
+      <i class="sh-c" style="left:1740px;top:540px" data-cx="1740" data-cy="540" data-k="0"></i>
+      <i class="sh-c" style="left:180px;top:660px" data-cx="180" data-cy="660" data-k="0"></i>
+      <i class="sh-c" style="left:300px;top:660px" data-cx="300" data-cy="660" data-k="1"></i>
+      <i class="sh-c" style="left:420px;top:660px" data-cx="420" data-cy="660" data-k="0"></i>
+      <i class="sh-c" style="left:540px;top:660px" data-cx="540" data-cy="660" data-k="1"></i>
+      <i class="sh-c" style="left:660px;top:660px" data-cx="660" data-cy="660" data-k="0"></i>
+      <i class="sh-c" style="left:780px;top:660px" data-cx="780" data-cy="660" data-k="1"></i>
+      <i class="sh-c" style="left:900px;top:660px" data-cx="900" data-cy="660" data-k="0"></i>
+      <i class="sh-c" style="left:1020px;top:660px" data-cx="1020" data-cy="660" data-k="1"></i>
+      <i class="sh-c" style="left:1140px;top:660px" data-cx="1140" data-cy="660" data-k="0"></i>
+      <i class="sh-c" style="left:1260px;top:660px" data-cx="1260" data-cy="660" data-k="1"></i>
+      <i class="sh-c" style="left:1380px;top:660px" data-cx="1380" data-cy="660" data-k="0"></i>
+      <i class="sh-c" style="left:1500px;top:660px" data-cx="1500" data-cy="660" data-k="1"></i>
+      <i class="sh-c" style="left:1620px;top:660px" data-cx="1620" data-cy="660" data-k="0"></i>
+      <i class="sh-c" style="left:1740px;top:660px" data-cx="1740" data-cy="660" data-k="1"></i>
+      <i class="sh-c" style="left:180px;top:780px" data-cx="180" data-cy="780" data-k="1"></i>
+      <i class="sh-c" style="left:300px;top:780px" data-cx="300" data-cy="780" data-k="0"></i>
+      <i class="sh-c" style="left:420px;top:780px" data-cx="420" data-cy="780" data-k="1"></i>
+      <i class="sh-c" style="left:540px;top:780px" data-cx="540" data-cy="780" data-k="0"></i>
+      <i class="sh-c" style="left:660px;top:780px" data-cx="660" data-cy="780" data-k="1"></i>
+      <i class="sh-c" style="left:780px;top:780px" data-cx="780" data-cy="780" data-k="0"></i>
+      <i class="sh-c" style="left:900px;top:780px" data-cx="900" data-cy="780" data-k="1"></i>
+      <i class="sh-c" style="left:1020px;top:780px" data-cx="1020" data-cy="780" data-k="0"></i>
+      <i class="sh-c" style="left:1140px;top:780px" data-cx="1140" data-cy="780" data-k="1"></i>
+      <i class="sh-c" style="left:1260px;top:780px" data-cx="1260" data-cy="780" data-k="0"></i>
+      <i class="sh-c" style="left:1380px;top:780px" data-cx="1380" data-cy="780" data-k="1"></i>
+      <i class="sh-c" style="left:1500px;top:780px" data-cx="1500" data-cy="780" data-k="0"></i>
+      <i class="sh-c" style="left:1620px;top:780px" data-cx="1620" data-cy="780" data-k="1"></i>
+      <i class="sh-c" style="left:1740px;top:780px" data-cx="1740" data-cy="780" data-k="0"></i>
+      <i class="sh-c" style="left:180px;top:900px" data-cx="180" data-cy="900" data-k="0"></i>
+      <i class="sh-c" style="left:300px;top:900px" data-cx="300" data-cy="900" data-k="1"></i>
+      <i class="sh-c" style="left:420px;top:900px" data-cx="420" data-cy="900" data-k="0"></i>
+      <i class="sh-c" style="left:540px;top:900px" data-cx="540" data-cy="900" data-k="1"></i>
+      <i class="sh-c" style="left:660px;top:900px" data-cx="660" data-cy="900" data-k="0"></i>
+      <i class="sh-c" style="left:780px;top:900px" data-cx="780" data-cy="900" data-k="1"></i>
+      <i class="sh-c" style="left:900px;top:900px" data-cx="900" data-cy="900" data-k="0"></i>
+      <i class="sh-c" style="left:1020px;top:900px" data-cx="1020" data-cy="900" data-k="1"></i>
+      <i class="sh-c" style="left:1140px;top:900px" data-cx="1140" data-cy="900" data-k="0"></i>
+      <i class="sh-c" style="left:1260px;top:900px" data-cx="1260" data-cy="900" data-k="1"></i>
+      <i class="sh-c" style="left:1380px;top:900px" data-cx="1380" data-cy="900" data-k="0"></i>
+      <i class="sh-c" style="left:1500px;top:900px" data-cx="1500" data-cy="900" data-k="1"></i>
+      <i class="sh-c" style="left:1620px;top:900px" data-cx="1620" data-cy="900" data-k="0"></i>
+      <i class="sh-c" style="left:1740px;top:900px" data-cx="1740" data-cy="900" data-k="1"></i>
+    </div>
+    <div id="sh-core"></div>
+  </div>
+  <script>
+    const B = 60 / 128;
+    const tl = gsap.timeline({ paused: true });
+    const cells = gsap.utils.toArray("#sh-grid .sh-c");
+    const grid = [7, 14];
+    // one stable baseline for every property the beats below animate
+    tl.set(cells, { scale: 0, borderRadius: "50%", rotation: 0, backgroundColor: "#f3f0e8", x: 0, y: 0 }, 0);
+    // beat 1: the grid pops out from the centre
+    tl.fromTo(cells, { scale: 0 }, { scale: 1, duration: 0.3, ease: "back.out(3)", stagger: { grid, from: "center", amount: 0.22 } }, 0);
+    // beat 2: circles become diamonds in a wave from the left; checker squares go red
+    tl.fromTo(cells, { borderRadius: "50%", rotation: 0 }, { borderRadius: "8%", rotation: 45, duration: 0.3, ease: "expo.out", stagger: { grid, from: "start", axis: "x", amount: 0.2 } }, B);
+    tl.fromTo(cells, { backgroundColor: "#f3f0e8" }, { backgroundColor: (i, el) => (el.dataset.k === "1" ? "#ff4a1c" : "#f3f0e8"), duration: 0.12, stagger: { grid, from: "start", axis: "x", amount: 0.2 } }, B);
+    // beat 3: a sine swell travels across the grid, everything turns another quarter
+    tl.fromTo(cells, { scale: 1 }, { keyframes: [{ scale: (i) => 0.35 + 1.0 * Math.abs(Math.sin(i * 0.37)), duration: 0.18, ease: "power2.out" }, { scale: 0.7, duration: 0.2, ease: "power2.inOut" }], stagger: { grid, from: "edges", amount: 0.12 } }, 2 * B);
+    tl.fromTo(cells, { rotation: 45 }, { rotation: 135, duration: 0.35, ease: "back.out(2)", immediateRender: false, stagger: { grid, from: "edges", amount: 0.12 } }, 2 * B);
+    // beat 4: everything is pulled into the centre and becomes one red dot that swallows the frame
+    tl.fromTo(cells, { x: 0, y: 0 }, { x: (i, el) => 960 - +el.dataset.cx, y: (i, el) => 540 - +el.dataset.cy, duration: 0.3, ease: "power4.in", stagger: { grid, from: "edges", amount: 0.08 } }, 3 * B);
+    tl.fromTo("#sh-core", { scale: 0 }, { scale: 0, duration: 0.01 }, 0);
+    tl.fromTo("#sh-core", { scale: 0.2 }, { scale: 22, duration: 0.17, ease: "power3.in", immediateRender: false }, 3 * B + 0.3);
+    window.__timelines["shapes"] = tl;
+  </script>
+</template>

@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Claude: Motion Reel</title>
+    <!-- A 15 s motion design showreel at 128 BPM: eight bars, eight disciplines, every cut on the beat.
+         01 intro · 02 kinetic type · 03 shape systems · 04 3D · 05 particles · 06 data & UI · 07 montage · 08 outro.
+         The 3D and particle layer (bars 4–5) is three.js drawn from timeline time; the rest are scenes in compositions/.
+         A persistent HUD (timecode, section, beat lights) runs over everything. -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --ink: #0b0b10; --paper: #f3f0e8; --red: #ff4a1c; --cobalt: #2e4bff; --grey: #8a8a95; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--ink); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--ink); }
+      #gl-wrap { position: absolute; inset: 0; z-index: 4; opacity: 0;
+        background: radial-gradient(60% 70% at 50% 50%, #1a1630 0%, #0b0b10 70%); }
+      #gl { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+      #gl-sun { position: absolute; left: 50%; top: 50%; width: 760px; height: 760px; margin: -380px 0 0 -380px; border-radius: 50%;
+        background: radial-gradient(circle, rgb(255 74 28 / 0.32), rgb(255 74 28 / 0) 65%); }
+
+      /* HUD: four corners and a progress hairline, over every scene */
+      #hud { position: absolute; inset: 0; z-index: 40; pointer-events: none; font-family: "JetBrains Mono", monospace; font-size: 22px; letter-spacing: 0.08em; color: var(--paper); }
+      #hud .c { position: absolute; display: flex; gap: 18px; align-items: center; white-space: nowrap; }
+      #hud-tl { left: 72px; top: 56px; } #hud-tr { right: 72px; top: 56px; } #hud-bl { left: 72px; bottom: 56px; } #hud-br { right: 72px; bottom: 56px; }
+      #hud b { font-weight: 700; }
+      #hud i { font-style: normal; color: var(--red); }
+      .beat { width: 14px; height: 14px; border: 2px solid currentColor; }
+      #hud-bar { position: absolute; left: 72px; right: 72px; bottom: 36px; height: 2px; background: currentColor; transform-origin: 0 50%; }
+      #flash { position: absolute; inset: 0; z-index: 30; background: var(--paper); opacity: 0; pointer-events: none; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1920" data-height="1080" data-motion-blur="on">
+      <div id="intro" data-composition-id="intro" data-composition-src="compositions/intro.html" data-start="0" data-duration="1.875" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 2"></div>
+      <div id="type" data-composition-id="type" data-composition-src="compositions/type.html" data-start="1.875" data-duration="1.875" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 2"></div>
+      <div id="shapes" data-composition-id="shapes" data-composition-src="compositions/shapes.html" data-start="3.75" data-duration="1.875" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 2"></div>
+      <div id="gl-wrap" data-layout-ignore data-motion-blur="off"><div id="gl-sun"></div><canvas id="gl" width="1920" height="1080"></canvas></div>
+      <div id="data" data-composition-id="data" data-composition-src="compositions/data.html" data-start="9.375" data-duration="1.875" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 2"></div>
+      <div id="montage" data-composition-id="montage" data-composition-src="compositions/montage.html" data-start="11.25" data-duration="1.875" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 2"></div>
+      <div id="outro" data-composition-id="outro" data-composition-src="compositions/outro.html" data-start="13.125" data-duration="1.875" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 2"></div>
+
+      <div id="flash" data-layout-ignore></div>
+      <div id="hud" data-layout-ignore data-motion-blur="off">
+        <div class="c" id="hud-tl"><b>CLAUDE</b><span>/ MOTION REEL <i>2026</i></span></div>
+        <div class="c" id="hud-tr"><span>TC</span><b id="hud-tc">00:00:00:00</b><span>· 60 FPS</span></div>
+        <div class="c" id="hud-bl"><b id="hud-no">01/08</b><span id="hud-name">INTRO</span></div>
+        <div class="c" id="hud-br"><span>128 BPM</span><div class="beat" id="bt0"></div><div class="beat" id="bt1"></div><div class="beat" id="bt2"></div><div class="beat" id="bt3"></div></div>
+        <div id="hud-bar"></div>
+      </div>
+
+      <!-- synthesised in music.py, no samples -->
+      <audio id="music" class="clip" src="assets/music.wav" data-start="0" data-duration="15" data-track-index="5" data-volume="1"></audio>
+    </div>
+
+    <script>
+      const BPM = 128, B = 60 / BPM, BAR = 4 * B;
+      window.REEL = { B, BAR };
+      const SECTIONS = ["INTRO", "KINETIC TYPE", "SHAPE SYSTEMS", "3D", "PARTICLES", "DATA & UI", "MONTAGE", "OUTRO"];
+      // HUD ink per section: dark on the paper scenes, light elsewhere
+      const HUD_INK = ["#f3f0e8", "#0b0b10", "#f3f0e8", "#f3f0e8", "#f3f0e8", "#0b0b10", "#f3f0e8", "#f3f0e8"];
+      const gl = { render: null, t: 0 };
+      window.__reelGL = gl;
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady["main"] = new Promise((r) => { gl.ready = r; });
+
+      const $ = (id) => document.getElementById(id);
+      const hud = $("hud"), tc = $("hud-tc"), no = $("hud-no"), nm = $("hud-name"), beats = [0, 1, 2, 3].map((i) => $("bt" + i));
+      const pad = (n) => String(n).padStart(2, "0");
+      const tl = gsap.timeline({ paused: true });
+      const clock = { t: 0 };
+      let lastSec = -1;
+      tl.fromTo(clock, { t: 0 }, {
+        t: 15, duration: 15, ease: "none",
+        onUpdate() {
+          const t = clock.t;
+          gl.t = t;
+          if (gl.render && t >= 5.55 && t < 9.4) gl.render(t);
+          const fr = Math.floor(t * 60 + 1e-6);
+          tc.textContent = `00:00:${pad(Math.floor(fr / 60))}:${pad(fr % 60)}`;
+          const sec = Math.min(7, Math.floor(t / BAR + 1e-6));
+          if (sec !== lastSec) { lastSec = sec; no.textContent = `0${sec + 1}/08`; nm.textContent = SECTIONS[sec]; hud.style.color = HUD_INK[sec]; }
+          // beat lights: the current beat fills, and fades over the beat
+          const bp = t / B, bi = Math.floor(bp) % 4, bf = bp - Math.floor(bp);
+          beats.forEach((el, i) => { el.style.background = i === bi && t >= BAR && t < 7 * BAR ? `rgba(255,74,28,${1 - bf * 0.7})` : "transparent"; });
+        },
+      }, 0);
+      tl.fromTo("#hud-bar", { scaleX: 0 }, { scaleX: 1, duration: 15, ease: "none" }, 0);
+
+      // the 3D layer: bars 4 and 5
+      tl.fromTo("#gl-wrap", { opacity: 0 }, { opacity: 0, duration: 0.01 }, 0);
+      tl.fromTo("#gl-wrap", { opacity: 1 }, { opacity: 1, duration: 2 * BAR - 0.02, immediateRender: false }, 3 * BAR);
+      tl.fromTo("#gl-wrap", { opacity: 0 }, { opacity: 0, duration: 0.01, immediateRender: false }, 5 * BAR);
+      tl.fromTo("#gl-sun", { scale: 0.6, opacity: 0.4 }, { scale: 1.25, opacity: 1, duration: BAR, ease: "power2.out" }, 3 * BAR);
+
+      // white flash frames on the big hits: the drop, into 3D, into the outro
+      [[BAR, 0.18], [3 * BAR, 0.14], [7 * BAR, 0.3]].forEach(([at, d]) => {
+        tl.fromTo("#flash", { opacity: 0.9 }, { opacity: 0, duration: d, ease: "power2.out", immediateRender: false }, at);
+      });
+      window.__timelines["main"] = tl;
+    </script>
+
+    <script type="module">
+      import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.184.0/+esm";
+      const host = window.__reelGL;
+      const { B, BAR } = window.REEL;
+      const T3 = 3 * BAR, T5 = 4 * BAR;           // 3D starts at 5.625, particles at 7.5
+      const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+      const seg = (t, a, b) => clamp((t - a) / (b - a));
+      const ease = { out: (k) => 1 - Math.pow(1 - k, 3), inout: (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2), back: (k) => { const c = 1.9; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); } };
+      let s = 11;
+      const rnd = () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let x = Math.imul(s ^ (s >>> 15), 1 | s); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+
+      const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("gl"), antialias: true, alpha: true, preserveDrawingBuffer: true });
+      renderer.setPixelRatio(1);
+      renderer.setSize(1920, 1080, false);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.NeutralToneMapping;
+      const scene = new THREE.Scene();
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const studio = new THREE.Scene();
+      studio.background = new THREE.Color(0.01, 0.01, 0.02);
+      const box = (w, h, x, y, z, c) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); studio.add(m); };
+      box(6, 4, -4, 6, 5, new THREE.Color(3, 3, 3.2));
+      box(1.2, 10, 8, 0, 0, new THREE.Color(3.5, 1.1, 0.4));      // a red strip: the rim
+      box(1.0, 8, -8, -1, -1, new THREE.Color(0.6, 0.8, 2.4));
+      scene.environment = pmrem.fromScene(studio, 0.03).texture;
+      const camera = new THREE.PerspectiveCamera(32, 1920 / 1080, 0.1, 100);
+      const key = new THREE.DirectionalLight(0xffffff, 1.4); key.position.set(-5, 6, 7); scene.add(key);
+      const rim = new THREE.DirectionalLight(0xff4a1c, 2.2); rim.position.set(6, 1, -4); scene.add(rim);
+
+      // ---- bar 4: a knot and a ring of cubes that snap on every beat
+      const knotGeo = new THREE.TorusKnotGeometry(1.25, 0.4, 400, 64, 2, 3);
+      const knot = new THREE.Mesh(knotGeo, new THREE.MeshPhysicalMaterial({ color: 0x2e4bff, metalness: 0.35, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.05 }));
+      scene.add(knot);
+      const ring = new THREE.Group(); scene.add(ring);
+      const cubeGeo = new THREE.BoxGeometry(0.42, 0.42, 0.42);
+      const red = new THREE.MeshPhysicalMaterial({ color: 0xff4a1c, roughness: 0.35, clearcoat: 0.6 });
+      const paper = new THREE.MeshPhysicalMaterial({ color: 0xf3f0e8, roughness: 0.4, clearcoat: 0.4 });
+      const cubes = [];
+      for (let i = 0; i < 24; i++) { const m = new THREE.Mesh(cubeGeo, i % 3 === 0 ? red : paper); ring.add(m); cubes.push(m); }
+
+      // ---- bar 5: 24k points that leave the knot, become a sphere, then the word CODE
+      const NP = 24000;
+      const A = new Float32Array(NP * 3), S = new Float32Array(NP * 3), C = new Float32Array(NP * 3), J = new Float32Array(NP * 4);
+      const kp = knotGeo.attributes.position.array, kn = kp.length / 3;
+      for (let i = 0; i < NP; i++) {
+        const k = Math.floor(rnd() * kn);
+        A.set([kp[3 * k], kp[3 * k + 1], kp[3 * k + 2]], 3 * i);
+        // fibonacci sphere
+        const y = 1 - (2 * (i + 0.5)) / NP, r = Math.sqrt(1 - y * y), th = i * 2.399963;
+        S.set([Math.cos(th) * r * 2.3, y * 2.3, Math.sin(th) * r * 2.3], 3 * i);
+        J.set([rnd(), rnd(), rnd(), rnd()], 4 * i);
+      }
+      await document.fonts.load('400 300px "Archivo Black"').catch(() => {});
+      {
+        const cv = document.createElement("canvas"); cv.width = 1400; cv.height = 420;
+        const g = cv.getContext("2d"); g.fillStyle = "#fff"; g.font = '400 330px "Archivo Black", "Arial Black", sans-serif'; g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillText("CODE", 700, 220);
+        const d = g.getImageData(0, 0, 1400, 420).data, pts = [];
+        for (let y = 0; y < 420; y += 2) for (let x = 0; x < 1400; x += 2) if (d[4 * (y * 1400 + x)] > 128) pts.push([x, y]);
+        for (let i = 0; i < NP; i++) {
+          const p = pts[Math.floor(J[4 * i] * pts.length) % pts.length] || [700, 210];
+          C.set([(p[0] - 700) / 165 + (J[4 * i + 1] - 0.5) * 0.012, -(p[1] - 220) / 165, (J[4 * i + 2] - 0.5) * 0.25], 3 * i);
+        }
+      }
+      const pGeo = new THREE.BufferGeometry();
+      const P = new Float32Array(NP * 3), COL = new Float32Array(NP * 3);
+      for (let i = 0; i < NP; i++) { const r = J[4 * i + 3] < 0.2; COL.set(r ? [1, 0.29, 0.11] : [0.95, 0.94, 0.91], 3 * i); }
+      pGeo.setAttribute("position", new THREE.BufferAttribute(P, 3));
+      pGeo.setAttribute("color", new THREE.BufferAttribute(COL, 3));
+      const points = new THREE.Points(pGeo, new THREE.PointsMaterial({ size: 0.042, vertexColors: true, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true }));
+      scene.add(points);
+
+      host.render = (t) => {
+        const t3 = t - T3, t5 = t - T5;
+        const beat = t3 / B, bi = Math.floor(beat), bf = beat - bi;
+        const in3d = t < T5;
+        // camera: a dolly in with a slow orbit through bar 4, a push and a turn through bar 5
+        const ang = -0.5 + 0.35 * t3;
+        const dist = in3d ? 13 - 4.2 * ease.out(seg(t3, 0, BAR)) : 8.8 - 1.2 * ease.inout(seg(t5, 0, BAR));
+        camera.position.set(Math.sin(ang) * dist, 1.2 * Math.cos(t3 * 0.6), Math.cos(ang) * dist);
+        camera.lookAt(0, 0, 0);
+        if (!in3d) camera.position.set(0, 0.25, dist), camera.lookAt(0, 0, 0);
+
+        knot.visible = ring.visible = in3d;
+        if (in3d) {
+          const pulse = 1 + 0.07 * Math.exp(-bf * 7);
+          knot.scale.setScalar(pulse * ease.back(seg(t3, 0, 0.45)));
+          knot.rotation.set(t3 * 0.6, t3 * 0.9, 0);
+          ring.rotation.set(0.35, t3 * 0.5, 0.12);
+          cubes.forEach((m, i) => {
+            const a = (i / cubes.length) * Math.PI * 2, rr = 3.1 + 0.18 * Math.sin(i * 1.7 + t3 * 3);
+            const intro = ease.out(seg(t3, 0.05 + i * 0.012, 0.45 + i * 0.012));
+            m.position.set(Math.cos(a) * rr * intro, Math.sin(i * 2.1 + t3 * 2) * 0.25, Math.sin(a) * rr * intro);
+            // every beat each cube snaps a quarter turn, staggered round the ring
+            const local = clamp((beat - i * 0.012) - Math.floor(beat - i * 0.012));
+            const turns = Math.floor(Math.max(0, beat - i * 0.012)) + ease.back(clamp(local / 0.35));
+            m.rotation.set(turns * Math.PI / 2, turns * Math.PI / 4, 0);
+            m.scale.setScalar(intro * (1 + 0.25 * Math.exp(-local * 9)));
+          });
+        }
+
+        points.visible = !in3d;
+        if (!in3d) {
+          const pos = pGeo.attributes.position.array;
+          for (let i = 0; i < NP; i++) {
+            const j0 = J[4 * i], j1 = J[4 * i + 1], j2 = J[4 * i + 2];
+            // knot → burst
+            const burst = ease.out(seg(t5, 0.12, 0.5));
+            // → sphere (staggered), → CODE (staggered left to right)
+            const kS = ease.inout(seg(t5, 0.3 + j0 * 0.25, 0.75 + j0 * 0.25));
+            const kC = ease.inout(seg(t5, 1.2 + (C[3 * i] + 4.3) / 8.6 * 0.25 + j1 * 0.08, 1.55 + (C[3 * i] + 4.3) / 8.6 * 0.25 + j1 * 0.08));
+            const ax = A[3 * i], ay = A[3 * i + 1], az = A[3 * i + 2];
+            const bx = ax * (1 + burst * (0.4 + j0 * 0.9)), by = ay * (1 + burst * (0.4 + j1 * 0.9)), bz = az * (1 + burst * (0.4 + j2 * 0.9));
+            // the sphere turns and breathes on the beat
+            const rot = t5 * 0.9, br = 1 + 0.08 * Math.exp(-((t5 / B) % 1) * 6) * seg(t5, 0.75, 0.9);
+            const sx0 = S[3 * i], sz0 = S[3 * i + 2];
+            const sx = (sx0 * Math.cos(rot) - sz0 * Math.sin(rot)) * br, sy = S[3 * i + 1] * br, sz = (sx0 * Math.sin(rot) + sz0 * Math.cos(rot)) * br;
+            let x = bx + (sx - bx) * kS, y = by + (sy - by) * kS, z = bz + (sz - bz) * kS;
+            x += (C[3 * i] - x) * kC; y += (C[3 * i + 1] - y) * kC; z += (C[3 * i + 2] - z) * kC;
+            // a little swirl that settles once the word has formed
+            const sw = 0.06 * (1 - kC * 0.85);
+            x += Math.sin(t5 * 3 + j0 * 40) * sw; y += Math.cos(t5 * 2.6 + j1 * 40) * sw; z += Math.sin(t5 * 2.2 + j2 * 40) * sw;
+            pos[3 * i] = x; pos[3 * i + 1] = y; pos[3 * i + 2] = z;
+          }
+          pGeo.attributes.position.needsUpdate = true;
+          points.rotation.set(0, 0.25 * (1 - ease.inout(seg(t5, 1.2, 1.7))) * Math.sin(t5), 0);
+        }
+        renderer.render(scene, camera);
+      };
+      await renderer.compileAsync(scene, camera);
+      host.render(Math.max(host.t, T3));
+      host.ready();
+    </script>
+  </body>
+</html>

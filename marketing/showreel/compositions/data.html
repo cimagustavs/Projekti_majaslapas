@@ -1,0 +1,68 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #f3f0e8; overflow: hidden; color: #0b0b10; font-family: Inter, sans-serif; }
+    #da-card { position: absolute; left: 160px; top: 170px; width: 1600px; height: 740px; }
+    .da-k { position: absolute; font-family: "JetBrains Mono", monospace; font-size: 28px; letter-spacing: 0.14em; color: #8a8a95; }
+    #da-big { position: absolute; left: 0; top: 40px; font-family: "Archivo Black", sans-serif; font-size: 200px; line-height: 1; letter-spacing: -0.04em; }
+    #da-big em { font-style: normal; color: #ff4a1c; }
+    #da-bars { position: absolute; left: 0; bottom: 0; width: 760px; height: 380px; display: flex; align-items: flex-end; gap: 22px; border-bottom: 3px solid #0b0b10; }
+    .da-b { flex: 1; background: #0b0b10; transform-origin: 50% 100%; position: relative; }
+    .da-b.r { background: #ff4a1c; }
+    #da-line { position: absolute; left: 860px; top: 60px; width: 740px; height: 360px; overflow: visible; }
+    #da-donut { position: absolute; left: 1290px; top: 470px; width: 270px; height: 270px; }
+    #da-pct { position: absolute; left: 1290px; top: 470px; width: 270px; height: 270px; display: grid; place-items: center; font-family: "Archivo Black", sans-serif; font-size: 58px; }
+    .da-tg { position: absolute; left: 860px; width: 330px; height: 64px; display: flex; align-items: center; gap: 22px; font-size: 30px; font-weight: 700; }
+    .da-sw { width: 96px; height: 52px; border-radius: 26px; background: #d6d2c8; position: relative; flex: none; }
+    .da-sw b { position: absolute; left: 6px; top: 6px; width: 40px; height: 40px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgb(0 0 0 / 0.25); }
+  </style>
+  <div id="root" data-composition-id="data" data-width="1920" data-height="1080">
+    <div id="da-card">
+      <div class="da-k" style="left:0; top:0">GROWTH · Q4</div>
+      <div id="da-big">+<span id="da-num">0</span><em>%</em></div>
+      <div id="da-bars">
+        <div class="da-b" style="height:30%"></div><div class="da-b" style="height:44%"></div><div class="da-b" style="height:38%"></div><div class="da-b" style="height:58%"></div>
+        <div class="da-b" style="height:52%"></div><div class="da-b" style="height:74%"></div><div class="da-b r" style="height:100%"></div>
+      </div>
+      <svg id="da-line" viewBox="0 0 740 360">
+        <path id="da-grid" d="M0 360H740M0 240H740M0 120H740M0 0H740" stroke="#0b0b10" stroke-opacity="0.12" stroke-width="2" fill="none"/>
+        <path id="da-path" d="M0 320 C 80 300, 120 250, 190 262 S 300 180, 370 196 S 480 120, 540 132 S 660 40, 740 20" stroke="#0b0b10" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <circle id="da-dot" cx="740" cy="20" r="16" fill="#ff4a1c"/>
+      </svg>
+      <svg id="da-donut" viewBox="0 0 270 270"><circle cx="135" cy="135" r="110" stroke="#d6d2c8" stroke-width="30" fill="none"/>
+        <circle id="da-arc" cx="135" cy="135" r="110" stroke="#ff4a1c" stroke-width="30" fill="none" stroke-linecap="round" transform="rotate(-90 135 135)" stroke-dasharray="691.15" stroke-dashoffset="691.15"/></svg>
+      <div id="da-pct"><span id="da-pn">0</span></div>
+      <div class="da-tg" style="top:500px"><div class="da-sw" id="da-s0"><b></b></div>Easing</div>
+      <div class="da-tg" style="top:590px"><div class="da-sw" id="da-s1"><b></b></div>Timing</div>
+      <div class="da-tg" style="top:680px"><div class="da-sw" id="da-s2"><b></b></div>Taste</div>
+    </div>
+  </div>
+  <script>
+    const B = 60 / 128;
+    const tl = gsap.timeline({ paused: true });
+    // beat 1: the card lands, bars spring up
+    tl.fromTo("#da-card", { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "expo.out" }, 0);
+    tl.fromTo("#da-bars .da-b", { scaleY: 0 }, { scaleY: 1, duration: 0.5, ease: "back.out(1.8)", stagger: 0.04 }, 0.05);
+    const n = { v: 0 }, num = document.getElementById("da-num");
+    tl.fromTo(n, { v: 0 }, { v: 128, duration: 0.9, ease: "expo.out", onUpdate: () => { num.textContent = Math.round(n.v); } }, 0.05);
+    // beat 2: the line draws itself, the dot rides its end
+    const path = document.getElementById("da-path"), len = path.getTotalLength(), dot = document.getElementById("da-dot");
+    path.style.strokeDasharray = len;
+    const lp = { k: 0 };
+    tl.fromTo(lp, { k: 0 }, { k: 1, duration: 0.55, ease: "power3.inOut", onUpdate: () => {
+      path.style.strokeDashoffset = len * (1 - lp.k);
+      const p = path.getPointAtLength(len * lp.k); dot.setAttribute("cx", p.x); dot.setAttribute("cy", p.y);
+    } }, B);
+    tl.fromTo("#da-dot", { scale: 1 }, { keyframes: [{ scale: 1.8, duration: 0.08 }, { scale: 1, duration: 0.25 }], transformOrigin: "50% 50%" }, B + 0.55);
+    // beat 3: the donut sweeps to 87 %, the switches flip one per 16th
+    const d = { v: 0 }, pn = document.getElementById("da-pn"), arc = document.getElementById("da-arc");
+    tl.fromTo(d, { v: 0 }, { v: 87, duration: 0.5, ease: "expo.out", onUpdate: () => { arc.setAttribute("stroke-dashoffset", 691.15 * (1 - d.v / 100)); pn.textContent = Math.round(d.v) + "%"; } }, 2 * B);
+    ["#da-s0", "#da-s1", "#da-s2"].forEach((id, i) => {
+      tl.fromTo(id + " b", { x: 0 }, { x: 44, duration: 0.16, ease: "back.out(2.5)" }, 2 * B + i * B / 4);
+      tl.fromTo(id, { backgroundColor: "#d6d2c8" }, { backgroundColor: "#ff4a1c", duration: 0.1 }, 2 * B + i * B / 4);
+    });
+    // beat 4: the card tilts away in perspective and drops out
+    tl.fromTo("#da-card", { rotationX: 0, scale: 1, transformPerspective: 1600 }, { rotationX: 28, scale: 0.86, y: -40, duration: 0.42, ease: "power3.in", immediateRender: false }, 3 * B);
+    tl.fromTo("#da-card", { opacity: 1 }, { opacity: 0, duration: 0.12, immediateRender: false }, 3 * B + 0.33);
+    window.__timelines["data"] = tl;
+  </script>
+</template>

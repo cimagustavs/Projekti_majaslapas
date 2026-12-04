@@ -1,0 +1,68 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0b0b10; overflow: hidden; font-family: "Archivo Black", sans-serif; }
+    .mo-card { position: absolute; inset: 0; }
+    .mo-in { position: absolute; inset: 0; overflow: hidden; }
+    .mo-num { position: absolute; inset: 0; display: grid; place-items: center; font-size: 620px; line-height: 1; color: #0b0b10; letter-spacing: -0.05em; }
+    .mo-iris { position: absolute; left: 50%; top: 50%; width: 300px; height: 300px; margin: -150px 0 0 -150px; border-radius: 50%; border: 18px solid #f3f0e8; }
+    .mo-stripes { position: absolute; inset: -200px; background: repeating-linear-gradient(-45deg, #f3f0e8 0 40px, transparent 40px 120px); }
+    .mo-out { position: absolute; inset: 0; display: grid; place-items: center; font-size: 380px; color: #0b0b10; -webkit-text-stroke: 6px #ff4a1c; letter-spacing: -0.02em; }
+    .mo-ring { position: absolute; left: 50%; top: 50%; width: 400px; height: 400px; margin: -200px 0 0 -200px; border-radius: 50%; border: 22px solid #f3f0e8; }
+    .mo-tiles { position: absolute; inset: 0; perspective: 1200px; }
+    .mo-t { position: absolute; width: 240px; height: 270px; display: block; }
+    .mo-star { position: absolute; left: 50%; top: 50%; width: 760px; height: 760px; margin: -380px 0 0 -380px; }
+    .mo-half { position: absolute; left: 0; right: 0; height: 540px; overflow: hidden; }
+    .mo-half.t { top: 0; } .mo-half.b { top: 540px; }
+    .mo-half span { position: absolute; left: 0; right: 0; text-align: center; font-size: 640px; line-height: 1080px; height: 1080px; color: #0b0b10; letter-spacing: -0.04em; }
+    .mo-half.b span { top: -540px; }
+    .mo-dots { position: absolute; inset: -60px; background-image: radial-gradient(circle, #0b0b10 38%, transparent 40%); background-size: 60px 60px; }
+    .mo-gl { position: absolute; inset: 0; display: grid; place-items: center; font-size: 330px; letter-spacing: -0.03em; mix-blend-mode: screen; }
+    .mo-cd { position: absolute; inset: 0; display: grid; place-items: center; font-size: 900px; line-height: 1; color: #0b0b10; }
+  </style>
+  <div id="root" data-composition-id="montage" data-width="1920" data-height="1080">
+    <div class="mo-card clip" id="mo-0" data-start="0.000000" data-duration="0.394375" data-track-index="0"><div class="mo-in" id="mo-in0" style="background:#ff4a1c"><div class="mo-num" id="mo-a1">01</div><div class="mo-iris" id="mo-a2"></div></div></div>
+    <div class="mo-card clip" id="mo-1" data-start="0.234375" data-duration="0.394375" data-track-index="0"><div class="mo-in" id="mo-in1" style="background:#0b0b10"><div class="mo-stripes" id="mo-b1"></div><div class="mo-out" id="mo-b2">TYPE</div></div></div>
+    <div class="mo-card clip" id="mo-2" data-start="0.468750" data-duration="0.394375" data-track-index="0"><div class="mo-in" id="mo-in2" style="background:#2e4bff"><div class="mo-ring" id="mo-c1"></div><div class="mo-ring" id="mo-c2"></div><div class="mo-ring" id="mo-c3"></div><div class="mo-ring" id="mo-c4"></div></div></div>
+    <div class="mo-card clip" id="mo-3" data-start="0.703125" data-duration="0.394375" data-track-index="0"><div class="mo-in" id="mo-in3" style="background:#f3f0e8"><div class="mo-tiles" id="mo-d0"><i class="mo-t" style="left:0px;top:0px;background:#ff4a1c"></i><i class="mo-t" style="left:240px;top:0px;background:#0b0b10"></i><i class="mo-t" style="left:480px;top:0px;background:#ff4a1c"></i><i class="mo-t" style="left:720px;top:0px;background:#0b0b10"></i><i class="mo-t" style="left:960px;top:0px;background:#ff4a1c"></i><i class="mo-t" style="left:1200px;top:0px;background:#0b0b10"></i><i class="mo-t" style="left:1440px;top:0px;background:#ff4a1c"></i><i class="mo-t" style="left:1680px;top:0px;background:#0b0b10"></i><i class="mo-t" style="left:0px;top:270px;background:#0b0b10"></i><i class="mo-t" style="left:240px;top:270px;background:#ff4a1c"></i><i class="mo-t" style="left:480px;top:270px;background:#0b0b10"></i><i class="mo-t" style="left:720px;top:270px;background:#ff4a1c"></i><i class="mo-t" style="left:960px;top:270px;background:#0b0b10"></i><i class="mo-t" style="left:1200px;top:270px;background:#ff4a1c"></i><i class="mo-t" style="left:1440px;top:270px;background:#0b0b10"></i><i class="mo-t" style="left:1680px;top:270px;background:#ff4a1c"></i><i class="mo-t" style="left:0px;top:540px;background:#ff4a1c"></i><i class="mo-t" style="left:240px;top:540px;background:#0b0b10"></i><i class="mo-t" style="left:480px;top:540px;background:#ff4a1c"></i><i class="mo-t" style="left:720px;top:540px;background:#0b0b10"></i><i class="mo-t" style="left:960px;top:540px;background:#ff4a1c"></i><i class="mo-t" style="left:1200px;top:540px;background:#0b0b10"></i><i class="mo-t" style="left:1440px;top:540px;background:#ff4a1c"></i><i class="mo-t" style="left:1680px;top:540px;background:#0b0b10"></i><i class="mo-t" style="left:0px;top:810px;background:#0b0b10"></i><i class="mo-t" style="left:240px;top:810px;background:#ff4a1c"></i><i class="mo-t" style="left:480px;top:810px;background:#0b0b10"></i><i class="mo-t" style="left:720px;top:810px;background:#ff4a1c"></i><i class="mo-t" style="left:960px;top:810px;background:#0b0b10"></i><i class="mo-t" style="left:1200px;top:810px;background:#ff4a1c"></i><i class="mo-t" style="left:1440px;top:810px;background:#0b0b10"></i><i class="mo-t" style="left:1680px;top:810px;background:#ff4a1c"></i></div></div></div>
+    <div class="mo-card clip" id="mo-4" data-start="0.937500" data-duration="0.394375" data-track-index="0"><div class="mo-in" id="mo-in4" style="background:#0b0b10"><svg class="mo-star" id="mo-e1" viewBox="-100 -100 200 200"><g fill="#ff4a1c"><rect x="-14" y="-96" width="28" height="192" rx="14" transform="rotate(0)"/><rect x="-14" y="-96" width="28" height="192" rx="14" transform="rotate(45)"/><rect x="-14" y="-96" width="28" height="192" rx="14" transform="rotate(90)"/><rect x="-14" y="-96" width="28" height="192" rx="14" transform="rotate(135)"/></g></svg></div></div>
+    <div class="mo-card clip" id="mo-5" data-start="1.171875" data-duration="0.394375" data-track-index="0"><div class="mo-in" id="mo-in5" style="background:#ff4a1c"><div class="mo-half t" id="mo-f1"><span>CUT</span></div><div class="mo-half b" id="mo-f2"><span>CUT</span></div></div></div>
+    <div class="mo-card clip" id="mo-6" data-start="1.406250" data-duration="0.277188" data-track-index="0"><div class="mo-in" id="mo-in6" style="background:#f3f0e8"><div class="mo-dots" id="mo-g1"></div></div></div>
+    <div class="mo-card clip" id="mo-7" data-start="1.523438" data-duration="0.277188" data-track-index="0"><div class="mo-in" id="mo-in7" style="background:#0b0b10"><div class="mo-gl" id="mo-h1" style="color:#ff4a1c">GLITCH</div><div class="mo-gl" id="mo-h2" style="color:#2e4bff">GLITCH</div><div class="mo-gl" id="mo-h3" style="color:#f3f0e8">GLITCH</div></div></div>
+    <div class="mo-card clip" id="mo-8" data-start="1.640625" data-duration="0.218594" data-track-index="0"><div class="mo-in" id="mo-in8" style="background:#ff4a1c"><div class="mo-cd">4</div></div></div>
+    <div class="mo-card clip" id="mo-9" data-start="1.699219" data-duration="0.175781" data-track-index="0"><div class="mo-in" id="mo-in9" style="background:#0b0b10"><div class="mo-cd" style="color:#f3f0e8">3</div></div></div>
+    <div class="mo-card clip" id="mo-10" data-start="1.757812" data-duration="0.117188" data-track-index="0"><div class="mo-in" id="mo-in10" style="background:#f3f0e8"><div class="mo-cd">2</div></div></div>
+    <div class="mo-card clip" id="mo-11" data-start="1.816406" data-duration="0.058594" data-track-index="0"><div class="mo-in" id="mo-in11" style="background:#2e4bff"><div class="mo-cd" style="color:#f3f0e8">1</div></div></div>
+  </div>
+  <script>
+    const B = 60 / 128, E = B / 2;
+    const tl = gsap.timeline({ paused: true });
+    const C = [0.000000,0.234375,0.468750,0.703125,0.937500,1.171875,1.406250,1.523438,1.640625,1.699219,1.757812,1.816406];
+    // every card enters with a different wipe: the montage is a catalogue of transitions
+    const wipes = [
+      ["circle(0% at 50% 50%)", "circle(75% at 50% 50%)"],
+      ["polygon(0 0, 0 0, 0 100%, 0 100%)", "polygon(0 0, 100% 0, 100% 100%, 0 100%)"],
+      ["inset(50% 0 50% 0)", "inset(0% 0 0% 0)"],
+      ["polygon(100% 0, 100% 0, 100% 100%, 100% 100%)", "polygon(0 0, 100% 0, 100% 100%, 0 100%)"],
+      ["circle(0% at 100% 0%)", "circle(150% at 100% 0%)"],
+      ["inset(0 50% 0 50%)", "inset(0 0% 0 0%)"],
+      ["polygon(0 100%, 100% 100%, 100% 100%, 0 100%)", "polygon(0 0, 100% 0, 100% 100%, 0 100%)"],
+      ["circle(0% at 0% 100%)", "circle(150% at 0% 100%)"],
+    ];
+    wipes.forEach(([a, b], i) => tl.fromTo("#mo-in" + i, { clipPath: a }, { clipPath: b, duration: i < 6 ? 0.14 : 0.07, ease: "expo.out" }, C[i]));
+    // what moves inside each card
+    tl.fromTo("#mo-a1", { scale: 1.5, rotation: -8 }, { scale: 1, rotation: 0, duration: E, ease: "expo.out" }, C[0]);
+    tl.fromTo("#mo-a2", { scale: 0.2 }, { scale: 4, duration: E, ease: "power2.out" }, C[0]);
+    tl.fromTo("#mo-b1", { x: 0 }, { x: 170, duration: E, ease: "none" }, C[1]);
+    tl.fromTo("#mo-b2", { scale: 0.7, rotation: -4 }, { scale: 1, rotation: 0, duration: E, ease: "expo.out" }, C[1]);
+    ["#mo-c1", "#mo-c2", "#mo-c3", "#mo-c4"].forEach((id, k) => tl.fromTo(id, { scale: 0.05 + k * 0.6 }, { scale: 0.65 + k * 0.6, duration: E, ease: "power2.out" }, C[2]));
+    tl.fromTo("#mo-d0 .mo-t", { rotationY: -90 }, { rotationY: 0, duration: 0.16, ease: "back.out(2)", stagger: { grid: [4, 8], from: "start", amount: 0.08 } }, C[3]);
+    tl.fromTo("#mo-e1", { rotation: 0, scale: 0.5 }, { rotation: 135, scale: 1, duration: E, ease: "expo.out" }, C[4]);
+    tl.fromTo("#mo-f1 span", { x: -260 }, { x: 0, duration: E, ease: "expo.out" }, C[5]);
+    tl.fromTo("#mo-f2 span", { x: 260 }, { x: 0, duration: E, ease: "expo.out" }, C[5]);
+    tl.fromTo("#mo-g1", { scale: 2.2, rotation: 20 }, { scale: 1, rotation: 0, duration: E / 2, ease: "expo.out" }, C[6]);
+    tl.fromTo("#mo-h1", { x: -40, y: 10 }, { x: -14, y: 0, duration: E / 2, ease: "steps(3)" }, C[7]);
+    tl.fromTo("#mo-h2", { x: 40, y: -10 }, { x: 14, y: 0, duration: E / 2, ease: "steps(3)" }, C[7]);
+    for (let k = 8; k < 12; k++) tl.fromTo(`#mo-in${k} .mo-cd`, { scale: 1.3 }, { scale: 1, duration: E / 4, ease: "expo.out" }, C[k]);
+    window.__timelines["montage"] = tl;
+  </script>
+</template>

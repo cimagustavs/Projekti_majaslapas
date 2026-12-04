@@ -1,0 +1,52 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0b0b10; overflow: hidden; color: #f3f0e8; }
+    #ou-all { position: absolute; inset: 0; }
+    #ou-wave { position: absolute; left: 50%; top: 440px; width: 400px; height: 400px; margin: -200px 0 0 -200px; border-radius: 50%; border: 8px solid #ff4a1c; }
+    .ou-ray { position: absolute; left: 50%; top: 440px; width: 4px; height: 160px; margin-left: -2px; background: #f3f0e8; transform-origin: 50% 0; }
+    #ou-mark { position: absolute; left: 50%; top: 440px; width: 0; height: 0; }
+    #ou-trail { position: absolute; right: 30px; top: -12px; width: 300px; height: 24px; border-radius: 12px; background: linear-gradient(90deg, rgb(243 240 232 / 0), #f3f0e8); transform-origin: 100% 50%; }
+    #ou-dot { position: absolute; left: -50px; top: -50px; width: 100px; height: 100px; border-radius: 50%; background: #ff4a1c; }
+    #ou-word { position: absolute; left: 0; right: 0; top: 560px; text-align: center; font-family: "Archivo Black", sans-serif; font-size: 190px; line-height: 1.05; letter-spacing: 0.04em; }
+    #ou-word span { display: inline-block; overflow: hidden; vertical-align: top; }
+    #ou-word span i { display: inline-block; font-style: normal; }
+    #ou-tag { position: absolute; left: 0; right: 0; top: 790px; text-align: center; font-family: "JetBrains Mono", monospace; font-size: 30px; letter-spacing: 0.32em; }
+    #ou-tag em { font-style: normal; color: #ff4a1c; }
+    #ou-cred { position: absolute; left: 0; right: 0; top: 850px; text-align: center; font-family: "JetBrains Mono", monospace; font-size: 24px; letter-spacing: 0.16em; color: #8a8a95; }
+    #ou-black { position: absolute; inset: 0; background: #0b0b10; }
+  </style>
+  <div id="root" data-composition-id="outro" data-width="1920" data-height="1080">
+    <div id="ou-all">
+      <div id="ou-wave"></div>
+      <div id="ou-rays">
+        <div class="ou-ray" style="rotate: 0deg"></div><div class="ou-ray" style="rotate: 45deg"></div><div class="ou-ray" style="rotate: 90deg"></div><div class="ou-ray" style="rotate: 135deg"></div>
+        <div class="ou-ray" style="rotate: 180deg"></div><div class="ou-ray" style="rotate: 225deg"></div><div class="ou-ray" style="rotate: 270deg"></div><div class="ou-ray" style="rotate: 315deg"></div>
+      </div>
+      <div id="ou-mark"><div id="ou-trail"></div><div id="ou-dot"></div></div>
+      <div id="ou-word"><span><i>C</i></span><span><i>L</i></span><span><i>A</i></span><span><i>U</i></span><span><i>D</i></span><span><i>E</i></span></div>
+      <div id="ou-tag">MOTION DESIGN <em>—</em> WRITTEN IN CODE</div>
+      <div id="ou-cred">HTML · CSS · GSAP · THREE.JS · NUMPY SYNTH · 0 SAMPLES · 0 GENERATED PIXELS</div>
+    </div>
+    <div id="ou-black"></div>
+  </div>
+  <script>
+    const B = 60 / 128;
+    const tl = gsap.timeline({ paused: true });
+    // the impact: a shockwave, eight sparks, the dot lands with its motion trail
+    tl.fromTo("#ou-wave", { scale: 0.1, opacity: 1 }, { scale: 4.5, opacity: 0, duration: 0.7, ease: "expo.out" }, 0);
+    tl.fromTo(".ou-ray", { y: 40, scaleY: 0, opacity: 1 }, { y: 260, scaleY: 1, opacity: 0, duration: 0.55, ease: "expo.out" }, 0.02);
+    tl.fromTo("#ou-dot", { scale: 0 }, { scale: 1, duration: 0.4, ease: "back.out(3)" }, 0.03);
+    tl.fromTo("#ou-mark", { x: 700 }, { x: 0, duration: 0.45, ease: "expo.out" }, 0);
+    tl.fromTo("#ou-trail", { scaleX: 2.4, opacity: 1 }, { scaleX: 0.6, opacity: 0.5, duration: 0.6, ease: "expo.out" }, 0);
+    // the name rises out of masks, then the tagline and credits
+    tl.fromTo("#ou-word i", { yPercent: 105 }, { yPercent: 0, duration: 0.42, ease: "expo.out", stagger: 0.045 }, 0.14);
+    tl.fromTo("#ou-word > span", { x: (i) => (i - 2.5) * 60 }, { x: 0, duration: 0.9, ease: "expo.out" }, 0.14);
+    tl.fromTo("#ou-tag", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0.45);
+    tl.fromTo("#ou-cred", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "none" }, 0.62);
+    // a slow push while it holds, then out to black with the music
+    tl.fromTo("#ou-all", { scale: 1 }, { scale: 1.035, duration: 1.875, ease: "none" }, 0);
+    tl.fromTo("#ou-black", { opacity: 0 }, { opacity: 0, duration: 0.01 }, 0);
+    tl.fromTo("#ou-black", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power1.in", immediateRender: false }, 1.675);
+    window.__timelines["outro"] = tl;
+  </script>
+</template>
