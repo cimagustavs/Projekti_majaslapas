@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=540, initial-scale=1">
+<title>kagus.eu: Paziņojums</title>
+<!-- Hook reel 2 (15 s, 9:16): a phone's lock screen waits for a "new booking" notification while a
+     countdown runs out; it never arrives. Payoff: that is every day for a salon with no online booking.
+     Rendered by render.mjs via render(t). -->
+<link rel="stylesheet" href="../hook.css">
+<style>
+.phone { position: absolute; left: 50%; top: 92px; width: 280px; height: 530px; margin-left: -140px; transform-origin: 50% 40%; border-radius: 48px; padding: 10px; z-index: 3;
+  background: linear-gradient(145deg, #2d3342, #0c0f15 45%, #1b202b); box-shadow: inset 0 0 0 1.5px #3a4252, 0 50px 90px -40px rgb(73 134 233 / 0.6), 0 20px 50px -20px #000; }
+.screen { position: relative; width: 100%; height: 100%; border-radius: 39px; overflow: hidden;
+  background: radial-gradient(90% 60% at 50% 100%, #24427c, transparent 70%), linear-gradient(180deg, #0b1222, #101b33); }
+.island { position: absolute; top: 12px; left: 50%; width: 92px; height: 26px; margin-left: -46px; border-radius: 14px; background: #000; z-index: 3; }
+.date { position: absolute; top: 70px; left: 0; right: 0; text-align: center; font-size: 15px; font-weight: 600; color: #dfe6f5; }
+.time { position: absolute; top: 88px; left: 0; right: 0; text-align: center; font-size: 76px; font-weight: 700; letter-spacing: -0.03em; color: #eef1f8; }
+/* where the notification should land */
+.slot { position: absolute; left: 14px; right: 14px; top: 218px; height: 66px; border-radius: 20px; }
+.slot.real { background: rgb(40 48 66 / 0.86); display: flex; gap: 10px; align-items: center; padding: 12px; }
+.slot.real i { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(180deg, #7aaaf0, #4f8be9); flex: none; }
+.slot.real b { display: block; font-size: 13px; }
+.slot.real span { font-size: 12px; color: #c9d2e4; }
+.slot.ghost { border: 2px dashed rgb(110 161 237 / 0.8); display: grid; place-items: center; font-family: 'Geist Mono', monospace; font-size: 11px; letter-spacing: 0.16em; color: rgb(110 161 237 / 0.9); }
+.shimmer { position: absolute; left: 14px; right: 14px; top: 218px; height: 66px; border-radius: 20px; background: linear-gradient(100deg, transparent 25%, rgb(255 255 255 / 0.16) 50%, transparent 75%); background-size: 250% 100%; }
+.bottom { position: absolute; left: 0; right: 0; bottom: 26px; display: flex; justify-content: space-between; padding: 0 34px; }
+.bottom i { width: 44px; height: 44px; border-radius: 50%; background: rgb(255 255 255 / 0.12); }
+.bar { position: absolute; bottom: 8px; left: 50%; width: 110px; height: 4px; margin-left: -55px; border-radius: 2px; background: rgb(255 255 255 / 0.7); }
+.hud b { font-size: 60px; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="glow"></div>
+  <div class="phone" id="phone">
+    <div class="screen">
+      <div class="island"></div>
+      <div class="date">Ceturtdiena, 4. decembris</div>
+      <div class="time">09:41</div>
+      <div class="shimmer" id="shimmer"></div>
+      <div class="slot ghost" id="ghost">PIERAKSTS, KURA NAV</div>
+      <div class="bottom"><i></i><i></i></div>
+      <div class="bar"></div>
+    </div>
+  </div>
+
+  <div class="hud" id="hud"><small>SEKUNDES LĪDZ PIERAKSTAM</small><b id="count">7.00</b></div>
+
+  <div class="say" id="s1"><p id="s1a">Tu tikko gaidīji paziņojumu</p><h2 id="s1b"><em>7</em> sekundes.</h2></div>
+  <div class="say" id="s2"><p id="s2a">Pierakstu, kas</p><h2 id="s2b"><em>nepienāca.</em></h2></div>
+  <div class="say" id="s3"><p id="s3a">Tā katru dienu jūtas salons</p><h2 id="s3b">bez <em>online pieraksta.</em></h2></div>
+
+  <div class="outro" id="outro">
+    <div class="word" id="ow">kagus<i>.</i>eu</div>
+    <p id="op">Mēs to salabojam.<br><b>Pieraksti pienāk paši, arī naktī.</b></p>
+    <span class="cta" id="oc">Raksti mums →</span>
+    <small id="oh">@KAGUS.EU</small>
+  </div>
+  <div class="vignette"></div>
+  <div class="grain"></div>
+</div>
+<script src="../hook.js"></script>
+<script>
+const DURATION = 15;
+const { seg, expo, quart, inout, lerp, words, show, grain } = H;
+const $ = (s) => document.querySelector(s);
+const COUNT_END = 6.8;
+
+function render(t) {
+  grain(t);
+  // slow push-in on the phone while we wait
+  const push = seg(t, 0, COUNT_END);
+  const kin = expo(seg(t, 0, 0.6)), out = inout(seg(t, 12.2, 12.8));
+  // the phone buzzes in short bursts as the count runs out, as if something is coming
+  const buzz = (t > 4.6 && t < COUNT_END && Math.floor(t * 4) % 3 === 0) ? Math.sin(t * 160) * (1.2 + 1.8 * seg(t, 4.6, COUNT_END)) : 0;
+  const ph = $('#phone');
+  ph.style.opacity = kin * (1 - out);
+  ph.style.transform = `translate(${buzz}px, ${(1 - kin) * 40 - out * 40}px) scale(${(1 + 0.08 * quart(push)) * (1 - out * 0.08)})`;
+
+  // a shimmer where the notification would land, getting stronger; then a dashed ghost
+  const sh = $('#shimmer');
+  sh.style.opacity = seg(t, 2, COUNT_END) * (1 - seg(t, 7.0, 7.2));
+  sh.style.backgroundPosition = `${lerp(120, -20, (t * 0.6) % 1)}% 0`;
+  const gk = expo(seg(t, 9.5, 9.9));
+  $('#ghost').style.opacity = gk;
+  $('#ghost').style.transform = `translateY(${(1 - gk) * -20}px)`;
+
+  // countdown 7.00 → 0.01
+  const left = Math.max(0.01, 7 * (1 - seg(t, 0.2, COUNT_END)));
+  $('#count').textContent = left.toFixed(2);
+  $('#count').style.color = left < 1 ? '#6ea1ed' : '';
+  show($('#hud'), seg(t, 0.15, 0.5) * (1 - seg(t, 7.15, 7.35)), 8);
+
+  const lines = [['#s1', 7.4, 9.1], ['#s2', 9.3, 10.9], ['#s3', 11.0, 12.6]];
+  lines.forEach(([id, a, b]) => {
+    const el = $(id); el.style.opacity = t >= a - 0.05 && t < b ? 1 - seg(t, b - 0.25, b) : 0;
+    words($(id + 'a'), t, a, 0.08);
+    words($(id + 'b'), t, a + 0.35, 0.12);
+  });
+
+  const ow = expo(seg(t, 12.7, 13.2));
+  $('#outro').style.opacity = seg(t, 12.6, 12.8);
+  $('#ow').style.transform = `scale(${lerp(1.2, 1, ow)})`; $('#ow').style.opacity = ow;
+  show($('#op'), expo(seg(t, 13.0, 13.5)));
+  show($('#oc'), expo(seg(t, 13.3, 13.8)));
+  show($('#oh'), quart(seg(t, 13.6, 14.0)), 8);
+}
+window.render = render;
+window.DURATION = DURATION;
+H.loop(render, DURATION);
+</script>
+</body>
+</html>

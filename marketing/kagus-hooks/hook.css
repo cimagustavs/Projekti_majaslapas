@@ -1,0 +1,33 @@
+/* Shared look of the kagus.eu hook reels (540×960 CSS px, rendered at 2×). */
+@import url(../rooster/deck/fonts/fonts.css);
+@font-face { font-family: 'Geist Mono'; font-weight: 100 900; src: url(../kagus-reel/assets/geist-mono-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'Geist Mono'; font-weight: 100 900; src: url(../kagus-reel/assets/geist-mono-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA; }
+:root { --bg: #05070c; --fg: #eef1f8; --muted: #a2acc0; --subtle: #7f8aa3; --accent: #6ea1ed; --line: #ffffff22; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 540px; height: 960px; overflow: hidden; background: var(--bg); color: var(--fg); font-family: Manrope, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.stage { position: relative; width: 540px; height: 960px; overflow: hidden; background: var(--bg); }
+.glow { position: absolute; inset: 0; background: radial-gradient(60% 40% at 50% 38%, rgb(28 58 112 / 0.75), transparent 72%); }
+.grain { position: absolute; inset: -60px; pointer-events: none; opacity: 0.08; mix-blend-mode: overlay; z-index: 50;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.vignette { position: absolute; inset: 0; pointer-events: none; z-index: 49; background: radial-gradient(120% 80% at 50% 45%, transparent 55%, rgb(0 0 0 / 0.6) 100%); }
+
+/* the countdown, as in the reference: a small mono label over a big mono number */
+.hud { position: absolute; left: 0; right: 0; top: 700px; text-align: center; z-index: 5; }
+.hud small { display: block; font-family: 'Geist Mono', monospace; font-size: 11px; letter-spacing: 0.22em; color: var(--muted); }
+.hud b { display: block; margin-top: 6px; font-family: 'Geist Mono', monospace; font-weight: 500; font-size: 64px; letter-spacing: 0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+
+/* the lines after the payoff: a small line, then a big bold one with one word in the accent colour */
+.say { position: absolute; left: 30px; right: 30px; top: 672px; text-align: center; z-index: 6; }
+.say p { font-size: 20px; font-weight: 600; color: var(--fg); }
+.say h2 { margin-top: 6px; font-size: 38px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.say h2 em { font-style: normal; color: var(--accent); }
+.say span { display: inline-block; }
+
+/* outro */
+.outro { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; z-index: 7; padding-bottom: 60px; }
+.outro .word { font-weight: 800; font-size: 60px; letter-spacing: -0.04em; }
+.outro .word i { font-style: normal; color: var(--accent); }
+.outro p { margin-top: 12px; font-size: 21px; color: var(--muted); line-height: 1.4; }
+.outro p b { color: var(--fg); font-weight: 700; }
+.outro .cta { margin-top: 30px; height: 58px; padding: 0 28px; border-radius: 16px; display: inline-flex; align-items: center; background: linear-gradient(180deg, #7aaaf0, #4f8be9); color: #05070c; font-weight: 800; font-size: 20px; }
+.outro small { margin-top: 16px; font-family: 'Geist Mono', monospace; font-size: 12px; letter-spacing: 0.18em; color: var(--subtle); }
