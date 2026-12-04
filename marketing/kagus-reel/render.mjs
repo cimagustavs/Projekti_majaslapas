@@ -22,5 +22,6 @@ for (let i = 0; i < n; i++) {
 }
 await b.close();
 execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS * SUB), '-i', `${dir}/%05d.jpg`,
-  '-vf', `tmix=frames=${SUB},fps=${FPS}`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '17', '-preset', 'slow', '-movflags', '+faststart', outFile]);
+  // each output frame is the average of exactly its own SUB sub-frames (never two frames' worth)
+  '-vf', `tmix=frames=${SUB},select='eq(mod(n\,${SUB})\,${SUB - 1})',setpts=N/(${FPS}*TB)`, '-r', String(FPS), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '17', '-preset', 'slow', '-movflags', '+faststart', outFile]);
 console.log('wrote', outFile, n, 'sub-frames');
