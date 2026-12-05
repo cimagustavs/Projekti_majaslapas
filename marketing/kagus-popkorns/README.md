@@ -11,7 +11,7 @@
 | 5,0 s | Displejs rāda 0:00, tad "End". Durvis atsprāgst vaļā, un popkorns lido kamerā. Mūzikā ieslēdzas bīts. |
 | 5,3–9,6 s | Laiks palēninās. Starp graudiem, kas karājas gaisā, uznirst 5 paziņojumi: pieprasījums no mājaslapas, divi pieraksti, jauni sekotāji, komentārs. Katrs uznirst kā "pop", sinhroni ar skaņu. |
 | 9,6–12 s | Graudi slāni pa slānim lido augšā un saliekas kagus logo. Pārējie nokrīt. |
-| 12,0 s | Mikroviļņu krāsns "ding!" (sintezēts zvans). Pa logo izskrien vilnis, parādās kagus.eu. |
+| 12,0 s | Mikroviļņu krāsns "ding!" (sintezēts zvans). Pa logo izskrien vilnis, parādās kagus.eu, "Mājaslapas, pieraksti un sociālie tīkli." un apakšā "We do it better." (tāpat kā kagus.eu mājaslapā). |
 
 Ideja: tavs bizness ir kā popkorns krāsnī. Viss ir gatavs, trūkst tikai karstuma, un kagus to karstumu ieslēdz.
 
@@ -55,6 +55,10 @@ Paziņojumi ("+38 jauni sekotāji", "Piektdien 14:30", "«Cik maksā?»") ir pie
    - Maiss ir apaļš spilvens, nevis "telts".
    - Graudi pie objektīva saraujas.
    - Krāsns iekšpuse beigās nodziest, lai logo dominē.
+4. **Noslēguma kartīte.**
+   - Noņemts "Jelgavā un Rīgā".
+   - Pievienots "We do it better.", tas pats teikums, kas kagus.eu galvenajā virsrakstā.
+   - Pārrenderēta tikai aste no 11,75 s (`--start 11.75 --end 15`), un tā salīmēta ar pirmajiem 705 kadriem no iepriekšējā rendera. Visu 33 minūšu renderi atkārtot nevajadzēja.
 
 ## Renderēšana šajā konteinerā
 
