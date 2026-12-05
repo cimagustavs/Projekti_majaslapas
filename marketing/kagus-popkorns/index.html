@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="lv" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>kagus.eu: Popkorns</title>
+    <!-- "Popkorns": 15 s, 1080×1920. A microwave counts down from 0:05 while a bag of popcorn swells and twitches.
+         At zero the door blows open and the popcorn bursts at the camera; time slows, and among the hanging
+         pieces five notifications pop up (an enquiry, two bookings, new followers, a comment). Then every piece
+         flies into place and the popcorn becomes the kagus logo, on the microwave's "ding".
+         three.js, drawn from timeline time. Music and every sound: music.py. Logo targets: logo_points.py. -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/logo-points.js"></script>
+    <style>
+      :root { --bg: #0c0f15; --fg: #f4f6fb; --blue: #3f7fe6; --sky: #a9c8ff; --ink: #10131a; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
+      #gl { position: absolute; inset: 0; width: 1080px; height: 1920px; display: block; z-index: 1; }
+      #vig { position: absolute; inset: 0; z-index: 3; pointer-events: none;
+        background: radial-gradient(110% 75% at 50% 50%, transparent 55%, rgb(0 0 0 / 0.55) 100%); }
+      #grain-wrap { position: absolute; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; }
+      #grain { position: absolute; inset: -120px; opacity: 0.07; mix-blend-mode: overlay;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='440' height='440'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+      #flash { position: absolute; inset: 0; z-index: 5; background: #fff4e0; opacity: 0; pointer-events: none; }
+
+      .cap { position: absolute; left: 120px; right: 120px; z-index: 6; text-align: center; color: var(--fg);
+        font: 800 88px/1.02 Inter, sans-serif; letter-spacing: -0.035em; }
+      .cap .l { display: block; overflow: hidden; padding: 0.02em 0 0.1em; }
+      .cap .l > span { display: inline-block; }
+      #cap1, #cap2, #cap3 { top: 300px; }
+      #cap3 { top: 292px; left: 150px; right: 150px; padding: 14px 0 18px; border-radius: 28px; background: #0c0f15; font-size: 76px; }
+
+      #cards { position: absolute; left: 124px; top: 500px; width: 656px; z-index: 6; }
+      .card { position: absolute; left: 0; width: 656px; height: 134px; border-radius: 30px; background: #f7f8fb;
+        display: flex; align-items: center; gap: 22px; padding: 0 28px; color: var(--ink); transform-origin: 20% 50%; }
+      .card .ic { flex: none; width: 74px; height: 74px; border-radius: 18px; display: grid; place-items: center; }
+      .card .ic svg { width: 40px; height: 40px; }
+      .card b { display: block; font: 800 33px/1.15 Inter, sans-serif; letter-spacing: -0.01em; }
+      .card span { display: block; font: 500 29px/1.2 Inter, sans-serif; color: #3b4150; white-space: nowrap; }
+
+      #end { position: absolute; left: 120px; right: 120px; top: 968px; z-index: 6; text-align: center; color: var(--fg); }
+      #end .l { display: block; overflow: hidden; padding: 0.02em 0 0.12em; }
+      #end .l > span { display: inline-block; }
+      #end .big { font: 800 112px/1 Inter, sans-serif; letter-spacing: -0.04em; }
+      #end .big i { font-style: normal; color: var(--sky); }
+      #end .tag { margin-top: 18px; font: 600 34px/1.3 Inter, sans-serif; letter-spacing: -0.01em; color: #c9d3e6; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1080" data-height="1920" data-motion-blur="on">
+      <canvas id="gl" width="1080" height="1920" data-layout-ignore data-motion-blur="off"></canvas>
+      <div id="vig" data-layout-ignore data-motion-blur="off"></div>
+      <div id="grain-wrap" data-layout-ignore data-motion-blur="off"><div id="grain"></div></div>
+      <div id="flash" data-layout-ignore data-motion-blur="off"></div>
+
+      <div id="cap1" class="cap clip" data-start="0" data-duration="2.45" data-track-index="2" data-layout-allow-overlap>
+        <span class="l"><span>Kas notiks pēc</span></span><span class="l"><span>5 sekundēm?</span></span>
+      </div>
+      <div id="cap2" class="cap clip" data-start="2.5" data-duration="2.5" data-track-index="2" data-layout-allow-overlap>
+        <span class="l"><span>Viss ir gatavs.</span></span><span class="l"><span>Trūkst karstuma.</span></span>
+      </div>
+      <div id="cap3" class="cap clip" data-start="5.3" data-duration="4.5" data-track-index="2" data-layout-allow-overlap>
+        <span class="l"><span>Mēs ieslēdzam</span></span><span class="l"><span>karstumu.</span></span>
+      </div>
+
+      <div id="cards" class="clip" data-start="5.9" data-duration="4.2" data-track-index="3">
+        <div class="card" id="c0" style="top: 0px">
+          <div class="ic" style="background: #3f7fe6"><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3.2"><circle cx="20" cy="20" r="14"/><path d="M6 20h28M20 6c5 5 5 23 0 28M20 6c-5 5-5 23 0 28"/></svg></div>
+          <div><b>Mājaslapa</b><span>Jauns pieprasījums: «Cik maksā?»</span></div>
+        </div>
+        <div class="card" id="c1" style="top: 148px">
+          <div class="ic" style="background: #1f9d6b"><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3.2"><rect x="7" y="9" width="26" height="24" rx="4"/><path d="M7 16h26M14 5v7M26 5v7M14 24l4 4 8-8"/></svg></div>
+          <div><b>Pieraksts</b><span>Piektdien 14:30 · rezervēts</span></div>
+        </div>
+        <div class="card" id="c2" style="top: 296px">
+          <div class="ic" style="background: #e5484d"><svg viewBox="0 0 40 40" fill="#fff"><path d="M20 33s-12-7.4-12-16a7 7 0 0 1 12-4.9A7 7 0 0 1 32 17c0 8.6-12 16-12 16z"/></svg></div>
+          <div><b>Sociālie tīkli</b><span>+38 jauni sekotāji</span></div>
+        </div>
+        <div class="card" id="c3" style="top: 444px">
+          <div class="ic" style="background: #1f9d6b"><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3.2"><rect x="7" y="9" width="26" height="24" rx="4"/><path d="M7 16h26M14 5v7M26 5v7M14 24l4 4 8-8"/></svg></div>
+          <div><b>Pieraksts</b><span>Sestdien 10:00 · rezervēts</span></div>
+        </div>
+        <div class="card" id="c4" style="top: 592px">
+          <div class="ic" style="background: #8a5cf6"><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3.2"><path d="M8 10h24v16H18l-7 6v-6H8z" stroke-linejoin="round"/></svg></div>
+          <div><b>Komentārs</b><span>«Kur var pieteikties?»</span></div>
+        </div>
+      </div>
+
+      <div id="end" class="clip" data-start="11.9" data-duration="3.1" data-track-index="2">
+        <span class="l big"><span>kagus<i>.eu</i></span></span>
+        <div class="tag">Mājaslapas, pieraksti un<br />sociālie tīkli. Jelgavā un Rīgā.</div>
+      </div>
+
+      <!-- synthesised in music.py, no samples; -14 LUFS -->
+      <audio id="music" class="clip" src="assets/mix.wav" data-start="0" data-duration="15" data-track-index="5" data-volume="1"></audio>
+    </div>
+
+    <script>
+      // ------------------------------------------------------------------ DOM timeline (captions, cards, end card)
+      const POP = 5.0, DING = 12.0, HUM_END = 4.72;
+      const CARDS = [6.0, 6.75, 7.5, 8.25, 9.0];
+      const PRE_POPS = [1.1, 1.9, 2.55, 3.0, 3.32, 3.58, 3.78, 3.94, 4.07, 4.18, 4.28, 4.36, 4.43, 4.5, 4.56, 4.61, 4.66];
+      window.POPCORN = { POP, DING, HUM_END, CARDS, PRE_POPS };
+
+      const tl = gsap.timeline({ paused: true });
+      const clock = { t: 0 };
+      const grain = document.getElementById("grain");
+      tl.fromTo(clock, { t: 0 }, {
+        t: 15, duration: 15, ease: "none",
+        onUpdate() {
+          const t = clock.t, n = Math.floor(t * 30);
+          gsap.set(grain, { x: ((n * 73) % 240) - 120, y: ((n * 151) % 240) - 120 });
+          if (window.__popDraw) window.__popDraw(t);
+        },
+      }, 0);
+
+      // cap1 is on screen at frame 0 (the thumbnail); it leaves upward
+      tl.fromTo("#cap1 .l > span", { yPercent: 0 }, { yPercent: -110, duration: 0.3, ease: "power3.in", stagger: 0.04, immediateRender: false }, 2.15);
+      tl.fromTo("#cap2 .l > span", { yPercent: 110 }, { yPercent: 0, duration: 0.45, ease: "power4.out", stagger: 0.08 }, 2.5);
+      tl.fromTo("#cap2", { opacity: 1 }, { opacity: 0, duration: 0.08, immediateRender: false }, HUM_END + 0.2);
+      tl.fromTo("#cap3 .l > span", { yPercent: 110 }, { yPercent: 0, duration: 0.5, ease: "power4.out", stagger: 0.08 }, 5.35);
+      tl.fromTo("#cap3 .l > span", { yPercent: 0 }, { yPercent: -110, duration: 0.3, ease: "power3.in", stagger: 0.05, immediateRender: false }, 9.55);
+      // the notifications pop like kernels: from small, past full size, back
+      CARDS.forEach((at, i) => {
+        tl.fromTo("#c" + i, { scale: 0.2, opacity: 0, rotate: i % 2 ? 4 : -4 }, { scale: 1, opacity: 1, rotate: 0, duration: 0.45, ease: "back.out(2.6)" }, at);
+      });
+      tl.fromTo(".card", { y: 0, opacity: 1 }, { y: -60, opacity: 0, duration: 0.3, ease: "power3.in", stagger: 0.04, immediateRender: false }, 9.6);
+      // the flash of the burst, and of the ding
+      tl.fromTo("#flash", { opacity: 0.6 }, { opacity: 0, duration: 0.2, ease: "power2.out", immediateRender: false }, POP);
+      tl.fromTo("#flash", { opacity: 0.22 }, { opacity: 0, duration: 0.3, ease: "power2.out", immediateRender: false }, DING);
+      // end card
+      tl.fromTo("#end .big > span", { yPercent: 110 }, { yPercent: 0, duration: 0.6, ease: "power4.out" }, DING);
+      tl.fromTo("#end .tag", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, DING + 0.25);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady["main"] = new Promise((r) => { window.__popReady = r; });
+    </script>
+
+    <script type="module">
+      import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.184.0/+esm";
+      const { POP, DING, HUM_END, PRE_POPS } = window.POPCORN;
+      const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+      const seg = (t, a, b) => cl((t - a) / (b - a));
+      const lerp = (a, b, k) => a + (b - a) * k;
+      const E = {
+        io: (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2),
+        out: (k) => 1 - Math.pow(1 - k, 3),
+        expo: (k) => (k >= 1 ? 1 : 1 - Math.pow(2, -10 * k)),
+        back: (k) => { const c = 1.7; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); },
+        smooth: (k) => k * k * (3 - 2 * k),
+      };
+      let seed = 2026;
+      const rnd = () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+
+      // ------------------------------------------------------------------ renderer, environment
+      const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("gl"), antialias: true, preserveDrawingBuffer: true });
+      renderer.setPixelRatio(1);
+      renderer.setSize(1080, 1920, false);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0c0f15);
+      scene.fog = new THREE.Fog(0x0c0f15, 16, 30);
+
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const studio = new THREE.Scene();
+      studio.background = new THREE.Color(0.012, 0.014, 0.02);
+      const panel = (w, h, x, y, z, c) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); studio.add(m); };
+      panel(8, 3, -3, 7, 4, new THREE.Color(2.6, 2.5, 2.4));        // overhead softbox
+      panel(2, 8, 8, 1, 2, new THREE.Color(0.5, 0.9, 2.6));         // kagus-blue strip, right
+      panel(3, 6, -8, 0, 3, new THREE.Color(2.2, 1.3, 0.6));        // warm card, left
+      panel(12, 2, 0, -5, 6, new THREE.Color(0.25, 0.22, 0.2));     // counter bounce
+      scene.environment = pmrem.fromScene(studio, 0.04).texture;
+      scene.environmentIntensity = 0.75;
+
+      const camera = new THREE.PerspectiveCamera(40, 1080 / 1920, 0.05, 80);
+
+      // ------------------------------------------------------------------ lights
+      scene.add(new THREE.HemisphereLight(0x8ea4c8, 0x2a2018, 0.35));
+      const key = new THREE.DirectionalLight(0xfff1e2, 1.6);
+      key.position.set(-5, 9, 8);
+      key.castShadow = true;
+      key.shadow.mapSize.set(2048, 2048);
+      Object.assign(key.shadow.camera, { left: -8, right: 8, top: 9, bottom: -3, near: 1, far: 30 });
+      key.shadow.bias = -0.0004;
+      key.shadow.normalBias = 0.02;
+      scene.add(key);
+      const rim = new THREE.DirectionalLight(0x5b8ff0, 2.2);
+      rim.position.set(7, 4, -6);
+      scene.add(rim);
+      const inside = new THREE.PointLight(0xffa24a, 6, 9, 1.6);   // the oven lamp
+      inside.position.set(-0.65, 2.3, -1.6);
+      scene.add(inside);
+      const spill = new THREE.SpotLight(0xffa955, 0, 14, 0.75, 0.8, 1.2);   // lamp light through the glass onto the counter
+      spill.position.set(-0.65, 1.6, 0.2);
+      spill.target.position.set(-0.65, 0, 5);
+      scene.add(spill, spill.target);
+      const front = new THREE.PointLight(0xdfe8ff, 0, 30, 1.2);  // lights the popcorn logo
+      front.position.set(0, 6.5, 9);
+      scene.add(front);
+
+      // ------------------------------------------------------------------ the kitchen
+      const counter = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.MeshStandardMaterial({ color: 0x2c2723, roughness: 0.62 }));
+      counter.rotation.x = -Math.PI / 2;
+      counter.receiveShadow = true;
+      scene.add(counter);
+      const wall = new THREE.Mesh(new THREE.PlaneGeometry(60, 30), new THREE.MeshStandardMaterial({ color: 0x151922, roughness: 0.9 }));
+      wall.position.set(0, 10, -6);
+      wall.receiveShadow = true;
+      scene.add(wall);
+
+      // ------------------------------------------------------------------ the microwave
+      const graphite = new THREE.MeshStandardMaterial({ color: 0x252a33, metalness: 0.45, roughness: 0.34 });
+      const darker = new THREE.MeshStandardMaterial({ color: 0x14171d, metalness: 0.3, roughness: 0.45 });
+      const rrect = (x0, y0, x1, y1, r) => {
+        const s = new THREE.Shape();
+        s.moveTo(x0 + r, y0); s.lineTo(x1 - r, y0); s.quadraticCurveTo(x1, y0, x1, y0 + r);
+        s.lineTo(x1, y1 - r); s.quadraticCurveTo(x1, y1, x1 - r, y1); s.lineTo(x0 + r, y1);
+        s.quadraticCurveTo(x0, y1, x0, y1 - r); s.lineTo(x0, y0 + r); s.quadraticCurveTo(x0, y0, x0 + r, y0);
+        return s;
+      };
+      const mw = new THREE.Group();
+      scene.add(mw);
+      // the sleeve: top, bottom and sides in one rounded tube
+      const sleeveShape = rrect(-2.5, 0, 2.5, 2.9, 0.22);
+      sleeveShape.holes.push(rrect(-2.42, 0.08, 2.42, 2.82, 0.16));
+      const sleeve = new THREE.Mesh(new THREE.ExtrudeGeometry(sleeveShape, { depth: 3.5, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 3, curveSegments: 8 }), graphite);
+      sleeve.position.z = -3.5;
+      sleeve.castShadow = true; sleeve.receiveShadow = true;
+      mw.add(sleeve);
+      const back = new THREE.Mesh(new THREE.PlaneGeometry(5, 3), darker);
+      back.position.set(0, 1.45, -3.45);
+      mw.add(back);
+      // the cavity, lit from inside
+      const cavMat = new THREE.MeshStandardMaterial({ color: 0xd9ccb6, roughness: 0.75, side: THREE.BackSide, emissive: 0x3a2412, emissiveIntensity: 1 });
+      const cavity = new THREE.Mesh(new THREE.BoxGeometry(3.3, 2.4, 3.3), cavMat);
+      cavity.position.set(-0.65, 1.45, -1.75);
+      cavity.receiveShadow = true;
+      mw.add(cavity);
+      const bezelShape = rrect(-2.42, 0.08, 1.06, 2.82, 0.12);
+      bezelShape.holes.push(rrect(-2.3, 0.25, 1.0, 2.65, 0.06));
+      const bezel = new THREE.Mesh(new THREE.ExtrudeGeometry(bezelShape, { depth: 0.04, bevelEnabled: false }), darker);
+      bezel.position.z = -0.06;
+      mw.add(bezel);
+      const block = new THREE.Mesh(new THREE.BoxGeometry(1.36, 2.74, 3.4), graphite);
+      block.position.set(1.74, 1.45, -1.72);
+      mw.add(block);
+      // control panel, display, buttons
+      const pFace = new THREE.Mesh(new THREE.PlaneGeometry(1.24, 2.62), darker);
+      pFace.position.set(1.82, 1.45, -0.015);
+      mw.add(pFace);
+      const dcv = document.createElement("canvas"); dcv.width = 512; dcv.height = 200;
+      const dctx = dcv.getContext("2d");
+      const dTex = new THREE.CanvasTexture(dcv);
+      dTex.colorSpace = THREE.SRGBColorSpace;
+      const disp = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.39), new THREE.MeshStandardMaterial({ map: dTex, emissiveMap: dTex, emissive: 0xffffff, emissiveIntensity: 1.35, roughness: 0.25, metalness: 0 }));
+      disp.position.set(1.82, 2.35, 0.0);
+      mw.add(disp);
+      const btnGeo = new THREE.ExtrudeGeometry(rrect(-0.14, -0.08, 0.14, 0.08, 0.04), { depth: 0.03, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 2 });
+      const btnMat = new THREE.MeshStandardMaterial({ color: 0x3a404b, metalness: 0.3, roughness: 0.4 });
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+        const b = new THREE.Mesh(btnGeo, btnMat);
+        b.position.set(1.47 + c * 0.35, 1.82 - r * 0.27, 0.0);
+        mw.add(b);
+      }
+      const start = new THREE.Mesh(new THREE.ExtrudeGeometry(rrect(-0.49, -0.12, 0.49, 0.12, 0.06), { depth: 0.03, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 2 }),
+        new THREE.MeshStandardMaterial({ color: 0x3f7fe6, emissive: 0x3f7fe6, emissiveIntensity: 0.9, roughness: 0.35 }));
+      start.position.set(1.82, 0.78, 0.0);
+      mw.add(start);
+      // the door, hinged on its left edge
+      const doorPivot = new THREE.Group();
+      doorPivot.position.set(-2.46, 0, 0.02);
+      mw.add(doorPivot);
+      const doorShape = rrect(0, 0.06, 3.62, 2.84, 0.12);
+      doorShape.holes.push(rrect(0.2, 0.34, 3.36, 2.56, 0.1));
+      const door = new THREE.Mesh(new THREE.ExtrudeGeometry(doorShape, { depth: 0.1, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.025, bevelSegments: 3, curveSegments: 8 }), graphite);
+      door.castShadow = true;
+      doorPivot.add(door);
+      // the window: perforated metal (holes you can see through) and a glass sheen
+      const wcv = document.createElement("canvas"); wcv.width = 1024; wcv.height = 1024;
+      const wctx = wcv.getContext("2d");
+      wctx.fillStyle = "#d6d6d6"; wctx.fillRect(0, 0, 1024, 1024);
+      wctx.fillStyle = "#000000";
+      const P = 16;
+      for (let y = 0, row = 0; y < 1024 + P; y += P * 0.866, row++) for (let x = (row % 2) * P / 2; x < 1024 + P; x += P) { wctx.beginPath(); wctx.arc(x, y, 6.6, 0, 7); wctx.fill(); }
+      const holes = new THREE.CanvasTexture(wcv);
+      holes.wrapS = holes.wrapT = THREE.RepeatWrapping;
+      holes.repeat.set(1.0, 0.7);
+      holes.anisotropy = 8;
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(3.16, 2.22), new THREE.MeshStandardMaterial({ color: 0x0b0d12, metalness: 0.5, roughness: 0.5, transparent: true, alphaMap: holes, depthWrite: false }));
+      mesh.position.set(1.78, 1.45, 0.05);
+      doorPivot.add(mesh);
+      const glass = new THREE.Mesh(new THREE.PlaneGeometry(3.16, 2.22), new THREE.MeshPhysicalMaterial({ color: 0x223044, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.18, depthWrite: false }));
+      glass.position.set(1.78, 1.45, 0.11);
+      doorPivot.add(glass);
+      // turntable and the bag
+      const TT = new THREE.Vector3(-0.65, 0.3, -1.75);
+      const tray = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 0.04, 72), new THREE.MeshPhysicalMaterial({ color: 0xb9cad8, roughness: 0.08, transparent: true, opacity: 0.45 }));
+      tray.position.copy(TT);
+      mw.add(tray);
+      const bagGroup = new THREE.Group();
+      bagGroup.position.set(TT.x, TT.y + 0.02, TT.z);
+      mw.add(bagGroup);
+      const bcv = document.createElement("canvas"); bcv.width = 512; bcv.height = 256;
+      const bctx = bcv.getContext("2d");
+      bctx.fillStyle = "#f3efe6"; bctx.fillRect(0, 0, 512, 256);
+      bctx.fillStyle = "#3f7fe6";
+      bctx.fillRect(170, 0, 172, 256);
+      bctx.fillStyle = "#f3efe6";
+      for (let x = 186; x < 330; x += 34) bctx.fillRect(x, 0, 10, 256);
+      const bagTex = new THREE.CanvasTexture(bcv);
+      bagTex.colorSpace = THREE.SRGBColorSpace;
+      const bagGeo = new THREE.BoxGeometry(1.7, 0.26, 1.15, 28, 4, 20);
+      bagGeo.translate(0, 0.13, 0);
+      const bagBase = bagGeo.attributes.position.array.slice();
+      const bag = new THREE.Mesh(bagGeo, new THREE.MeshStandardMaterial({ map: bagTex, roughness: 0.82 }));
+      bag.castShadow = true;
+      bagGroup.add(bag);
+      const bumps = PRE_POPS.map(() => [rnd() * 1.4 - 0.7, rnd() * 1.4 - 0.7]);
+
+      function shapeBag(t) {
+        const I = 0.12 + 0.88 * Math.pow(E.smooth(seg(t, 0, 4.7)), 1.2);
+        const pos = bagGeo.attributes.position.array;
+        for (let i = 0; i < pos.length; i += 3) {
+          const x = bagBase[i], y = bagBase[i + 1], z = bagBase[i + 2];
+          const nx = x / 0.85, nz = z / 0.575, ny = (y - 0.13) / 0.13;
+          const pil = Math.sqrt(Math.max(0, (1 - nx * nx) * (1 - nz * nz)));   // a round pillow, not a tent
+          let yy = y;
+          if (y > 0.13) {
+            yy = 0.13 + (y - 0.13) * (1 + 4.2 * I * pil);
+            for (let k = 0; k < PRE_POPS.length; k++) {
+              const a = t - PRE_POPS[k];
+              if (a > 0 && a < 0.3) {
+                const [bx, bz] = bumps[k];
+                yy += 0.12 * Math.exp(-a * 22) * Math.exp(-((nx - bx) ** 2 + (nz - bz) ** 2) * 5);
+              }
+            }
+          }
+          const pinch = 1 - 0.07 * I * (1 - ny * ny * 0.3);
+          pos[i] = x * pinch; pos[i + 1] = yy; pos[i + 2] = z * pinch;
+        }
+        bagGeo.attributes.position.needsUpdate = true;
+        bagGeo.computeVertexNormals();
+      }
+
+      // ------------------------------------------------------------------ the display: seven segments
+      const SEG = { 0: "abcdef", 1: "bc", 2: "abged", 3: "abgcd", 4: "fgbc", 5: "afgcd", 6: "afgedc", 7: "abc", 8: "abcdefg", 9: "abcdfg", E: "adefg", n: "ceg", d: "bcdeg", " ": "" };
+      function digit(x0, ch) {
+        const w = 74, h = 132, s = 15, y0 = 34, g = 2.5;
+        const H = (x1, x2, y) => [[x1 + g, y], [x1 + s / 2 + g, y - s / 2], [x2 - s / 2 - g, y - s / 2], [x2 - g, y], [x2 - s / 2 - g, y + s / 2], [x1 + s / 2 + g, y + s / 2]];
+        const V = (x, y1, y2) => [[x, y1 + g], [x + s / 2, y1 + s / 2 + g], [x + s / 2, y2 - s / 2 - g], [x, y2 - g], [x - s / 2, y2 - s / 2 - g], [x - s / 2, y1 + s / 2 + g]];
+        const S = { a: H(x0, x0 + w, y0), g: H(x0, x0 + w, y0 + h / 2), d: H(x0, x0 + w, y0 + h), f: V(x0, y0, y0 + h / 2), b: V(x0 + w, y0, y0 + h / 2), e: V(x0, y0 + h / 2, y0 + h), c: V(x0 + w, y0 + h / 2, y0 + h) };
+        for (const k of "abcdefg") {
+          const on = (SEG[ch] || "").includes(k);
+          dctx.fillStyle = on ? "#b9d3ff" : "rgba(169,200,255,0.07)";
+          dctx.shadowColor = on ? "rgba(120,170,255,0.9)" : "transparent";
+          dctx.shadowBlur = on ? 16 : 0;
+          dctx.beginPath(); S[k].forEach(([x, y], j) => (j ? dctx.lineTo(x, y) : dctx.moveTo(x, y))); dctx.closePath(); dctx.fill();
+        }
+      }
+      let lastDisp = "";
+      function drawDisplay(t) {
+        let chars, colon;
+        if (t < POP) { chars = ["0", "0", String(Math.max(1, 5 - Math.floor(t)))]; colon = (t % 1) < 0.5 || t >= HUM_END; }
+        else if (t < POP + 0.06) { chars = ["0", "0", "0"]; colon = true; }
+        else { chars = ["E", "n", "d"]; colon = false; }
+        const key = chars.join("") + colon;
+        if (key === lastDisp) return;
+        lastDisp = key;
+        dctx.shadowBlur = 0;
+        dctx.fillStyle = "#06080b"; dctx.fillRect(0, 0, 512, 200);
+        digit(70, chars[0]); digit(230, chars[1]); digit(360, chars[2]);
+        dctx.shadowBlur = colon ? 14 : 0; dctx.shadowColor = "rgba(120,170,255,0.9)";
+        dctx.fillStyle = colon ? "#b9d3ff" : "rgba(169,200,255,0.07)";
+        dctx.beginPath(); dctx.arc(190, 74, 8, 0, 7); dctx.arc(190, 136, 8, 0, 7); dctx.fill();
+        dTex.needsUpdate = true;
+      }
+
+      // ------------------------------------------------------------------ popcorn
+      function popGeo(s0) {
+        seed = s0;
+        const g = new THREE.SphereGeometry(1, 30, 22);
+        const p = g.attributes.position, cols = new Float32Array(p.count * 3);
+        const lobes = Array.from({ length: 7 }, () => { const v = new THREE.Vector3(rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1).normalize(); return [v, 0.32 + 0.3 * rnd(), 2 + 3 * rnd()]; });
+        const hull = lobes[0][0].clone().negate();
+        const v = new THREE.Vector3(), cream = new THREE.Color(0xf6ead0), gold = new THREE.Color(0xe9c98a), husk = new THREE.Color(0x9a5a22);
+        for (let i = 0; i < p.count; i++) {
+          v.fromBufferAttribute(p, i).normalize();
+          let r = 0.5;
+          for (const [d, w, k] of lobes) r += w * Math.pow(Math.max(0, v.dot(d)), k);
+          r += 0.03 * Math.sin(v.x * 17 + v.y * 11) * Math.sin(v.z * 13);
+          p.setXYZ(i, v.x * r, v.y * r, v.z * r);
+          const h = cl((v.dot(hull) - 0.82) / 0.12);
+          const c = cream.clone().lerp(gold, 0.25 + 0.25 * Math.sin(v.y * 6 + v.x * 4)).lerp(husk, h);
+          cols.set([c.r, c.g, c.b], i * 3);
+        }
+        g.setAttribute("color", new THREE.BufferAttribute(cols, 3));
+        g.computeVertexNormals();
+        return g;
+      }
+      const popMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0 });
+      const NP = 900, HALF = NP / 2;
+      const meshes = [new THREE.InstancedMesh(popGeo(31), popMat, HALF), new THREE.InstancedMesh(popGeo(77), popMat, NP - HALF)];
+      meshes.forEach((m) => { m.castShadow = true; m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); });
+
+      seed = 99;
+      const bagC = new THREE.Vector3(TT.x, TT.y + 0.35, TT.z);
+      const pc = Array.from({ length: NP }, () => {
+        const vz = 4.5 + 6 * Math.pow(rnd(), 0.8);
+        return {
+          p0: new THREE.Vector3(bagC.x + (rnd() - 0.5) * 1.2, bagC.y + rnd() * 0.4, bagC.z + (rnd() - 0.5) * 0.8),
+          v: new THREE.Vector3((rnd() - 0.5) * 7.5 + 0.9, 3.2 + 6.5 * rnd(), vz),
+          r0: new THREE.Euler(rnd() * 6.3, rnd() * 6.3, rnd() * 6.3),
+          w: new THREE.Vector3((rnd() - 0.5) * 14, (rnd() - 0.5) * 14, (rnd() - 0.5) * 14),
+          size: 0.07 + 0.03 * rnd(),
+          t: null, start: 0, h: rnd(),
+        };
+      });
+      const G = -7.5;
+
+      // time warp: full speed for the burst, then slow motion while the notifications pop
+      const speed = (t) => (t < 5.3 ? 1 : t < 5.8 ? lerp(1, 0.06, E.out(seg(t, 5.3, 5.8))) : t < 9.6 ? 0.06 : lerp(0.06, 0.6, seg(t, 9.6, 10.4)));
+      const TAU = new Float32Array(10 * 600 + 2);
+      for (let k = 1; k < TAU.length; k++) TAU[k] = TAU[k - 1] + speed(POP + (k - 0.5) / 600) / 600;
+      const tau = (t) => { if (t <= POP) return 0; const x = (t - POP) * 600, i = Math.min(TAU.length - 2, Math.floor(x)); return TAU[i] + (TAU[i + 1] - TAU[i]) * (x - i); };
+
+      function phys(c, T, out) {
+        out.copy(c.p0).addScaledVector(c.v, T);
+        out.y += 0.5 * G * T * T;
+        if (out.y < c.size) out.y = c.size;
+        return out;
+      }
+
+      // logo targets, matched to the pieces by height so they fly up in layers, not across each other
+      const LOGO_C = new THREE.Vector3(0, 5.73, 3.5), LOGO_W = 2.05 / window.LOGO_ASPECT;
+      const NL = Math.min(window.LOGO_PTS.length, NP);
+      const tmp = new THREE.Vector3();
+      const order = [...Array(NP).keys()].sort((a, b) => phys(pc[a], tau(9.9), tmp).y - phys(pc[b], tau(9.9), new THREE.Vector3()).y);
+      const tg = window.LOGO_PTS.map(([x, y], i) => [x, y, i]).sort((a, b) => a[1] - b[1]);
+      seed = 5;
+      order.forEach((idx, k) => {
+        const c = pc[idx];
+        if (k < NL) {
+          const [x, y] = tg[k];
+          c.t = new THREE.Vector3(LOGO_C.x + x * LOGO_W, LOGO_C.y + y * LOGO_W, LOGO_C.z + (rnd() - 0.5) * 0.12);
+          c.start = 9.85 + 1.15 * (k / NL) + 0.12 * rnd();
+          c.rest = new THREE.Euler(rnd() * 6.3, rnd() * 6.3, rnd() * 6.3);
+        }
+      });
+
+      const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), PP = new THREE.Vector3(), R = new THREE.Euler(), Q2 = new THREE.Quaternion();
+      function placePopcorn(t) {
+        const T = tau(t);
+        for (let i = 0; i < NP; i++) {
+          const c = pc[i];
+          let sc = 0;
+          if (t >= POP) {
+            phys(c, T, PP);
+            sc = c.size * cl(0.25 + T / 0.035);
+            R.set(c.r0.x + c.w.x * T + 0.4 * t, c.r0.y + c.w.y * T, c.r0.z + c.w.z * T);
+            Q.setFromEuler(R);
+            if (c.t) {
+              const k = seg(t, c.start, c.start + 0.78);
+              if (k > 0) {
+                const e = E.io(k);
+                const from = phys(c, tau(c.start), tmp);
+                PP.lerpVectors(from, c.t, e);
+                PP.y += Math.sin(Math.PI * e) * 0.5;
+                Q2.setFromEuler(c.rest);
+                Q.slerp(Q2, e);
+                sc = lerp(sc, 0.052 + 0.012 * c.h, e);
+                // the ding: a ripple runs out from the centre of the logo
+                if (t > DING) { const u = t - DING - 0.35 * PP.distanceTo(LOGO_C) / 2; if (u > 0) sc *= 1 + 0.35 * Math.exp(-u * 10) * Math.sin(u * 30); }
+                if (t > DING) { R.set(c.rest.x + 0.15 * Math.sin(t * 1.3 + c.h * 9), c.rest.y + 0.15 * Math.cos(t * 1.1 + c.h * 7), c.rest.z); Q.setFromEuler(R); }
+              }
+            } else if (t > 9.6) {
+              const u = t - 9.6;                         // pieces with no place in the logo fall away
+              PP.y -= 4.5 * u * u;
+              if (PP.y < c.size) PP.y = c.size;
+            }
+          }
+          sc *= cl((PP.distanceTo(camera.position) - 2.5) / 2.5);
+          S.setScalar(sc);
+          M.compose(PP, Q, S);
+          meshes[i < HALF ? 0 : 1].setMatrixAt(i < HALF ? i : i - HALF, M);
+        }
+        meshes.forEach((m) => (m.instanceMatrix.needsUpdate = true));
+      }
+
+      // ------------------------------------------------------------------ camera
+      const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+      const P0 = V3(0.6, 2.05, 11.6), T0 = V3(0.3, 1.45, 0);
+      const P1 = V3(0.6, 1.8, 9.2), T1 = V3(0.55, 1.45, 0);
+      const P2 = V3(0, 2.6, 12.5), T2 = V3(0, 2.5, 2);
+      const P3 = V3(-0.35, 2.75, 11.6), T3 = V3(-0.1, 2.55, 2);
+      const P4 = V3(0, 5.0, 12.5), T4 = V3(0, 4.6, 3.5);
+      const P5 = V3(0, 4.95, 11.9), T5 = V3(0, 4.62, 3.5);
+      const cp = new THREE.Vector3(), ct = new THREE.Vector3();
+      function placeCamera(t) {
+        if (t < POP) {
+          const k = E.io(seg(t, 0, HUM_END));
+          cp.lerpVectors(P0, P1, k); ct.lerpVectors(T0, T1, k);
+        } else if (t < 5.7) {
+          const k = E.expo(seg(t, POP, 5.7));
+          cp.lerpVectors(P1, P2, k); ct.lerpVectors(T1, T2, k);
+        } else if (t < 9.6) {
+          const k = E.io(seg(t, 5.7, 9.6));
+          cp.lerpVectors(P2, P3, k); ct.lerpVectors(T2, T3, k);
+        } else if (t < 11.9) {
+          const k = E.io(seg(t, 9.6, 11.9));
+          cp.lerpVectors(P3, P4, k); ct.lerpVectors(T3, T4, k);
+        } else {
+          const k = E.out(seg(t, 11.9, 15));
+          cp.lerpVectors(P4, P5, k); ct.lerpVectors(T4, T5, k);
+        }
+        // shake: a nervous build, dead still in the silence, a hit on the burst, a tap on the ding
+        let a = t < HUM_END ? 0.022 * Math.pow(seg(t, 1.2, HUM_END), 2) : 0;
+        for (const p of PRE_POPS) if (t > p && t < HUM_END) a += 0.035 * Math.exp(-(t - p) * 18);
+        if (t >= POP) a += 0.3 * Math.exp(-(t - POP) * 6);
+        if (t >= DING) a += 0.06 * Math.exp(-(t - DING) * 9);
+        cp.x += a * Math.sin(t * 83.1); cp.y += a * Math.cos(t * 71.7); ct.x += a * 0.5 * Math.sin(t * 59.3);
+        camera.position.copy(cp);
+        camera.lookAt(ct);
+      }
+
+      // ------------------------------------------------------------------ one frame
+      function draw(t) {
+        placeCamera(t);
+        drawDisplay(t);
+        // the turntable turns while the oven runs; the bag twitches, then bursts
+        const turn = 0.8 * Math.min(t, POP);
+        tray.rotation.y = turn;
+        bagGroup.rotation.y = turn;
+        if (t < POP + 0.05) {
+          shapeBag(Math.min(t, POP));
+          let hop = 0;
+          for (const p of PRE_POPS) if (t > p) hop += 0.06 * Math.exp(-(t - p) * 25);
+          bagGroup.position.y = TT.y + 0.02 + hop;
+          bag.scale.setScalar(t < POP ? 1 : 1 + (t - POP) * 6);
+          bag.visible = true;
+        } else bag.visible = false;
+        // the door blows open on the burst
+        const T = tau(t);
+        doorPivot.rotation.y = -1.9 * E.back(cl(T / 0.16));
+        // lights
+        const flick = 1 + 0.04 * Math.sin(t * 50) + 0.03 * Math.sin(t * 23);
+        let lamp = t < POP ? 11 * flick : lerp(70, 9, E.out(seg(t, POP, 5.8)));
+        lamp *= 1 - 0.9 * seg(t, 10, 12);
+        inside.intensity = lamp;
+        cavMat.emissiveIntensity = t < POP ? 1 : lerp(4, 1, seg(t, POP, 5.8)) * (1 - 0.92 * seg(t, 10, 12));
+        spill.intensity = t < POP ? 1.1 * flick : lerp(40, 6, E.out(seg(t, POP, 5.8))) * (1 - 0.7 * seg(t, 10, 12));
+        key.intensity = 1.6 * (1 - 0.35 * seg(t, 10, 12));
+        cavMat.color.setRGB(0.85, 0.8, 0.71).multiplyScalar(1 - 0.85 * seg(t, 10, 12));
+        front.intensity = 60 * E.smooth(seg(t, 10, 11.8)) * (1 + 0.8 * (t > DING ? Math.exp(-(t - DING) * 4) : 0));
+        placePopcorn(t);
+        renderer.render(scene, camera);
+      }
+      window.__popDraw = draw;
+      draw(window.__timelines.main ? window.__timelines.main.time() : 0);
+      window.__popReady();
+    </script>
+  </body>
+</html>
