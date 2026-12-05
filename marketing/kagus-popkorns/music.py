@@ -3,7 +3,7 @@
   0.00-4.72  the microwave hums; kernels pop inside the bag, sparse then faster; a thump on every second
   4.72-5.00  the hum cuts: silence
   5.00       the bag bursts: big pop, the beat drops (kick, claps, funk bass, stabs, popcorn as percussion)
-  6.00-9.00  five notifications, each a pop and a bright pling
+  5.90-8.50  five notifications, each a pop and a bright pling
   9.50-12.0  the popcorn gathers: riser, snare roll
   12.0       the popcorn becomes the kagus logo: the microwave's "ding", impact, the last chord rings out
 
@@ -29,7 +29,7 @@ DING = 12.0
 HUM_END = 4.72
 # kernels popping inside the bag before the burst; index.html twitches the bag on the same times
 PRE_POPS = [1.1, 1.9, 2.55, 3.0, 3.32, 3.58, 3.78, 3.94, 4.07, 4.18, 4.28, 4.36, 4.43, 4.5, 4.56, 4.61, 4.66]
-CARDS = [6.0, 6.75, 7.5, 8.25, 9.0]
+CARDS = [5.9, 6.55, 7.2, 7.85, 8.5]
 
 
 def midi(m):
