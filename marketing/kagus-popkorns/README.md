@@ -28,7 +28,7 @@ Ideja: tavs bizness ir kā popkorns krāsnī. Viss ir gatavs, trūkst tikai kars
 ```bash
 python3 logo_points.py
 python3 music.py assets/mix-raw.wav
-ffmpeg -i assets/mix-raw.wav -af "volume=5.5dB,alimiter=limit=0.79:level=false" assets/mix.wav
+ffmpeg -i assets/mix-raw.wav -af "volume=5.8dB,alimiter=limit=0.7:level=false" assets/mix.wav
 npx hyperframes render --quality delivery --fps 60
 ```
 
@@ -55,3 +55,14 @@ Paziņojumi ("+38 jauni sekotāji", "Piektdien 14:30", "«Cik maksā?»") ir pie
    - Maiss ir apaļš spilvens, nevis "telts".
    - Graudi pie objektīva saraujas.
    - Krāsns iekšpuse beigās nodziest, lai logo dominē.
+
+## Renderēšana šajā konteinerā
+
+Konteinerā nav GPU, tāpēc WebGL darbojas programmatūrā (SwiftShader), un viens kadrs aizņem ~2,8 s. Pirmais mēģinājums pārsniedza 20 minūšu limitu. Lai renderis pabeigtos, samazināju slodzi:
+- popkornam nav ēnu;
+- ēnu karte ir 1024 px;
+- graudu ģeometrija ir vienkāršāka (20×14 segmenti).
+
+Pēc tam renderēju ar 4 paralēliem procesiem un segmentētu uzņemšanu (`HF_SEGMENTED_CAPTURE=true … --workers 4 --resume`). Tas aizņēma 32 min 46 s. Datorā ar GPU tas būtu daudzkārt ātrāk.
+
+Kopējais laiks: 2026-12-05, no 19:14 līdz 20:26 UTC, ≈ 72 min, no tiem ≈ 53 min renderēšana (ieskaitot pārtraukto mēģinājumu).
