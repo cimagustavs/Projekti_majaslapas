@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="lv" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>kagus.eu: Viens kadrs</title>
+    <!-- "Viens kadrs" (one take): 15 s, 1080×1920, no cuts. A drop of liquid chrome flies at the glass and splats,
+         becomes a phone, a website, a booking calendar, a ring of followers, a vortex, and finally the kagus logo.
+         One WebGL2 fragment shader draws all of it: metaballs + rounded-rect + logo signed distance fields,
+         lit as chrome. The music is synthesised in music.py; features.py analyses its stems frame by frame and
+         those numbers (assets/features.js) drive the liquid: kick, hats, bass, bells. -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/features.js"></script>
+    <style>
+      :root { --bg: #05070c; --fg: #eef1f8; --blue: #3f7fe6; --sky: #a9c8ff; --muted: #8e98ad; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
+      #gl { position: absolute; inset: 0; width: 1080px; height: 1920px; display: block; z-index: 1; }
+
+      .txt { position: absolute; left: 0; right: 0; z-index: 5; text-align: center; color: var(--fg); pointer-events: none; }
+      .w { display: block; overflow: hidden; padding: 0.04em 0 0.12em; line-height: 1; }
+      .w span { display: inline-block; will-change: transform; }
+      #hook { top: 296px; font: 800 104px/1 Inter, sans-serif; letter-spacing: -0.035em; }
+      #hook .w + .w { margin-top: -4px; }
+      #hook .blue { color: var(--sky); }
+      .lbl { top: 300px; }
+      .lbl .k { font: 500 30px/1 "JetBrains Mono", monospace; letter-spacing: 0.18em; color: var(--sky); margin-bottom: 18px; }
+      .lbl .w { font: 800 96px/1 Inter, sans-serif; letter-spacing: -0.03em; }
+      #end { top: 1010px; }
+      #end .w { font: 800 100px/1 Inter, sans-serif; letter-spacing: -0.03em; }
+      #end .w i { font-style: normal; color: var(--sky); }
+      #end .tag { margin-top: 22px; font: 500 28px/1.45 "JetBrains Mono", monospace; letter-spacing: 0.08em; color: var(--muted); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1080" data-height="1920" data-motion-blur="on">
+      <canvas id="gl" width="1080" height="1920" data-layout-ignore data-motion-blur="off"></canvas>
+
+      <div id="hook" class="txt clip" data-start="0" data-duration="2.8" data-track-index="2">
+        <div class="w" data-split data-layout-allow-overlap>Bez kameras.</div>
+        <div class="w" data-split data-layout-allow-overlap>Bez AI.</div>
+        <div class="w blue" data-split data-layout-allow-overlap>Tikai kods.</div>
+      </div>
+      <div id="l1" class="txt lbl clip" data-start="3.1" data-duration="1.95" data-track-index="2">
+        <div class="k">01 / 03</div><div class="w" data-split data-layout-allow-overlap>Mājaslapas</div>
+      </div>
+      <div id="l2" class="txt lbl clip" data-start="5.6" data-duration="1.95" data-track-index="2">
+        <div class="k">02 / 03</div><div class="w" data-split data-layout-allow-overlap>Pieraksti 24/7</div>
+      </div>
+      <div id="l3" class="txt lbl clip" data-start="8.1" data-duration="1.95" data-track-index="2">
+        <div class="k">03 / 03</div><div class="w" data-split data-layout-allow-overlap>Sociālie tīkli</div>
+      </div>
+      <div id="end" class="txt clip" data-start="12.7" data-duration="2.3" data-track-index="2">
+        <div class="w" data-split data-layout-allow-overlap>kagus<i>.eu</i></div>
+        <div class="tag">MĀJASLAPAS · PIERAKSTI<br />SOCIĀLIE TĪKLI</div>
+      </div>
+
+      <!-- synthesised in music.py, no samples; -14 LUFS -->
+      <audio id="music" class="clip" src="assets/mix.wav" data-start="0" data-duration="15" data-track-index="5" data-volume="1"></audio>
+    </div>
+
+    <script>
+      // ------------------------------------------------------------------ timing (96 BPM, 6 bars of 2.5 s)
+      const B = 0.625, BAR = 2.5, IMP = 0.625, LOGO = 12.5;
+      const BOOK = [2 * BAR + B, 2 * BAR + 2 * B, 2 * BAR + 3 * B, 2 * BAR + 3.5 * B];
+      const C = [540, 900], LC = [540, 860];
+      const NB = 40;
+      const F = window.FEAT, NF = 900;
+      const at = (arr, t) => arr[Math.min(NF - 1, Math.max(0, Math.round(t * 60)))];
+
+      const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+      const seg = (t, a, b) => cl((t - a) / (b - a));
+      const mix = (a, b, k) => a + (b - a) * k;
+      const E = {
+        io: (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2),
+        out: (k) => 1 - Math.pow(1 - k, 3),
+        in: (k) => k * k * k,
+        back: (k) => { const c = 1.6; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); },
+      };
+      let seed = 7;
+      const rnd = () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+      const RN = Array.from({ length: NB }, () => [rnd(), rnd(), rnd(), rnd()]);
+
+      // cumulative kick: the reflections turn a little on every kick, so the chrome "flows" with the beat
+      const KCUM = []; F.kick.reduce((s, v, i) => (KCUM[i] = s + v), 0);
+
+      // ------------------------------------------------------------------ layouts (canvas px, y down)
+      const UI = [
+        [520, 462, 11, 0], [540, 462, 11, 0], [560, 462, 11, 0],                       // island
+        [372, 532, 20, 1], [690, 532, 9, 0], [712, 532, 9, 0], [734, 532, 9, 0],        // nav: logo dot + menu
+        ...[690, 802].flatMap((y) => [420, 540, 660].map((x) => [x, y, 60, 0])),        // hero card
+        ...[0, 1, 2, 3, 4, 5].map((i) => [382 + i * 48, 912, 12, 0]),                   // headline
+        ...[0, 1, 2, 3].map((i) => [382 + i * 48, 950, 12, 0]),
+        [490, 1046, 30, 1], [540, 1046, 30, 1], [590, 1046, 30, 1],                     // the button
+        [446, 1222, 72, 0], [634, 1222, 72, 0],                                         // two cards
+      ];
+      const GRID = [];
+      for (let r = 0; r < 6; r++) for (let c = 0; c < 5; c++) GRID.push([380 + c * 80, 640 + r * 80, 24, 0]);
+      GRID.push([490, 1190, 30, 1], [540, 1190, 30, 1], [590, 1190, 30, 1]);            // "book" button
+      [465, 515, 565, 615].forEach((x) => GRID.push([x, 540, 14, 0]));                  // month bar
+      const BOOKED = [7, 13, 21, 17];
+      const NG = GRID.length;                                                           // 37
+
+      const hidden = (x = C[0], y = C[1]) => [x, y, 0, 0];
+
+      function splash(i, t) {
+        if (i >= 14 || t < IMP) return hidden();
+        const u = t - IMP, [a, b, c, d] = RN[i];
+        const phi = (2 * Math.PI * i) / 14 + 0.5 * (a - 0.5);
+        const D = 150 + 190 * b;
+        const back = E.io(seg(t, IMP + 0.5 + 0.3 * d, IMP + 1.25 + 0.3 * d));
+        const dist = (120 + D * (1 - Math.exp(-8 * u))) * (1 - back);
+        const r = (9 + 17 * c) * (1 - 0.6 * back) * Math.min(1, u * 30);
+        return [C[0] + Math.cos(phi) * dist, C[1] + Math.sin(phi) * dist * 1.0, r, 0];
+      }
+
+      function ringAngle(t) {
+        // orbit speed: steady, then the vortex winds it up
+        const base = 0.9 * Math.max(0, t - 7.5);
+        const spin = t > 10 ? 2.2 * Math.pow(t - 10, 2.2) : 0;
+        return base + spin;
+      }
+      function orbit(i, t) {
+        const th = (2 * Math.PI * i) / NG + ringAngle(t);
+        const sc = 1 - E.in(seg(t, 10.0, 12.38));
+        const kick = at(F.kick, t);
+        const rx = 430 * sc * (1 + 0.05 * kick), ry = 200 * sc * (1 + 0.05 * kick);
+        const depth = Math.sin(th);
+        const r0 = (12 + 15 * RN[i][0]) * (1 + 0.38 * depth) * (1 - 0.7 * seg(t, 11.7, 12.4));
+        const liked = BOOKED.includes(i) || (i % 3 === 0 && t > 7.7 + (i / NG) * 2.0) ? 1 : 0;
+        return [C[0] + Math.cos(th) * rx, C[1] + depth * ry - 40 * Math.cos(th) * sc, r0, liked];
+      }
+
+      function blend(A, Bv, k) {
+        // travel between two states; the drop thins in flight, like a real bead of liquid
+        const thin = 1 - 0.35 * Math.sin(Math.PI * cl(k));
+        return [mix(A[0], Bv[0], k), mix(A[1], Bv[1], k), Math.max(0, mix(A[2], Bv[2], cl(k)) * thin), mix(A[3], Bv[3], cl(k))];
+      }
+
+      function dropAt(t) {
+        const u = t / IMP, z = 4 - 3 * u, VP = [840, 300];
+        return [VP[0] + (C[0] - VP[0]) / z, VP[1] + (C[1] - VP[1]) / z, 120 / z];
+      }
+      function blob(i, t) {
+        if (t < IMP) {                                   // the streak behind the flying drop
+          if (i >= 5) return hidden();
+          const [x, y, r] = dropAt(t - 0.02 * (i + 1));
+          return [x, y, r * (0.8 - 0.14 * i), 0];
+        }
+        if (t < 2.55) return splash(i, t);
+        if (t >= LOGO) {                                  // the burst as the logo forms: droplets sling outwards
+          if (i >= 20) return hidden(LC[0], LC[1]);
+          const u = t - LOGO, [a, b, c] = RN[i];
+          const phi = (2 * Math.PI * i) / 20 + 0.4 * a;
+          const dist = 220 + (520 + 420 * b) * (1 - Math.exp(-3.2 * u));
+          return [LC[0] + Math.cos(phi) * dist, LC[1] + Math.sin(phi) * dist * 1.25, (8 + 14 * c) * (1 - seg(u, 0.25, 1.1)), i % 4 === 0 ? 1 : 0];
+        }
+        // UI: drips from the top edge of the screen, top to bottom
+        const ui = i < UI.length ? UI[i] : null;
+        const uiFrom = ui ? [ui[0], 432, 0, ui[3]] : hidden();
+        const uiDelay = ui ? ((ui[1] - 440) / 900) * 0.8 : 0;
+        const uiState = ui ? blend(uiFrom, ui, E.back(seg(t, 3.15 + uiDelay, 3.65 + uiDelay))) : hidden();
+        if (t < 4.95) return uiState;
+        // grid: the website rearranges itself into a calendar
+        if (i >= NG) return hidden();
+        const g = GRID[i].slice();
+        const gFrom = ui ? uiState : [g[0], 432, 0, g[3]];
+        const kg = E.back(seg(t, 4.95 + 0.012 * i, 5.5 + 0.012 * i));
+        const hat = at(F.hat, t);
+        if (i < 30) g[2] += 6 * hat;                      // the slots shiver with the hi-hats
+        const bi = BOOKED.indexOf(i);
+        if (bi >= 0 && t >= BOOK[bi]) { const u = t - BOOK[bi]; g[3] = E.out(seg(u, 0, 0.12)); g[2] += 16 * Math.exp(-8 * u) * Math.cos(u * 26); }
+        const gridState = blend(gFrom, g, kg);
+        if (t < 7.5) return gridState;
+        // orbit: the slots leave the phone and circle it; then the vortex pulls them in
+        return blend(gridState, orbit(i, t), E.io(seg(t, 7.5 + 0.012 * i, 8.25 + 0.012 * i)));
+      }
+
+      // ------------------------------------------------------------------ the main body (ellipse / phone / logo)
+      function main(t) {
+        const bass = at(F.bass, t), kick = at(F.kick, t);
+        if (t < IMP) {                                   // the drop flies at the glass: perspective, r = 120/z
+          const [x, y, r] = dropAt(t);
+          return { c: [x, y], r: [r, r * (1 + 0.12 * t / IMP)], phone: 0, drain: 0, logo: 0, bevel: 190 };
+        }
+        const u = t - IMP;
+        let rs = (160 + 70 * Math.exp(-5 * u)) * (1 + 0.035 * bass);
+        const w = 0.24 * Math.exp(-3.2 * u) * Math.cos(17 * u);
+        let rx = rs * (1 + w), ry = rs * (1 - w);
+        const sq = E.io(seg(t, 1.95, 2.45)) * (1 - seg(t, 2.5, 2.6));
+        rx *= 1 + 0.14 * sq; ry *= 1 - 0.12 * sq;
+        let c = C.slice(), phone = 0, drain = 0, logo = 0, bevel = 200;
+        if (t >= 2.5) {
+          // stretch into a slab, square its corners, then the screen drains open from the centre
+          const k = E.io(seg(t, 2.5, 2.85));
+          rx = mix(rx, 250, k); ry = mix(ry, 500, k);
+          phone = E.io(seg(t, 2.68, 3.0)) * (1 - E.io(seg(t, 10.28, 10.62)));
+          drain = E.out(seg(t, 2.95, 3.4)) * (1 - E.in(seg(t, 10.0, 10.34)));
+          // the bevel follows the size of the body, so big shapes stay pillowed instead of going flat
+          bevel = mix(mix(200, 260, k), 64, E.io(seg(t, 3.0, 3.4)));
+        }
+        if (t >= 9.9 && t < 10.3) bevel = mix(64, 260, E.io(seg(t, 10.0, 10.3)));
+        if (t >= 10.3) {                                  // the phone melts back into one drop
+          const k = E.io(seg(t, 10.45, 11.0));
+          const r = 170 * (1 + 0.05 * bass + 0.04 * kick) * (1 - 0.3 * E.in(seg(t, 11.85, 12.45)));
+          rx = mix(250, r, k); ry = mix(500, r, k); bevel = mix(260, 200, k);
+          c = [mix(C[0], LC[0], seg(t, 10.5, 12.5)), mix(C[1], LC[1], seg(t, 10.5, 12.5))];
+        }
+        if (t >= LOGO) {
+          const k = E.back(seg(t, LOGO, LOGO + 0.6));
+          logo = k; rx = ry = 330; c = LC; phone = 0; drain = 0;
+          bevel = mix(330, 48, E.out(seg(t, LOGO, LOGO + 0.5)));
+        }
+        return { c, r: [rx, ry], phone, drain, logo, bevel };
+      }
+
+      function camera(t) {
+        // zoom about the centre, plus a vertical pan, keeps every word inside the apps' safe band (288..1248 px)
+        let z = 1.04 - 0.04 * E.io(seg(t, 0, 2.5)), pan = 40 * (1 - E.io(seg(t, 0, 1.2)));
+        z = mix(z, 0.85, E.io(seg(t, 2.5, 3.3)));  pan = mix(pan, 60, E.io(seg(t, 2.5, 3.3)));
+        z = mix(z, 0.8, E.io(seg(t, 7.5, 8.4)));
+        z = mix(z, 1.05, E.in(seg(t, 10.0, 12.45))); pan = mix(pan, 0, E.io(seg(t, 10.0, 12.0)));
+        z = mix(z, 0.72, E.back(seg(t, LOGO, LOGO + 0.7))); pan = mix(pan, -171, E.out(seg(t, LOGO, LOGO + 0.6)));
+        z *= 1 + 0.025 * E.io(seg(t, 13.2, 15));
+        let rot = -0.14 * E.in(seg(t, 10.0, 12.45)) * (1 - E.back(seg(t, LOGO, LOGO + 0.7)));
+        let sx = 0, sy = 0;
+        for (const [t0, amp] of [[IMP, 9], [LOGO, 12]]) {
+          if (t >= t0) { const u = t - t0, e = amp * Math.exp(-u * 9); sx += Math.sin(u * 91) * e; sy += Math.cos(u * 73) * e; }
+        }
+        sx += Math.sin(t * 0.7) * 3; sy += Math.cos(t * 0.53) * 4;      // a breathing, hand-held drift
+        return [z, rot, sx, sy + pan];
+      }
+
+      // ------------------------------------------------------------------ WebGL2
+      const VS = `#version 300 es
+in vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }`;
+      const FS = `#version 300 es
+precision highp float;
+uniform vec2 uRes; uniform float uT;
+uniform vec4 uB[${NB}];
+uniform vec4 uMain;      // centre, radii
+uniform vec4 uShape;     // phone amount, logo amount, bevel, env rotation
+uniform vec4 uCam;       // zoom, rotation, shake x, shake y
+uniform vec4 uA;         // kick, bass, hat, bell
+uniform vec4 uA2;        // fx, pad, onset, sweep
+uniform vec4 uRip;       // ripple centre, age, strength
+uniform vec4 uPh;        // screen drain (0 = solid slab, 1 = open screen)
+uniform sampler2D uLogoTex;
+out vec4 o;
+const vec2 C = vec2(540., 900.);
+const vec2 LC = vec2(540., 860.);
+const vec2 LS = vec2(621.1, 864.4);   // logo texture on screen (827x1151 texels at 0.751)
+const float LR = 120.2;               // texture distance range on screen (160 texels)
+const float K = 34.;                  // how eagerly drops merge
+
+float smin(float a, float b, float k){ float h = clamp(.5 + .5*(b-a)/k, 0., 1.); return mix(b, a, h) - k*h*(1.-h); }
+float sdRR(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
+float sdEll(vec2 p, vec2 r){ float k0 = length(p/r); float k1 = length(p/(r*r)); return k0 < 1e-4 ? -min(r.x, r.y) : k0*(k0-1.)/k1; }
+float dec(ivec2 c){ c = clamp(c, ivec2(0), ivec2(826, 1150)); vec2 rg = texelFetch(uLogoTex, c, 0).rg; return (rg.r*65280. + rg.g*255.)/65535.; }
+float logoD(vec2 p){
+  vec2 uv = (p - LC)/LS + .5;
+  vec2 x = clamp(uv, 0., 1.) * vec2(827., 1151.) - .5;
+  ivec2 i = ivec2(floor(x)); vec2 f = fract(x);
+  float v = mix(mix(dec(i), dec(i + ivec2(1, 0)), f.x), mix(dec(i + ivec2(0, 1)), dec(i + ivec2(1, 1)), f.x), f.y);
+  vec2 e = max(abs(uv - .5) - .5, 0.) * LS;
+  return (.5 - v) * 2. * LR + length(e);
+}
+float scene(vec2 p, out float tag){
+  // the bass makes the whole surface wobble a little
+  p += vec2(sin(p.y*.013 + uT*3.1), cos(p.x*.011 + uT*2.7)) * (1.5 + 5.*uA.y*uA.y);
+  float dm = sdEll(p - uMain.xy, uMain.zw);
+  if (uShape.x > 0.){
+    float ph = sdRR(p - C, vec2(250., 500.), 78.);
+    if (uPh.x > 0.) ph = max(ph, -sdRR(p - C, vec2(222., 472.) * uPh.x, 54. * uPh.x + 1.));
+    dm = mix(dm, ph, uShape.x);
+  }
+  if (uShape.y > 0.) dm = mix(dm, logoD(p), uShape.y);
+  float d = dm;
+  float w0 = exp(-clamp(dm, -80., 200.)/22.);
+  float ws = w0, ts = 0.;
+  for (int i = 0; i < ${NB}; i++){
+    vec4 b = uB[i];
+    if (b.z < .5) continue;
+    float di = length(p - b.xy) - b.z;
+    d = smin(d, di, K);
+    float w = exp(-clamp(di, -80., 200.)/22.);
+    ws += w; ts += w*b.w;
+  }
+  tag = ts/max(ws, 1e-5);
+  return d;
+}
+vec3 env(vec3 r, float rot){
+  float c = cos(rot), s = sin(rot);
+  r.xy = mat2(c, -s, s, c) * r.xy;
+  float up = -r.y;
+  vec3 col = mix(vec3(.010, .013, .022), vec3(.05, .07, .11), smoothstep(-1., 1., up));
+  col += vec3(2.2, 2.25, 2.4) * smoothstep(.5, .78, up) * smoothstep(.75, .25, abs(r.x + .15));     // top softbox
+  col += vec3(.20, .45, 1.15) * smoothstep(.35, .85, -r.x) * smoothstep(-.6, .4, up);               // kagus-blue rim
+  col += vec3(1.1, 1.05, 1.0) * smoothstep(.62, .92, r.x) * smoothstep(.2, -.5, up);                 // low white kicker
+  col += vec3(.9, .95, 1.0) * exp(-pow((up - .08) * 11., 2.)) * .55 * (1. - smoothstep(.8, .97, r.z));  // horizon line
+  // straight back at the camera: a dark studio with one soft blue panel, so flat tops read as deep chrome, not grey
+  col = mix(col, vec3(.02, .035, .07) + vec3(.10, .22, .55) * smoothstep(.5, 0., length(r.xy - vec2(-.12, .1))) * .6, smoothstep(.86, .99, r.z));
+  return col;
+}
+float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void main(){
+  vec2 fc = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
+  vec2 p = fc - C - uCam.zw;
+  float cr = cos(uCam.y), sr = sin(uCam.y);
+  p = mat2(cr, -sr, sr, cr) * p / uCam.x + C;
+
+  // background: deep navy glow, a faint dot grid the ripples move, a blue halo round the liquid
+  float tag; float d = scene(p, tag);
+  vec2 q = p;
+  float rd = length(p - uRip.xy), ring = rd - uRip.z * 1500.;
+  q += normalize(p - uRip.xy + 1e-3) * 14. * exp(-ring*ring/2400.) * uRip.w * exp(-uRip.z * 2.2);
+  vec3 bg = mix(vec3(.002, .003, .006), vec3(.008, .018, .05), (1. - smoothstep(0., 1100., length(fc - vec2(540., 860.)))) * (.55 + .45*uA2.y));
+  vec2 g = mod(q, 54.) - 27.;
+  bg += vec3(.32, .45, .7) * smoothstep(2.6, 1.2, length(g)) * (.025 + .12 * exp(-ring*ring/9000.) * uRip.w * exp(-uRip.z*1.6));
+  bg += vec3(.25, .5, 1.) * .09 * exp(-ring*ring/1800.) * uRip.w * exp(-uRip.z * 2.);
+  bg *= 1. - .55 * exp(-max(d, 0.)/26.);                                         // contact shadow
+  bg += vec3(.10, .28, .85) * exp(-max(d, 0.)/70.) * (.03 + .16 * uA.x);           // halo, pumps with the kick
+  vec3 col = bg;
+
+  if (d < 1.5){
+    float t1, t2, t3, t4;
+    float e = mix(1.5, 4.5, clamp(uShape.y, 0., 1.));   // a wider step on the logo: its ridges (medial axes) are noisy
+    vec2 gr = vec2(scene(p + vec2(e, 0.), t1) - scene(p - vec2(e, 0.), t2), scene(p + vec2(0., e), t3) - scene(p - vec2(0., e), t4)) / (2.*e);
+    float R = uShape.z;
+    float s = clamp(-d/R, 0., 1.);
+    float hs = sqrt(max(1. - (1.-s)*(1.-s), 1e-4));
+    float dh = min((1.-s)/hs, 9.);
+    vec3 n = normalize(vec3(gr * dh, 1.));
+    vec3 r = reflect(vec3(0., 0., -1.), n);
+    float rot = uShape.w;
+    vec3 c = env(r, rot);
+    float fr = pow(1. - n.z, 3.);
+    c = mix(c, env(r, rot + .6) * 1.3, fr * .5);
+    vec3 L = normalize(vec3(-.45, -.75, .55));
+    c += vec3(1.6) * pow(max(dot(r, L), 0.), 80.);
+    // the logo light sweep at the end
+    c += vec3(.8, .9, 1.) * 1.4 * exp(-pow((p.x + p.y*.55 - uA2.w) / 60., 2.)) * smoothstep(.0, .5, uShape.y);
+    vec3 tint = mix(vec3(.93, .95, 1.), vec3(.2, .48, 1.3), tag);
+    c = c * tint + tag * vec3(.02, .06, .16) * (1. + 2.*uA.w);
+    col = mix(col, c, smoothstep(1., -1., d));
+  }
+  // grade: filmic curve, vignette, grain (changes every frame, from the clock)
+  col = col * (2.51*col + .03) / (col * (2.43*col + .59) + .14);
+  col *= 1. - .35 * pow(length((fc - vec2(540., 960.)) / vec2(760., 1150.)), 2.2);
+  col = pow(max(col, 0.), vec3(1./2.2));
+  col += (hash(fc + floor(uT*60.)*7.31) - .5) * .035;
+  o = vec4(col, 1.);
+}`;
+
+      const cv = document.getElementById("gl");
+      const gl = cv.getContext("webgl2", { antialias: false, preserveDrawingBuffer: true });
+      const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+      const prog = gl.createProgram();
+      gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+      gl.useProgram(prog);
+      const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const aLoc = gl.getAttribLocation(prog, "a"); gl.enableVertexAttribArray(aLoc); gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0);
+      const U = {}; ["uRes", "uT", "uB", "uMain", "uShape", "uCam", "uA", "uA2", "uRip", "uPh", "uLogoTex"].forEach((n) => (U[n] = gl.getUniformLocation(prog, n)));
+      gl.viewport(0, 0, 1080, 1920);
+      gl.uniform2f(U.uRes, 1080, 1920);
+      const blobs = new Float32Array(NB * 4);
+
+      let texReady = false;
+      const tex = gl.createTexture();
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady["main"] = new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+          gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, img);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.uniform1i(U.uLogoTex, 0);
+          texReady = true;
+          draw(window.__lastT || 0);
+          resolve();
+        };
+        img.src = "assets/logo-sdf.png";
+      });
+
+      function draw(t) {
+        window.__lastT = t;
+        if (!texReady) return;
+        for (let i = 0; i < NB; i++) blobs.set(blob(i, t), i * 4);
+        const m = main(t), cam = camera(t), fi = Math.min(NF - 1, Math.round(t * 60));
+        gl.uniform1f(U.uT, t);
+        gl.uniform4fv(U.uB, blobs);
+        gl.uniform4f(U.uMain, m.c[0], m.c[1], m.r[0], m.r[1]);
+        gl.uniform4f(U.uShape, m.phone, m.logo, m.bevel, 0.22 * t + 0.012 * KCUM[fi]);
+        gl.uniform4f(U.uCam, ...cam);
+        gl.uniform4f(U.uA, F.kick[fi], F.bass[fi], F.hat[fi], F.bell[fi]);
+        const sweep = mix(-300, 1900, E.io(seg(t, 13.3, 14.6)));
+        gl.uniform4f(U.uA2, F.fx[fi], F.pad[fi], F.onset[fi], sweep);
+        const rip = t >= LOGO ? [LC[0], LC[1], t - LOGO, 1.2] : t >= IMP ? [C[0], C[1], t - IMP, 1] : [C[0], C[1], 9, 0];
+        gl.uniform4f(U.uRip, ...rip);
+        gl.uniform4f(U.uPh, m.drain, 0, 0, 0);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
+
+      // ------------------------------------------------------------------ text: split into letters, rise from masks
+      document.querySelectorAll("[data-split]").forEach((el) => {
+        const walk = (node) => [...node.childNodes].forEach((ch) => {
+          if (ch.nodeType === 3) {
+            const frag = document.createDocumentFragment();
+            [...ch.textContent].forEach((c) => { const s = document.createElement("span"); s.textContent = c === " " ? " " : c; frag.appendChild(s); });
+            ch.replaceWith(frag);
+          } else walk(ch);
+        });
+        walk(el);
+      });
+      const letters = (sel) => document.querySelectorAll(sel + " .w span");
+
+      const tl = gsap.timeline({ paused: true });
+      const clock = { t: 0 };
+      tl.fromTo(clock, { t: 0 }, { t: 15, duration: 15, ease: "none", onUpdate() { draw(clock.t); } }, 0);
+
+      // hook: one line per beat (the drop lands on beat 2)
+      ["#hook .w:nth-child(2)", "#hook .w:nth-child(3)"].forEach((sel, k) => {
+        tl.fromTo(sel + " span", { yPercent: 115, rotate: 6 }, { yPercent: 0, rotate: 0, duration: 0.5, ease: "power4.out", stagger: 0.022 }, IMP + k * B);
+      });
+      // the impact knocks the first line: a small jolt in sympathy with the splash
+      tl.fromTo("#hook .w:nth-child(1)", { y: 0 }, { y: 16, duration: 0.06, ease: "power2.out" }, IMP);
+      tl.fromTo("#hook .w:nth-child(1)", { y: 16 }, { y: 0, duration: 0.45, ease: "elastic.out(1, 0.35)", immediateRender: false }, IMP + 0.06);
+      tl.fromTo("#hook .w", { y: 0, opacity: 1 }, { y: -90, opacity: 0, duration: 0.3, ease: "power3.in", stagger: 0.04, immediateRender: false }, 2.4);
+
+      // the three labels: in on the beat after each transformation, out as the next one begins
+      [["#l1", 3.125, 4.75], ["#l2", 5.625, 7.25], ["#l3", 8.125, 9.75]].forEach(([id, tin, tout]) => {
+        tl.fromTo(id + " .k", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, tin - 0.05);
+        tl.fromTo(letters(id), { yPercent: 115 }, { yPercent: 0, duration: 0.5, ease: "power4.out", stagger: 0.02 }, tin);
+        tl.fromTo(id, { y: 0, opacity: 1 }, { y: -24, opacity: 0, duration: 0.28, ease: "power3.in", immediateRender: false }, tout);
+      });
+
+      // end card
+      tl.fromTo(letters("#end"), { yPercent: 115 }, { yPercent: 0, duration: 0.55, ease: "power4.out", stagger: 0.03 }, 12.75);
+      tl.fromTo("#end .tag", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 12.85);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
