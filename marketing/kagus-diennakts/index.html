@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="lv" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>kagus.eu: Diennakts</title>
+    <!-- "Diennakts": 20 s, 1080×1920, one continuous shot with no cuts. A small isometric diorama of a (made-up) café,
+         "Rīts", floats in the sky while a whole day goes by: day, dusk, night and the next morning. The sun and the moon
+         travel in arcs and the light changes with them. At 18:00 the shutter rolls down. At night a glass booking card
+         rises over the sleeping café and points of light drift in from the edges of the frame, one per booking, until the
+         list is full. At dawn the card sinks into the window, the shutter rolls up and the night's guests walk in.
+         Everything is drawn from frame(t) with smooth curves (monotone cubic keys, no hard cuts). SVG + DOM + GSAP;
+         sound: music.py. -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --cap: #142033; --cap2: #3a4a66; --blue: #4d86f0; --gold: #ffd27a; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #0b1233; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #0b1233; font-family: Inter, sans-serif; }
+
+      #sky { position: absolute; inset: 0; z-index: 0; }
+      #world { position: absolute; left: 0; top: 0; z-index: 1; }
+      #fx { position: absolute; left: 0; top: 0; z-index: 4; pointer-events: none; }
+      #vig { position: absolute; inset: 0; z-index: 7; pointer-events: none;
+        background: radial-gradient(ellipse 80% 70% at 50% 52%, transparent 55%, rgb(5 8 25 / 0.35)); }
+      #grain-wrap { position: absolute; inset: 0; z-index: 9; overflow: hidden; pointer-events: none; }
+      #grain { position: absolute; inset: -120px; opacity: 0.05; mix-blend-mode: overlay;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='440' height='440'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+      /* ---------------- clock */
+      #clock { position: absolute; left: 0; right: 0; top: 300px; z-index: 5; display: flex; justify-content: center; }
+      #clock .pill { display: flex; align-items: center; gap: 14px; height: 64px; padding: 0 28px 0 18px; border-radius: 32px;
+        background: rgb(255 255 255 / 0.16); border: 1.5px solid rgb(255 255 255 / 0.32); backdrop-filter: blur(14px);
+        color: var(--cap); font: 700 34px/1 Inter, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+      #clock .ic { position: relative; width: 38px; height: 38px; }
+      #clock .ic svg { position: absolute; inset: 0; }
+
+      /* ---------------- captions */
+      .cap { position: absolute; left: 110px; right: 110px; top: 396px; z-index: 5; text-align: center; color: var(--cap);
+        font: 800 62px/1.12 Inter, sans-serif; letter-spacing: -0.03em; text-shadow: 0 2px 18px rgb(0 0 0 / var(--capsh, 0)); }
+      .cap .w { display: inline-block; white-space: pre; }
+
+      /* ---------------- the booking card */
+      #site { position: absolute; left: 0; top: 0; width: 560px; z-index: 3; transform-origin: 50% 50%; opacity: 0;
+        padding: 16px 20px 0; border-radius: 30px; color: #f2f5ff;
+        background: linear-gradient(160deg, rgb(44 58 110 / 0.62), rgb(16 22 52 / 0.72));
+        border: 1.5px solid rgb(170 195 255 / 0.32); backdrop-filter: blur(18px);
+        box-shadow: 0 30px 80px rgb(0 0 0 / 0.45), 0 0 60px rgb(77 134 240 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.18); }
+      #site .hd { height: 92px; display: flex; align-items: center; justify-content: space-between; padding: 0 6px 6px; border-bottom: 1px solid rgb(255 255 255 / 0.12); }
+      #site .hd b { display: block; font: 800 30px/1.1 Inter, sans-serif; letter-spacing: -0.02em; }
+      #site .hd .sub { display: flex; align-items: center; gap: 9px; margin-top: 8px; font: 600 19px/1 Inter, sans-serif; color: #9fb1d9; }
+      #site .live { width: 10px; height: 10px; border-radius: 50%; background: #3ddc97; box-shadow: 0 0 10px #3ddc97; }
+      #site .cnt { flex: none; white-space: nowrap; font: 800 44px/1 Inter, sans-serif; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: #fff; }
+      #site .cnt small { font-size: 26px; color: #8fa2cf; font-weight: 700; }
+      #site .rows { padding: 8px 0; }
+      #site .row { position: relative; height: 44px; display: flex; align-items: center; gap: 16px; padding: 0 10px; border-radius: 12px; overflow: hidden; }
+      #site .bar { position: absolute; inset: 3px 0; border-radius: 11px; transform-origin: 0 50%;
+        background: linear-gradient(90deg, rgb(255 210 122 / 0.34), rgb(77 134 240 / 0.12)); }
+      #site .dot { position: relative; flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px dashed rgb(255 255 255 / 0.35); }
+      #site .dot i { position: absolute; inset: -2px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 14px rgb(255 210 122 / 0.8); }
+      #site .dot svg { position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; }
+      #site .tm { position: relative; width: 76px; font: 700 22px/1 Inter, sans-serif; font-variant-numeric: tabular-nums; color: #c9d5f2; }
+      #site .nm { position: relative; flex: 1; font: 700 23px/1 Inter, sans-serif; color: #fff; }
+      #site .free { position: absolute; left: 136px; font: 500 21px/1 Inter, sans-serif; color: #6f7fa6; }
+      #site .pp { position: relative; font: 600 19px/1 Inter, sans-serif; color: #b9c6e6; }
+      #site .ft { height: 46px; display: flex; align-items: center; justify-content: center; gap: 8px; border-top: 1px solid rgb(255 255 255 / 0.1);
+        font: 600 18px/1 Inter, sans-serif; color: #8fa2cf; letter-spacing: 0.02em; }
+      #site .ft b { color: #dfe7ff; }
+
+      /* ---------------- end card */
+      #end { position: absolute; left: 110px; right: 110px; top: 352px; z-index: 6; text-align: center; color: var(--cap); }
+      #end .l { display: block; overflow: hidden; padding: 0.02em 0 0.12em; }
+      #end .l > span { display: inline-block; }
+      #end .big { font: 800 124px/1 Inter, sans-serif; letter-spacing: -0.045em; }
+      #end .big i { font-style: normal; color: var(--blue); }
+      #end .tag { margin-top: 18px; font: 600 36px/1.3 Inter, sans-serif; letter-spacing: -0.01em; color: var(--cap2); }
+      #end .better { margin-top: 34px; font: 800 72px/1 Inter, sans-serif; letter-spacing: -0.04em; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="20" data-width="1080" data-height="1920" data-motion-blur="on">
+      <div id="sky"></div>
+
+      <svg id="world" width="1080" height="1920" viewBox="0 0 1080 1920">
+        <defs>
+          <radialGradient id="gSun"><stop offset="0" stop-color="#fff6d8" stop-opacity="0.9" /><stop offset="0.35" stop-color="#ffe7a8" stop-opacity="0.35" /><stop offset="1" stop-color="#ffd48a" stop-opacity="0" /></radialGradient>
+          <radialGradient id="gMoon"><stop offset="0" stop-color="#dfe6ff" stop-opacity="0.45" /><stop offset="1" stop-color="#dfe6ff" stop-opacity="0" /></radialGradient>
+          <radialGradient id="gLamp"><stop offset="0" stop-color="#ffd88f" stop-opacity="0.85" /><stop offset="0.4" stop-color="#ffc368" stop-opacity="0.3" /><stop offset="1" stop-color="#ffb04a" stop-opacity="0" /></radialGradient>
+          <radialGradient id="gPool"><stop offset="0" stop-color="#ffcf7e" stop-opacity="0.55" /><stop offset="1" stop-color="#ffb04a" stop-opacity="0" /></radialGradient>
+          <radialGradient id="gShadow"><stop offset="0" stop-color="#000" stop-opacity="0.35" /><stop offset="1" stop-color="#000" stop-opacity="0" /></radialGradient>
+          <radialGradient id="gCard"><stop offset="0" stop-color="#6f9bff" stop-opacity="0.5" /><stop offset="1" stop-color="#6f9bff" stop-opacity="0" /></radialGradient>
+          <mask id="mMoon"><rect x="-60" y="-60" width="120" height="120" fill="#fff" /><circle cx="15" cy="-9" r="30" fill="#000" /></mask>
+          <filter id="fSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9" /></filter>
+        </defs>
+        <g id="stars"></g>
+        <g id="sun"><circle r="190" fill="url(#gSun)" /><circle id="sunDisc" r="44" fill="#fff4c8" /></g>
+        <g id="moon"><circle r="150" fill="url(#gMoon)" /><circle r="38" fill="#eef0ff" mask="url(#mMoon)" /></g>
+        <g id="clouds"></g>
+        <g id="cam"><g id="bob"></g></g>
+      </svg>
+
+      <div id="site">
+        <div class="hd">
+          <div><b>Kafejnīca Rīts</b><span class="sub"><i class="live"></i>Galdiņu rezervācijas · rīt</span></div>
+          <div class="cnt"><span id="cnt">0</span><small>/7</small></div>
+        </div>
+        <div class="rows" id="rows"></div>
+        <div class="ft">mājaslapa · <b>kagus.eu</b></div>
+      </div>
+
+      <svg id="fx" width="1080" height="1920" viewBox="0 0 1080 1920">
+        <defs>
+          <radialGradient id="gOrb"><stop offset="0" stop-color="#fffaf0" /><stop offset="0.25" stop-color="#ffe2a0" /><stop offset="0.6" stop-color="#ffc861" stop-opacity="0.35" /><stop offset="1" stop-color="#ffb347" stop-opacity="0" /></radialGradient>
+        </defs>
+        <g id="orbs"></g>
+      </svg>
+
+      <div id="clock">
+        <div class="pill">
+          <div class="ic">
+            <svg id="icSun" viewBox="-19 -19 38 38"><circle r="8" fill="#ffb938" /><g stroke="#ffb938" stroke-width="3" stroke-linecap="round"><path d="M0-17v5M0 12v5M-17 0h5M12 0h5M-12-12l3.5 3.5M8.5 8.5l3.5 3.5M12-12l-3.5 3.5M-8.5 8.5l-3.5 3.5" /></g></svg>
+            <svg id="icMoon" viewBox="-19 -19 38 38"><path d="M6-15a15 15 0 1 0 9 22A12 12 0 0 1 6-15z" fill="#e6ebff" /></svg>
+          </div>
+          <span id="time">08:00</span>
+        </div>
+      </div>
+
+      <div id="cap1" class="cap clip" data-start="0" data-duration="3.3" data-track-index="2"><span class="w">Kas notiek, kad</span><br /><span class="w">tu aizslēdz durvis?</span></div>
+      <div id="cap2" class="cap clip" data-start="3.4" data-duration="3.3" data-track-index="2"><span class="w">Tu ej mājās.</span><br /><span class="w">Klienti — nē.</span></div>
+      <div id="cap3" class="cap clip" data-start="6.8" data-duration="5.6" data-track-index="2"><span class="w">Mājaslapa pieņem</span><br /><span class="w">rezervācijas naktī.</span></div>
+      <div id="cap4" class="cap clip" data-start="12.6" data-duration="3.8" data-track-index="2"><span class="w">No rīta kalendārs</span><br /><span class="w">jau ir pilns.</span></div>
+
+      <div id="end" class="clip" data-start="16.5" data-duration="3.5" data-track-index="3">
+        <span class="l big"><span>kagus<i>.eu</i></span></span>
+        <span class="l tag"><span>Mājaslapas, pieraksti un sociālie tīkli.</span></span>
+        <span class="l better"><span>We do it better.</span></span>
+      </div>
+
+      <div id="vig"></div>
+      <div id="grain-wrap"><div id="grain"></div></div>
+      <audio id="mix" class="clip" data-start="0" data-duration="20" data-track-index="9" src="assets/mix.wav"></audio>
+    </div>
+
+    <script>
+      const DUR = 20;
+      const NS = "http://www.w3.org/2000/svg";
+
+      // ---------------------------------------------------------------- shared times (music.py uses the same)
+      const SHUT_DN = [4.45, 5.25], SHUT_UP = [12.9, 13.6];
+      const RISE = [6.6, 7.4], SINK = [12.4, 13.4];
+      const ORB_T = [7.5, 8.25, 9.0, 9.75, 10.5, 11.25, 12.0];   // landings, on the 80 BPM beat
+      const ORB_FLY = 1.2;
+      const DAY_PEOPLE = [0.2, 1.2], DAY_SPEED = 2.9;
+      const MORN_PEOPLE = [13.4, 13.82, 14.24, 14.66, 15.08, 15.5, 15.92], MORN_SPEED = 3.2;
+      const END = 16.5;
+
+      // ---------------------------------------------------------------- helpers
+      const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+      const lerp = (a, b, k) => a + (b - a) * k;
+      const smooth = (a, b, v) => { const x = clamp((v - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+      const sine = (a, b, v) => { const x = clamp((v - a) / (b - a), 0, 1); return 0.5 - 0.5 * Math.cos(Math.PI * x); };
+      const outCubic = (x) => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
+      const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+      const mix3 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
+      const css = (c) => `rgb(${Math.round(clamp(c[0], 0, 255))},${Math.round(clamp(c[1], 0, 255))},${Math.round(clamp(c[2], 0, 255))})`;
+      function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+
+      // monotone cubic through keys [[t, v], ...]; ends = "flat" (eases in/out) or "slope" (keeps moving)
+      function mono(keys, ends = "flat") {
+        const xs = keys.map((k) => k[0]), ys = keys.map((k) => k[1]), n = keys.length;
+        const d = [], m = new Array(n).fill(0);
+        for (let i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
+        for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+        if (ends === "slope") { m[0] = d[0]; m[n - 1] = d[n - 2]; }
+        for (let i = 0; i < n - 1; i++) {
+          if (d[i] === 0) { m[i] = 0; m[i + 1] = 0; continue; }
+          const a = m[i] / d[i], b = m[i + 1] / d[i], h = a * a + b * b;
+          if (h > 9) { const s = 3 / Math.sqrt(h); m[i] = s * a * d[i]; m[i + 1] = s * b * d[i]; }
+        }
+        return (t) => {
+          if (t <= xs[0]) return ys[0];
+          if (t >= xs[n - 1]) return ys[n - 1];
+          let i = 0; while (t > xs[i + 1]) i++;
+          const h = xs[i + 1] - xs[i], s = (t - xs[i]) / h, s2 = s * s, s3 = s2 * s;
+          return (2 * s3 - 3 * s2 + 1) * ys[i] + (s3 - 2 * s2 + s) * h * m[i] + (-2 * s3 + 3 * s2) * ys[i + 1] + (s3 - s2) * h * m[i + 1];
+        };
+      }
+
+      // the clock: hours since midnight of day one (8:00 -> sunset slows down while the shutter closes -> 22:00 -> 6:00 -> 8:00 -> 8:36)
+      const hour = mono([[0, 8], [4.5, 17.6], [5.4, 18.5], [6.6, 22], [12.4, 30], [15, 32], [20, 32.6]], "slope");
+      // the camera: scale and vertical offset (zoom out for the night card and the end card)
+      const camS = mono([[0, 1.1], [4.2, 1.0], [6.9, 0.88], [12.3, 0.88], [13.9, 1.03], [16.0, 1.03], [17.4, 0.86], [20, 0.84]]);
+      const camY = mono([[0, 10], [4.2, 50], [6.9, 262], [12.3, 262], [13.9, 60], [16.0, 60], [17.4, 335], [20, 340]]);
+
+      // ---------------------------------------------------------------- isometric projection
+      const U = 48, C = U * Math.cos(Math.PI / 6), S = U * 0.5, OX = 540, OY = 916, PIV = 1180;
+      const P = (x, y, z) => [OX + (x - y) * C, OY + (x + y) * S - z * U];
+      const camAt = (t) => ({ s: camS(t), ty: camY(t) + 5 * Math.sin((2 * Math.PI * t) / 5) });
+      const toScreen = (pt, cam) => [OX + (pt[0] - OX) * cam.s, PIV + (pt[1] - PIV) * cam.s + cam.ty];
+
+      // every shaded surface is registered with its base colour and face factor and re-tinted each frame
+      const paint = [];
+      function el(tag, attrs, parent) {
+        const e = document.createElementNS(NS, tag);
+        for (const k in attrs) e.setAttribute(k, attrs[k]);
+        if (parent) parent.appendChild(e);
+        return e;
+      }
+      function painted(e, color, k = 1) { paint.push({ e, c: hex(color), k }); return e; }
+      function poly(parent, pts, color, k = 1) {
+        return painted(el("polygon", { points: pts.map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ") }, parent), color, k);
+      }
+      const face = (parent, pts3, color, k) => poly(parent, pts3.map((p) => P(...p)), color, k);
+      const TOP = 1, FY = 0.86, FX = 0.72;   // top, +y face (front-left), +x face (front-right)
+      function box(g, x0, y0, z0, x1, y1, z1, cTop, cY = cTop, cX = cY) {
+        face(g, [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], cY, FY);
+        face(g, [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], cX, FX);
+        face(g, [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], cTop, TOP);
+      }
+      function blob(g, x, y, z, r, color, k = 1) { const p = P(x, y, z); return painted(el("circle", { cx: p[0], cy: p[1], r }, g), color, k); }
+      function hull(pts) {
+        pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+        const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+        const lo = [], up = [];
+        for (const p of pts) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+        for (const p of pts.slice().reverse()) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+        return lo.slice(0, -1).concat(up.slice(0, -1));
+      }
+
+      // ---------------------------------------------------------------- sky decor
+      const R = rng(24);
+      const starsG = document.getElementById("stars");
+      const stars = [];
+      for (let i = 0; i < 90; i++) {
+        const x = R() * 1080, y = R() * 1250, r = 0.8 + R() * 1.9;
+        stars.push({ e: el("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: r.toFixed(2), fill: "#fff" }, starsG), ph: R() * 6.28, sp: 1 + R() * 2.5 });
+      }
+      const cloudsG = document.getElementById("clouds");
+      const clouds = [[120, 760, 1.0, 16], [820, 640, 0.8, 11], [600, 1010, 1.15, 20], [-120, 1120, 0.9, 14], [980, 1240, 0.75, 9]].map(([x, y, s, v]) => {
+        const g = el("g", {}, cloudsG);
+        const parts = [[0, 0, 46], [44, -16, 56], [96, 2, 42], [48, 12, 40]];
+        const ps = parts.map(([dx, dy, r]) => el("circle", { cx: dx * s, cy: dy * s, r: r * s }, g));
+        el("rect", { x: 0, y: 6 * s, width: 96 * s, height: 46 * s, rx: 23 * s }, g);
+        return { g, x, y, v, ps };
+      });
+
+      // ---------------------------------------------------------------- the diorama
+      const W = document.getElementById("bob");
+      // floating shadow under the island
+      { const p = P(5.5, 5.5, -1.4); el("ellipse", { cx: p[0], cy: p[1] + 120, rx: 470, ry: 120, fill: "url(#gShadow)" }, W); }
+      // island: stone, soil, grass
+      box(W, 0, 0, -1.4, 11, 11, -0.95, "#9aa0a8", "#8d929b", "#8d929b");
+      box(W, 0, 0, -0.95, 11, 11, -0.22, "#8a6a4f", "#8a6a4f", "#8a6a4f");
+      box(W, 0, 0, -0.22, 11, 11, 0, "#8fca6c", "#6fae54", "#6fae54");
+      // soil specks on the sides
+      { const R2 = rng(7);
+        for (let i = 0; i < 26; i++) { const x = 0.4 + R2() * 10.2, z = -0.3 - R2() * 0.55; const p = P(x, 11, z); painted(el("circle", { cx: p[0], cy: p[1], r: 2 + R2() * 3 }, W), "#6f533d", FY); }
+        for (let i = 0; i < 26; i++) { const y = 0.4 + R2() * 10.2, z = -0.3 - R2() * 0.55; const p = P(11, y, z); painted(el("circle", { cx: p[0], cy: p[1], r: 2 + R2() * 3 }, W), "#6f533d", FX); }
+      }
+      // patio and path (paving)
+      face(W, [[1.3, 6, 0.004], [7.2, 6, 0.004], [7.2, 7.8, 0.004], [1.3, 7.8, 0.004]], "#e9e1d0", TOP);
+      face(W, [[0, 7.8, 0.006], [11, 7.8, 0.006], [11, 8.8, 0.006], [0, 8.8, 0.006]], "#d6cdbb", TOP);
+      for (let x = 0.4; x < 11; x += 0.9) face(W, [[x, 7.8, 0.008], [x + 0.03, 7.8, 0.008], [x + 0.03, 8.8, 0.008], [x, 8.8, 0.008]], "#c2b8a3", TOP);
+      // a bush behind the shop
+      blob(W, 0.9, 1.4, 0.7, 36, "#5f9e4a"); blob(W, 1.3, 0.9, 0.9, 30, "#6cae55");
+      // grass tufts
+      { const R3 = rng(11);
+        for (let i = 0; i < 18; i++) { const x = 7.6 + R3() * 3.2, y = 0.5 + R3() * 6.8; const p = P(x, y, 0);
+          painted(el("path", { d: `M${p[0] - 6},${p[1]} l3,-11 l3,8 l3,-12 l3,15z` }, W), "#79b85b", 1); }
+      }
+
+      // the shop
+      box(W, 1.5, 1.5, 0, 7, 6, 0.35, "#cdbfa8", "#b7a990", "#b7a990");       // plinth
+      box(W, 1.5, 1.5, 0.35, 7, 6, 4.2, "#f3e6cf", "#f3e6cf", "#f3e6cf");     // walls
+      box(W, 1.25, 1.25, 4.2, 7.25, 6.25, 4.65, "#4a5568", "#3c4556", "#3c4556"); // roof slab
+      box(W, 1.45, 1.45, 4.65, 7.05, 6.05, 4.72, "#5b667b");                    // roof top step
+      box(W, 5.2, 2.2, 4.72, 6.3, 3.2, 5.3, "#c9ced6", "#b9bfc8", "#b9bfc8");   // AC unit
+      box(W, 2.2, 2.4, 4.72, 2.6, 2.8, 5.6, "#8b5e4a", "#7a5241", "#7a5241");   // chimney
+
+      // front wall details, drawn in the wall's own plane: u = x, v = -z
+      const [fx0, fy0] = P(0, 6, 0);
+      const front = el("g", { transform: `matrix(${C},${S},0,${U},${fx0},${fy0})` }, W);
+      const rect = (g, u0, v0, u1, v1, color, k, extra = {}) => painted(el("rect", Object.assign({ x: u0, y: v0, width: u1 - u0, height: v1 - v0 }, extra), g), color, k);
+      rect(front, 1.8, -4.05, 6.8, -3.25, "#2f4858", FY);                        // sign board
+      painted(el("text", { x: 4.3, y: -3.5, "font-size": 0.42, "font-weight": 800, "font-family": "Inter, sans-serif", "text-anchor": "middle", "letter-spacing": 0.05 }, front), "#f7ecd6", 1.16).textContent = "KAFEJNĪCA RĪTS";
+      rect(front, 1.9, -2.8, 5.1, -0.6, "#3a3f4a", FY);                          // window frame
+      rect(front, 2.0, -2.7, 5.0, -0.7, "#86b3cf", 1.0);                          // glass
+      const winWarm = el("rect", { x: 2.0, y: -2.7, width: 3.0, height: 2.0, fill: "#ffcf86", opacity: 0 }, front);
+      rect(front, 2.0, -1.2, 5.0, -0.7, "#7d5a45", 0.9);                          // counter inside
+      rect(front, 2.3, -1.65, 2.9, -1.2, "#4b4f58", 0.9);                         // coffee machine
+      rect(front, 3.4, -1.45, 3.6, -1.2, "#e8e3da", 0.9); rect(front, 3.75, -1.4, 3.95, -1.2, "#e8e3da", 0.9); // cups
+      const pend = [2.8, 3.7, 4.5].map((u) => { rect(front, u - 0.01, -2.7, u + 0.01, -2.3, "#2b2f36", 0.9); return el("circle", { cx: u, cy: -2.22, r: 0.1, fill: "#ffe7b0", opacity: 0 }, front); });
+      const refl = el("path", { d: "M2.3,-2.7 L2.9,-2.7 L2.2,-0.7 L1.6,-0.7 Z M3.2,-2.7 L3.45,-2.7 L2.75,-0.7 L2.5,-0.7 Z", fill: "#fff", opacity: 0.2, "clip-path": "url(#cWin)" }, front);
+      { const cp = el("clipPath", { id: "cWin", clipPathUnits: "userSpaceOnUse" }, front); el("rect", { x: 2.0, y: -2.7, width: 3.0, height: 2.0 }, cp); }
+      rect(front, 3.48, -2.7, 3.52, -0.7, "#3a3f4a", FY);                         // mullion
+      rect(front, 5.35, -2.65, 6.65, 0, "#3a3f4a", FY);                           // door frame
+      rect(front, 5.42, -2.58, 6.58, 0, "#7a5440", FY);                           // door
+      rect(front, 5.6, -2.35, 6.4, -1.25, "#86b3cf", 1.0);                        // door glass
+      const doorWarm = el("rect", { x: 5.6, y: -2.35, width: 0.8, height: 1.1, fill: "#ffcf86", opacity: 0 }, front);
+      rect(front, 6.38, -1.25, 6.46, -1.0, "#d9c27a", 1.1);                       // handle
+      // the rolling shutter: slats slide down from the housing, clipped to the opening
+      { const cp = el("clipPath", { id: "cShut", clipPathUnits: "userSpaceOnUse" }, front); el("rect", { x: 1.85, y: -2.8, width: 4.85, height: 2.8 }, cp); }
+      const shutClip = el("g", { "clip-path": "url(#cShut)" }, front);
+      var shutter = el("g", {}, shutClip);
+      rect(shutter, 1.85, -2.8, 6.7, 0, "#9aa3b1", FY);
+      for (let v = -2.8 + 0.16; v < -0.1; v += 0.16) rect(shutter, 1.85, v, 6.7, v + 0.035, "#7c8594", FY);
+      rect(shutter, 1.85, -0.14, 6.7, 0, "#5d6573", FY);
+      rect(front, 1.8, -3.02, 6.75, -2.8, "#59606c", FY);                         // shutter housing
+      // side wall (+x face at x = 7): u = y, v = -z
+      const [sx0, sy0] = P(7, 0, 0);
+      const side = el("g", { transform: `matrix(${-C},${S},0,${U},${sx0},${sy0})` }, W);
+      rect(side, 2.5, -2.75, 4.6, -1.0, "#3a3f4a", FX);
+      rect(side, 2.6, -2.65, 4.5, -1.1, "#86b3cf", 0.86);
+      const sideWarm = el("rect", { x: 2.6, y: -2.65, width: 1.9, height: 1.55, fill: "#ffcf86", opacity: 0 }, side);
+      rect(side, 3.53, -2.65, 3.57, -1.1, "#3a3f4a", FX);
+      // light from the window on the patio
+      const spill = el("polygon", { points: [P(2.0, 6, 0.01), P(5.0, 6, 0.01), P(5.7, 7.7, 0.01), P(1.5, 7.7, 0.01)].map((p) => p.join(",")).join(" "), fill: "#ffcf86", opacity: 0, filter: "url(#fSoft)" }, W);
+      // striped awning
+      for (let i = 0; i < 8; i++) {
+        const xa = 1.9 + i * 0.6, xb = xa + 0.6, col = i % 2 ? "#f6efe2" : "#e0604f";
+        face(W, [[xa, 6, 3.05], [xb, 6, 3.05], [xb, 6.9, 2.55], [xa, 6.9, 2.55]], col, 0.97);
+        face(W, [[xa, 6.9, 2.55], [xb, 6.9, 2.55], [xb, 6.9, 2.3], [xa, 6.9, 2.3]], col, FY);
+      }
+      face(W, [[6.7, 6, 3.05], [6.7, 6.9, 2.55], [6.7, 6.9, 2.3]], "#e0604f", FX);
+
+      // tree
+      box(W, 9.3, 2.9, 0, 9.5, 3.1, 1.7, "#7a5241");
+      blob(W, 9.8, 2.7, 1.9, 40, "#4f9142"); blob(W, 9.0, 3.4, 2.1, 44, "#5a9f49"); blob(W, 9.4, 3.0, 2.7, 56, "#66ad52"); blob(W, 9.25, 2.85, 3.0, 30, "#7cc163");
+      // planters
+      box(W, 1.55, 6.25, 0, 2.15, 6.85, 0.5, "#c97b4f", "#b86c43", "#b86c43");
+      blob(W, 1.85, 6.55, 0.85, 22, "#4f9142"); blob(W, 1.95, 6.45, 1.05, 15, "#66ad52");
+      box(W, 7.15, 6.2, 0, 7.75, 6.8, 0.5, "#c97b4f", "#b86c43", "#b86c43");
+      blob(W, 7.45, 6.5, 0.85, 22, "#4f9142"); blob(W, 7.55, 6.4, 1.05, 15, "#66ad52");
+      // table, chairs and umbrella
+      box(W, 8.15, 7.45, 0, 8.45, 7.75, 0.45, "#6b7383"); box(W, 9.4, 7.45, 0, 9.7, 7.75, 0.45, "#6b7383");
+      box(W, 8.88, 7.18, 0, 8.92, 7.22, 2.55, "#555c69");
+      { const c = P(8.9, 7.2, 0.72); painted(el("ellipse", { cx: c[0], cy: c[1] + 3, rx: 30, ry: 15 }, W), "#59606c", FX); painted(el("ellipse", { cx: c[0], cy: c[1], rx: 30, ry: 15 }, W), "#eef0f3", TOP); }
+      { const ax = 8.9, ay = 7.2, apex = [ax, ay, 2.95], n = 10, rim = [];
+        for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; rim.push([ax + 1.15 * Math.cos(a), ay + 1.15 * Math.sin(a), 2.35]); }
+        const tris = rim.map((r, i) => ({ i, r0: r, r1: rim[(i + 1) % n], d: r[0] + rim[(i + 1) % n][0] + r[1] + rim[(i + 1) % n][1] }));
+        tris.sort((a, b) => a.d - b.d);
+        for (const tr of tris) face(W, [apex, tr.r0, tr.r1], tr.i % 2 ? "#f6efe2" : "#3f7fe6", 0.82 + 0.18 * Math.max(0, Math.cos((tr.i / n) * Math.PI * 2 - 2.4)));
+      }
+
+      // people (walk the path, then turn into the door)
+      const PEOPLE_G = el("g", {}, W);
+      const looks = [["#e0604f", "#2c3340"], ["#3f7fe6", "#3b3b44"], ["#f2b84b", "#2c3340"], ["#57b38a", "#41352d"], ["#9a6ad6", "#2c3340"], ["#f08aa6", "#3b3b44"], ["#2f4858", "#5a4436"], ["#ff8f4a", "#2c3340"], ["#4fb3c8", "#3b3b44"]];
+      const skins = ["#f1c8a6", "#d9a47c", "#f5d5bd", "#b98563"];
+      function person(i) {
+        const g = el("g", { opacity: 0 }, PEOPLE_G);
+        el("ellipse", { cx: 0, cy: 0, rx: 15, ry: 6, fill: "#000", opacity: 0.18 }, g);
+        const legA = painted(el("rect", { x: -9, y: -22, width: 7, height: 22, rx: 3 }, g), looks[i % looks.length][1], 1);
+        const legB = painted(el("rect", { x: 2, y: -22, width: 7, height: 22, rx: 3 }, g), looks[i % looks.length][1], 0.85);
+        const body = el("g", {}, g);
+        painted(el("rect", { x: -12, y: -60, width: 24, height: 42, rx: 11 }, body), looks[i % looks.length][0], 1);
+        painted(el("circle", { cx: 0, cy: -71, r: 10.5 }, body), skins[i % skins.length], 1);
+        painted(el("path", { d: "M-10.5,-72 a10.5,10.5 0 0 1 21,0 q-10,-5 -21,0z" }, body), "#3b2c24", 1);
+        return { g, legA, legB, body };
+      }
+      const walkers = [];
+      DAY_PEOPLE.forEach((t0, i) => walkers.push({ t0, v: DAY_SPEED, p: person(i) }));
+      MORN_PEOPLE.forEach((t0, i) => walkers.push({ t0, v: MORN_SPEED, p: person(i + 2) }));
+      const L1 = 5.75, L2 = 2.15, LT = L1 + L2;   // along the path, then up to the door
+
+      // bench and street lamp (in front of the path)
+      box(W, 2.65, 9.05, 0, 2.8, 9.45, 0.45, "#4b4f58"); box(W, 4.2, 9.05, 0, 4.35, 9.45, 0.45, "#4b4f58");
+      box(W, 2.6, 9.0, 0.45, 4.4, 9.5, 0.55, "#b98a5f", "#a77a52", "#a77a52");
+      box(W, 2.6, 9.4, 0.55, 4.4, 9.5, 1.08, "#b98a5f", "#a77a52", "#a77a52");
+      const lampPool = (() => { const p = P(0.9, 9.6, 0); return el("ellipse", { cx: p[0], cy: p[1], rx: 120, ry: 58, fill: "url(#gPool)", opacity: 0 }, W); })();
+      box(W, 0.84, 9.84, 0, 0.96, 9.96, 3.2, "#3d434f");
+      box(W, 0.68, 9.68, 3.2, 1.12, 10.12, 3.42, "#2f343d");
+      const bulbP = P(0.9, 9.9, 3.12);
+      const bulb = el("circle", { cx: bulbP[0], cy: bulbP[1], r: 7, fill: "#fff0c2", opacity: 0 }, W);
+      const lampGlow = el("circle", { cx: bulbP[0], cy: bulbP[1], r: 150, fill: "url(#gLamp)", opacity: 0 }, W);
+      // the booking card lights the roof from above at night
+      const roofGlow = (() => { const p = P(4.25, 3.75, 4.72); return el("ellipse", { cx: p[0], cy: p[1], rx: 260, ry: 120, fill: "url(#gCard)", opacity: 0 }, W); })();
+
+      // ---------------------------------------------------------------- booking card rows
+      const ROWS = [["08:00", "Anna", "2 pers."], ["08:30", "Jānis", "1 pers."], ["09:00", "Līga", "4 pers."], ["09:30", "Edgars", "2 pers."], ["10:00", "Marta", "3 pers."], ["10:30", "Rihards", "2 pers."], ["11:00", "Elīna", "5 pers."]];
+      const rowsEl = document.getElementById("rows");
+      const rows = ROWS.map(([tm, nm, pp]) => {
+        const r = document.createElement("div"); r.className = "row";
+        r.innerHTML = `<div class="bar"></div><span class="dot"><i></i><svg viewBox="0 0 18 18"><path d="M4 9.5l3.2 3.2L14 5.8" fill="none" stroke="#1a2140" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="tm">${tm}</span><span class="free">brīvs</span><span class="nm">${nm}</span><span class="pp">${pp}</span>`;
+        rowsEl.appendChild(r);
+        return { bar: r.querySelector(".bar"), fill: r.querySelector(".dot i"), check: r.querySelector(".dot svg"), free: r.querySelector(".free"), nm: r.querySelector(".nm"), pp: r.querySelector(".pp") };
+      });
+      const site = document.getElementById("site"), cnt = document.getElementById("cnt");
+      const CARD_W = 560, CARD_H = 16 + 92 + 8 + 7 * 44 + 8 + 46;   // padding + header + rows + footer
+      const CARD_C = [540, 806];
+      const DOT = [20 + 10 + 12, 16 + 92 + 8 + 22];                   // first dot, relative to the card's top-left
+
+      // ---------------------------------------------------------------- orbs (one per booking)
+      const orbsG = document.getElementById("orbs");
+      const ORB_FROM = [[-70, 1380], [1150, 1040], [-70, 720], [1150, 1560], [-70, 1680], [1150, 660], [-70, 1060]];
+      const orbs = ORB_T.map((T, i) => {
+        const g = el("g", { opacity: 0 }, orbsG);
+        const ghosts = [];
+        for (let k = 10; k >= 1; k--) ghosts.push(el("circle", { r: 9 - k * 0.6, fill: "#ffe2a0", opacity: 0.5 * (1 - k / 11) }, g));
+        const halo = el("circle", { r: 46, fill: "url(#gOrb)" }, g);
+        const core = el("circle", { r: 7, fill: "#fffaf0" }, g);
+        const ring = el("circle", { r: 10, fill: "none", stroke: "#ffe2a0", "stroke-width": 3, opacity: 0 }, orbsG);
+        return { T, i, from: ORB_FROM[i], side: i % 2 ? -1 : 1, g, ghosts, halo, core, ring };
+      });
+      function orbPos(o, u, to) {
+        const [x0, y0] = o.from, [x1, y1] = to;
+        const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, dx = x1 - x0, dy = y1 - y0;
+        const cx = mx - dy * 0.32 * o.side, cy = my + dx * 0.32 * o.side;
+        const a = (1 - u) * (1 - u), b = 2 * u * (1 - u), c = u * u;
+        return [a * x0 + b * cx + c * x1, a * y0 + b * cy + c * y1];
+      }
+
+      // ---------------------------------------------------------------- per-frame state
+      const sky = document.getElementById("sky"), cam = document.getElementById("cam"), bob = document.getElementById("bob");
+      const sun = document.getElementById("sun"), sunDisc = document.getElementById("sunDisc"), moon = document.getElementById("moon");
+      const icSun = document.getElementById("icSun"), icMoon = document.getElementById("icMoon"), timeEl = document.getElementById("time");
+      const clockEl = document.getElementById("clock"), rootEl = document.getElementById("root");
+      const K = { night: [0.24, 0.29, 0.5], dusk: [1, 0.7, 0.58] };
+      const SKY = { nT: hex("#0b1233"), nB: hex("#1f2c5e"), dT: hex("#73b5f7"), dB: hex("#e6f2ff"), wT: hex("#4a3f86"), wB: hex("#ff9d7c") };
+      const CLOUD = { day: hex("#ffffff"), dusk: hex("#ffc3ad"), night: hex("#2a3566") };
+
+      function lightsOn(t) { return t < 13 ? 1 - smooth(5.15, 5.5, t) : smooth(13.0, 13.6, t); }
+      function shutK(t) { return t < 9 ? sine(SHUT_DN[0], SHUT_DN[1], t) : 1 - sine(SHUT_UP[0], SHUT_UP[1], t); }
+
+      function frame(t) {
+        const h = hour(t), hd = ((h % 24) + 24) % 24;
+        const e = Math.sin((Math.PI * (hd - 6)) / 12);
+        const dayK = smooth(-0.2, 0.3, e), warmK = Math.exp(-Math.pow((e - 0.04) / 0.17, 2));
+        const nightK = 1 - dayK;
+
+        // sky
+        let top = mix3(SKY.nT, SKY.dT, dayK), bot = mix3(SKY.nB, SKY.dB, dayK);
+        top = mix3(top, SKY.wT, warmK * 0.75); bot = mix3(bot, SKY.wB, warmK * 0.85);
+        sky.style.background = `linear-gradient(180deg, ${css(top)} 0%, ${css(mix3(top, bot, 0.55))} 45%, ${css(bot)} 100%)`;
+        rootEl.style.background = css(top);
+        const starA = Math.pow(nightK, 1.6) * (1 - 0.6 * warmK);
+        for (const s of stars) s.e.setAttribute("opacity", (starA * (0.55 + 0.45 * Math.sin(s.ph + t * s.sp))).toFixed(3));
+        const cc = mix3(mix3(CLOUD.night, CLOUD.day, dayK), CLOUD.dusk, warmK * 0.8);
+        for (const c of clouds) {
+          c.g.setAttribute("transform", `translate(${(c.x + c.v * t).toFixed(1)},${c.y})`);
+          c.g.setAttribute("fill", css(cc)); c.g.setAttribute("opacity", (0.55 + 0.35 * dayK).toFixed(3));
+        }
+        // sun and moon on arcs
+        const aS = (Math.PI * (h - 6)) / 12, aM = (Math.PI * (h - 18)) / 12;
+        sun.setAttribute("transform", `translate(${(540 - 590 * Math.cos(aS)).toFixed(1)},${(1180 - 640 * Math.sin(aS)).toFixed(1)})`);
+        sun.setAttribute("opacity", smooth(-0.12, 0.05, e).toFixed(3));
+        sunDisc.setAttribute("fill", css(mix3(hex("#fff4c8"), hex("#ffb27a"), warmK)));
+        moon.setAttribute("transform", `translate(${(540 - 560 * Math.cos(aM)).toFixed(1)},${(1180 - 600 * Math.sin(aM)).toFixed(1)})`);
+        moon.setAttribute("opacity", (smooth(-0.05, 0.12, Math.sin(aM)) * (1 - dayK * 0.85)).toFixed(3));
+
+        // surfaces
+        const tint = mix3(mix3(K.night, [1, 1, 1], dayK), K.dusk, warmK * 0.55);
+        for (const p of paint) p.e.setAttribute("fill", css([p.c[0] * p.k * tint[0], p.c[1] * p.k * tint[1], p.c[2] * p.k * tint[2]]));
+
+        // camera (smooth, plus a slow float)
+        const cm = camAt(t);
+        cam.setAttribute("transform", `translate(540,${(PIV + cm.ty).toFixed(2)}) scale(${cm.s.toFixed(4)}) translate(-540,-${PIV})`);
+
+        // shop lights, shutter, lamp
+        const lo = lightsOn(t), warm = lo * (0.18 + 0.72 * smooth(0.9, 0.2, dayK));
+        winWarm.setAttribute("opacity", warm.toFixed(3)); doorWarm.setAttribute("opacity", warm.toFixed(3)); sideWarm.setAttribute("opacity", (warm * 0.85).toFixed(3));
+        for (const p of pend) p.setAttribute("opacity", (lo * (0.4 + 0.6 * nightK)).toFixed(3));
+        spill.setAttribute("opacity", (lo * 0.55 * smooth(0.85, 0.2, dayK) * (1 - shutK(t))).toFixed(3));
+        refl.setAttribute("opacity", (0.08 + 0.17 * dayK).toFixed(3));
+        shutter.setAttribute("transform", `translate(0,${(-2.8 * (1 - shutK(t))).toFixed(4)})`);
+        const lampK = smooth(0.7, 0.25, dayK);
+        lampGlow.setAttribute("opacity", lampK.toFixed(3)); lampPool.setAttribute("opacity", lampK.toFixed(3)); bulb.setAttribute("opacity", lampK.toFixed(3));
+
+        // people
+        for (const w of walkers) {
+          const d = (t - w.t0) * w.v;
+          if (d < 0 || d > LT) { w.p.g.setAttribute("opacity", 0); continue; }
+          const x = d < L1 ? 0.2 + d : 5.95, y = d < L1 ? 8.3 : 8.3 - (d - L1);
+          const p = P(x, y, 0), ph = d * 2.6;
+          w.p.g.setAttribute("transform", `translate(${p[0].toFixed(1)},${p[1].toFixed(1)})`);
+          w.p.g.setAttribute("opacity", (smooth(0, 0.45, d) * (1 - smooth(LT - 0.45, LT - 0.05, d))).toFixed(3));
+          w.p.legA.setAttribute("y", (-22 - 3 * Math.max(0, Math.sin(ph))).toFixed(2));
+          w.p.legB.setAttribute("y", (-22 - 3 * Math.max(0, -Math.sin(ph))).toFixed(2));
+          w.p.body.setAttribute("transform", `translate(0,${(-1.6 * Math.abs(Math.sin(ph))).toFixed(2)})`);
+        }
+
+        // the booking card: rises from the roof, stays, then sinks into the window
+        const roofS = toScreen(P(4.25, 3.75, 4.72), cm), winS = toScreen(P(3.5, 6, 1.7), cm);
+        let cx = CARD_C[0], cy = CARD_C[1], cs = 1, co = 1;
+        if (t < RISE[1]) { const k = outCubic((t - RISE[0]) / (RISE[1] - RISE[0])); cx = lerp(roofS[0], CARD_C[0], k); cy = lerp(roofS[1], CARD_C[1], k); cs = lerp(0.12, 1, k); co = smooth(RISE[0], RISE[0] + 0.45, t); }
+        else if (t > SINK[0]) { const k = sine(SINK[0], SINK[1], t); cx = lerp(CARD_C[0], winS[0], k); cy = lerp(CARD_C[1], winS[1], k); cs = lerp(1, 0.06, Math.pow(k, 0.8)); co = 1 - smooth(SINK[1] - 0.35, SINK[1], t); }
+        if (t < RISE[0] || t > SINK[1]) co = 0;
+        site.style.opacity = co.toFixed(3);
+        site.style.transform = `translate(${(cx - CARD_W / 2).toFixed(2)}px,${(cy - CARD_H / 2).toFixed(2)}px) scale(${cs.toFixed(4)})`;
+        roofGlow.setAttribute("opacity", (co * smooth(0.3, 1, cs) * 0.9).toFixed(3));
+        // window flares warm as the card goes in
+        const absorb = Math.exp(-Math.pow((t - (SINK[1] - 0.1)) / 0.22, 2));
+        winWarm.setAttribute("opacity", Math.min(1, warm + absorb * 0.8).toFixed(3));
+
+        // orbs and rows
+        let landed = 0;
+        orbs.forEach((o, i) => {
+          const target = [cx - (CARD_W / 2) * cs + DOT[0] * cs, cy - (CARD_H / 2) * cs + (DOT[1] + i * 44) * cs];
+          const u0 = (t - (o.T - ORB_FLY)) / ORB_FLY;
+          if (u0 > 0 && u0 < 1) {
+            o.g.setAttribute("opacity", Math.min(1, u0 * 6).toFixed(3));
+            const ease = (u) => 0.5 - 0.5 * Math.cos(Math.PI * clamp(u, 0, 1));
+            const p = orbPos(o, ease(u0), target);
+            o.core.setAttribute("cx", p[0].toFixed(1)); o.core.setAttribute("cy", p[1].toFixed(1));
+            o.halo.setAttribute("cx", p[0].toFixed(1)); o.halo.setAttribute("cy", p[1].toFixed(1));
+            o.ghosts.forEach((gh, k) => { const q = orbPos(o, ease(u0 - (10 - k) * 0.022), target); gh.setAttribute("cx", q[0].toFixed(1)); gh.setAttribute("cy", q[1].toFixed(1)); });
+          } else o.g.setAttribute("opacity", 0);
+          const q = (t - o.T) / 0.7;
+          if (q > 0 && q < 1) { o.ring.setAttribute("cx", target[0].toFixed(1)); o.ring.setAttribute("cy", target[1].toFixed(1)); o.ring.setAttribute("r", (12 + 46 * outCubic(q)).toFixed(1)); o.ring.setAttribute("opacity", (0.9 * (1 - q)).toFixed(3)); }
+          else o.ring.setAttribute("opacity", 0);
+          const f = sine(o.T - 0.02, o.T + 0.5, t), r = rows[i];
+          r.bar.style.transform = `scaleX(${f.toFixed(4)})`;
+          r.fill.style.opacity = smooth(o.T - 0.03, o.T + 0.08, t).toFixed(3);
+          r.check.style.opacity = smooth(o.T + 0.05, o.T + 0.25, t).toFixed(3);
+          r.free.style.opacity = (1 - smooth(o.T - 0.05, o.T + 0.15, t)).toFixed(3);
+          r.nm.style.opacity = f.toFixed(3); r.nm.style.transform = `translateX(${(18 * (1 - f)).toFixed(2)}px)`;
+          r.pp.style.opacity = smooth(o.T + 0.15, o.T + 0.55, t).toFixed(3);
+          if (t >= o.T) landed++;
+        });
+        cnt.textContent = landed;
+
+        // clock pill
+        const hm = Math.floor(((hd * 60) % 1440) / 10) * 10;
+        timeEl.textContent = String(Math.floor(hm / 60)).padStart(2, "0") + ":" + String(hm % 60).padStart(2, "0");
+        const sunIc = smooth(-0.06, 0.06, e);
+        icSun.style.opacity = sunIc.toFixed(3); icMoon.style.opacity = (1 - sunIc).toFixed(3);
+        clockEl.style.opacity = (1 - smooth(END - 0.4, END, t)).toFixed(3);
+
+        // text colour follows the light (dark ink by day, white at dusk and night)
+        const inkK = smooth(0.5, 0.8, dayK);
+        rootEl.style.setProperty("--cap", css(mix3([255, 255, 255], hex("#142033"), inkK)));
+        rootEl.style.setProperty("--cap2", css(mix3(hex("#d6def0"), hex("#3a4a66"), inkK)));
+        rootEl.style.setProperty("--capsh", (0.35 * (1 - inkK)).toFixed(3));
+      }
+
+      // ---------------------------------------------------------------- timeline
+      const tl = gsap.timeline({ paused: true });
+      const clock = { t: 0 };
+      tl.fromTo(clock, { t: 0 }, { t: DUR, duration: DUR, ease: "none", onUpdate() { frame(clock.t); } }, 0);
+
+      function capIn(id, at) {
+        tl.fromTo(`#${id} .w`, { opacity: 0, y: 26, filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.9, stagger: 0.14, ease: "power3.out" }, at);
+      }
+      function capOut(id, at) {
+        tl.to(`#${id} .w`, { opacity: 0, y: -18, filter: "blur(8px)", duration: 0.6, stagger: 0.08, ease: "power2.in" }, at);
+      }
+      capIn("cap1", 0.15); capOut("cap1", 2.6);
+      capIn("cap2", 3.45); capOut("cap2", 6.0);
+      capIn("cap3", 6.9); capOut("cap3", 11.7);
+      capIn("cap4", 12.7); capOut("cap4", 15.7);
+
+      tl.fromTo("#end .big > span", { yPercent: 110 }, { yPercent: 0, duration: 0.9, ease: "power3.out" }, END + 0.1);
+      tl.fromTo("#end .tag", { opacity: 0, y: 24, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.8, ease: "power3.out" }, END + 0.45);
+      tl.fromTo("#end .better > span", { yPercent: 110 }, { yPercent: 0, duration: 0.9, ease: "power3.out" }, END + 0.95);
+
+      frame(0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
