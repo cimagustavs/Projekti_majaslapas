@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="lv" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>kagus.eu: Atjaunojam</title>
+    <!-- "Atjaunojam": 18.5 s, 1080×1920. A (made-up) hair salon's 2011 website, squeezed onto a phone: Comic Sans,
+         a marquee, a visitor counter, a photo that never loads. The visitor swipes it away. Then a blue scan line runs
+         down the page and every element is rebuilt as it passes, each with its own move (letters flip, the marquee
+         falls apart, the photo dissolves pixel by pixel, the counter rolls into a rating, the button grows from a dot).
+         Then a booking in three taps, a load-time number, and the end card. HTML/CSS/SVG and GSAP; sound: music.py. -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Comic Neue"; src: url("assets/fonts/comic-neue-700.woff2") format("woff2"); font-weight: 700; font-style: normal; }
+      :root { --bg: #0c0f15; --fg: #f4f6fb; --blue: #3f7fe6; --sky: #a9c8ff; --paper: #f4f1ec; --ink: #121212; --acc: #ff5a36; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); font-family: Inter, sans-serif; }
+
+      #bg { position: absolute; inset: 0; z-index: 0; background: var(--bg); }
+      .glow { position: absolute; left: -10%; top: 5%; width: 120%; height: 90%; border-radius: 50%; }
+      #glowOld { background: radial-gradient(closest-side, rgb(176 140 86 / 0.42), transparent); }
+      #glowNew { background: radial-gradient(closest-side, rgb(63 127 230 / 0.5), transparent); opacity: 0; }
+      #grain-wrap { position: absolute; inset: 0; z-index: 9; overflow: hidden; pointer-events: none; }
+      #grain { position: absolute; inset: -120px; opacity: 0.06; mix-blend-mode: overlay;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='440' height='440'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+      #flash { position: absolute; inset: 0; z-index: 8; background: #eaf1ff; opacity: 0; pointer-events: none; }
+
+      /* ---------------- the phone */
+      #phone { position: absolute; left: 331px; top: 524px; width: 418px; height: 872px; z-index: 2; border-radius: 72px; padding: 14px;
+        background: linear-gradient(145deg, #3a3d45, #0d0e11 40%, #1b1c20); transform-origin: 50% 50%;
+        box-shadow: 0 0 0 2px #50535c inset, 0 60px 120px rgb(0 0 0 / 0.55), 0 20px 40px rgb(0 0 0 / 0.35); }
+      .screen { position: relative; width: 390px; height: 844px; border-radius: 58px; overflow: hidden; background: #000; }
+      #home { position: absolute; inset: 0; background: linear-gradient(160deg, #2b3a67, #6d4f96 60%, #c3727c); }
+      #home .apps { position: absolute; left: 30px; top: 84px; display: grid; grid-template-columns: repeat(4, 62px); gap: 28px 26px; }
+      #home .apps i { display: block; width: 62px; height: 62px; border-radius: 16px; background: rgb(255 255 255 / 0.22); }
+      #content { position: absolute; inset: 0; transform-origin: 50% 70%; overflow: hidden; }
+      .site { position: absolute; inset: 0; overflow: hidden; }
+      #status { position: absolute; left: 0; right: 0; top: 0; height: 50px; z-index: 6; display: flex; align-items: center; justify-content: space-between; padding: 6px 30px 0 40px; color: #111; font: 600 16px/1 Inter, sans-serif; }
+      #status svg { height: 13px; }
+      #homebar { position: absolute; left: 128px; bottom: 9px; width: 134px; height: 5px; border-radius: 3px; background: #111; z-index: 7; }
+      #island { position: absolute; left: 195px; top: 11px; width: 120px; height: 35px; border-radius: 18px; background: #000; z-index: 8; overflow: hidden; }
+      #island .in { position: absolute; left: 18px; top: 17px; display: flex; align-items: center; gap: 12px; opacity: 0; white-space: nowrap; }
+      #island .ok { width: 40px; height: 40px; border-radius: 50%; background: #1f9d6b; display: grid; place-items: center; }
+      #island b { display: block; color: #fff; font: 700 15px/1.2 Inter, sans-serif; }
+      #island span { display: block; color: #a3a8b3; font: 500 12px/1.3 Inter, sans-serif; }
+
+      /* ---------------- the 2011 site (a desktop page, 800 px wide, squeezed onto the phone) */
+      #old { background: #e3dccb; }
+      #old .page { position: absolute; left: 0; top: 50px; width: 800px; height: 1629px; transform: scale(0.4875); transform-origin: 0 0;
+        background: repeating-linear-gradient(45deg, #e8e1d0 0 12px, #dfd6c2 12px 24px); font-family: "Times New Roman", serif; color: #222; }
+      #oHead { position: absolute; left: 0; right: 0; top: 0; height: 170px; background: linear-gradient(#86a8dc, #2c4f8f); border-bottom: 5px ridge #c0c0c0; text-align: center; padding-top: 22px; }
+      #oTitle { font: 700 66px/1 "Comic Neue", cursive; color: #ffde00; -webkit-text-stroke: 2px #7a0000; text-shadow: 4px 4px 0 #b00000; letter-spacing: 0.01em; }
+      #oSub { margin-top: 10px; font: italic 24px/1 "Times New Roman", serif; color: #fff; }
+      #oNav { position: absolute; left: 30px; right: 30px; top: 180px; height: 42px; display: flex; gap: 8px; }
+      #oNav span { flex: 1; display: grid; place-items: center; background: linear-gradient(#f2f2f2, #b5b5b5); border: 3px outset #ddd; font: 19px/1 "Times New Roman", serif; color: #00e; text-decoration: underline; }
+      #oMarq { position: absolute; left: 20px; right: 20px; top: 236px; height: 60px; background: #fffbcc; border: 3px dashed #d00; overflow: hidden; }
+      #oMarq .run { position: absolute; top: 9px; left: 0; white-space: nowrap; font: 700 36px/1 "Comic Neue", cursive; color: #d00; }
+      #oMarq .run span { display: inline-block; white-space: pre; }
+      #oImg { position: absolute; left: 20px; top: 312px; width: 390px; height: 470px; border: 3px inset #aaa; background: #f6f6f6; overflow: hidden; }
+      #oImg .px { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(13, 1fr); grid-template-rows: repeat(16, 1fr); }
+      #oImg .band { position: absolute; left: 0; right: 0; background: #f6f6f6; }
+      #oImg .broken { position: absolute; left: 14px; top: 14px; display: flex; gap: 10px; align-items: center; font: 18px/1.2 "Times New Roman", serif; color: #333; opacity: 0; }
+      #oRight { position: absolute; left: 430px; top: 312px; width: 350px; }
+      #oRight h3 { font: 700 30px/1 "Times New Roman", serif; color: #00007a; text-decoration: underline; margin-bottom: 12px; }
+      #oRight p { font: 20px/1.35 "Times New Roman", serif; }
+      #oCount { margin-top: 18px; font: 20px/1 "Times New Roman", serif; }
+      #oCount b { display: inline-block; margin-left: 8px; padding: 6px 10px; background: #000; color: #39ff14; font: 700 30px/1 "Space Mono", monospace; letter-spacing: 0.12em; border: 3px inset #666; }
+      #oPhone { margin-top: 18px; font: 22px/1.3 "Times New Roman", serif; color: #00e; text-decoration: underline; }
+      #oNew { position: absolute; left: 650px; top: 262px; width: 120px; height: 120px; display: grid; place-items: center; background: #ff2a2a; color: #ffef00;
+        font: 700 22px/1 "Comic Neue", cursive; clip-path: polygon(50% 0, 61% 30%, 95% 20%, 72% 47%, 100% 66%, 66% 70%, 70% 100%, 50% 78%, 30% 100%, 34% 70%, 0 66%, 28% 47%, 5% 20%, 39% 30%); }
+      #oStripes { position: absolute; left: 20px; right: 20px; top: 830px; height: 100px; border: 3px solid #000;
+        background: repeating-linear-gradient(45deg, #ffd000 0 28px, #111 28px 56px); display: grid; place-items: center; }
+      #oStripes span { padding: 8px 18px; background: #ffd000; border: 3px solid #000; font: 700 32px/1 "Comic Neue", cursive; }
+      #oTable { position: absolute; left: 20px; right: 20px; top: 950px; border-collapse: collapse; background: #fff; font: 21px/1 "Times New Roman", serif; }
+      #oTable td, #oTable th { border: 2px solid #8a8a8a; padding: 12px 14px; text-align: left; }
+      #oTable th { background: #c9d7f0; color: #00007a; }
+      #oFoot { position: absolute; left: 20px; right: 20px; top: 1520px; padding-top: 14px; border-top: 3px double #888; font: 17px/1.4 "Times New Roman", serif; color: #666; text-align: center; }
+
+      /* ---------------- the new site */
+      #new { background: var(--paper); color: var(--ink); }
+      #nNav { position: absolute; left: 22px; right: 22px; top: 54px; height: 44px; display: flex; align-items: center; justify-content: space-between; }
+      #nLogo { font: 800 25px/1 Inter, sans-serif; letter-spacing: -0.04em; perspective: 400px; }
+      #nLogo span { display: inline-block; transform-origin: 50% 100%; }
+      #nLogo .d { color: var(--acc); }
+      #nNav .r { display: flex; align-items: center; gap: 14px; }
+      #nPill { padding: 9px 14px; border-radius: 20px; background: var(--ink); color: #fff; font: 700 13px/1 Inter, sans-serif; }
+      #nBurger i { display: block; width: 22px; height: 2.5px; border-radius: 2px; background: var(--ink); transform-origin: 0 50%; }
+      #nBurger i + i { margin-top: 6px; width: 15px; }
+      #nHead { position: absolute; left: 22px; right: 22px; top: 114px; font: 800 47px/0.98 Inter, sans-serif; letter-spacing: -0.05em; }
+      #nHead .l { display: block; overflow: hidden; padding-bottom: 4px; }
+      #nHead .l > span { display: inline-block; transform-origin: 0 100%; }
+      #nHead em { font-style: normal; color: var(--acc); }
+      #nCard { position: absolute; left: 22px; right: 22px; top: 278px; height: 180px; border-radius: 26px; overflow: hidden;
+        background: radial-gradient(120% 90% at 85% 10%, #f6c9a2, transparent 60%), radial-gradient(90% 90% at 10% 100%, #3d405b, transparent 70%), linear-gradient(135deg, #e07a5f, #b5546a); }
+      #nCard svg.sc { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; overflow: visible; }
+      #nCard .chip { position: absolute; left: 14px; bottom: 14px; padding: 8px 12px 8px 26px; border-radius: 16px; background: rgb(255 255 255 / 0.85); font: 600 12px/1 Inter, sans-serif; color: var(--ink); }
+      #nCard .chip::before { content: ""; position: absolute; left: 12px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: #1f9d6b; }
+      #nCard .cover { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(5, 1fr); }
+      #nCard .cover i { display: block; }
+      #nRate { position: absolute; left: 22px; top: 474px; height: 24px; display: flex; align-items: center; gap: 8px; font: 500 15px/1 Inter, sans-serif; color: #555; }
+      #nStars { position: relative; color: #d8d2c8; letter-spacing: 1px; font-size: 16px; }
+      #nStars .f { position: absolute; left: 0; top: 0; overflow: hidden; color: #ff9f1c; white-space: nowrap; width: 0; }
+      #nRate b { display: inline-flex; color: var(--ink); font: 800 16px/1 Inter, sans-serif; }
+      .reel { display: inline-block; height: 18px; overflow: hidden; vertical-align: top; }
+      .reel span { display: block; height: 18px; line-height: 18px; }
+      #nSlotsL { position: absolute; left: 22px; top: 516px; transform-origin: 0 50%; font: 700 11px/1 Inter, sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: #8a847a; }
+      #nSlots { position: absolute; left: 22px; top: 538px; display: flex; gap: 10px; }
+      #nSlots span { display: grid; place-items: center; width: 76px; height: 40px; border-radius: 20px; border: 1.5px solid #cfc8bd; background: #fff; font: 600 15px/1 Inter, sans-serif; }
+      #nCta { position: absolute; left: 22px; top: 600px; width: 346px; height: 56px; border-radius: 28px; background: var(--acc); color: #fff; overflow: hidden;
+        display: flex; align-items: center; justify-content: center; gap: 10px; font: 700 17px/1 Inter, sans-serif; letter-spacing: -0.01em; }
+      #nCta .t { display: inline-block; }
+      #nList { position: absolute; left: 22px; right: 22px; top: 682px; }
+      #nList .row { position: relative; height: 50px; display: flex; align-items: center; justify-content: space-between; font: 600 16px/1 Inter, sans-serif; }
+      #nList .row i { position: absolute; left: 0; right: 0; top: 0; height: 1px; background: #d9d2c7; transform-origin: 0 50%; }
+      #nList .row .p { color: #6f6a62; font-weight: 500; }
+      #sheen { position: absolute; left: -60%; top: -10%; width: 50%; height: 120%; z-index: 4; background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.55), transparent); transform: skewX(-12deg); opacity: 0; }
+
+      /* scan line */
+      #scan { position: absolute; left: 0; right: 0; top: 0; height: 0; z-index: 7; opacity: 0; }
+      #scan .trail { position: absolute; left: 0; right: 0; bottom: 0; height: 70px; background: linear-gradient(rgb(63 127 230 / 0), rgb(63 127 230 / 0.22)); }
+      #scan .line { position: absolute; left: 0; right: 0; bottom: -1.5px; height: 3px; background: #7fb0ff; box-shadow: 0 0 10px 2px rgb(63 127 230 / 0.9), 0 0 30px 6px rgb(63 127 230 / 0.45); }
+      #scan .tag { position: absolute; right: 12px; bottom: 9px; height: 22px; padding: 0 10px; border-radius: 11px; background: var(--blue); color: #fff; overflow: hidden; }
+      #scan .tag .roll { display: block; }
+      #scan .tag .roll span { display: block; text-align: center; height: 22px; line-height: 22px; font: 700 11px/22px Inter, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+
+      /* booking */
+      #dim { position: absolute; inset: 0; z-index: 4; background: rgb(10 10 12 / 0.4); opacity: 0; }
+      #sheet { position: absolute; left: 0; right: 0; bottom: 0; height: 400px; z-index: 5; background: #fff; border-radius: 30px 30px 0 0; padding: 0 22px; }
+      #sheet .h { width: 40px; height: 5px; border-radius: 3px; background: #d5d5d5; margin: 9px auto 0; }
+      #sheet .k { margin-top: 16px; font: 700 11px/1 Inter, sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: #8a847a; }
+      #sheet h4 { margin-top: 8px; font: 800 26px/1 Inter, sans-serif; letter-spacing: -0.04em; }
+      #sheet .svc { margin-top: 16px; height: 54px; border-radius: 16px; background: var(--paper); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font: 600 15px/1 Inter, sans-serif; }
+      #sheet .svc span { color: #6f6a62; font-weight: 500; }
+      #sheet .grid { margin-top: 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      #sheet .grid span { height: 48px; border-radius: 14px; border: 1.5px solid #ddd; display: grid; place-items: center; font: 600 16px/1 Inter, sans-serif; }
+      #sheet .grid .busy { color: #c2c2c2; text-decoration: line-through; background: #f6f6f6; }
+      #ok { position: absolute; left: 22px; top: 316px; width: 346px; height: 56px; border-radius: 28px; background: #d9d9d9; color: #fff; display: grid; place-items: center; font: 700 17px/1 Inter, sans-serif; }
+      #ok .t { white-space: nowrap; }
+      #ok svg { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; }
+      .touch { position: absolute; z-index: 9; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgb(255 255 255 / 0.6); border: 2px solid rgb(0 0 0 / 0.22); opacity: 0; }
+      .touch .rp { position: absolute; inset: -2px; border-radius: 50%; border: 2px solid rgb(255 255 255 / 0.9); }
+      .touch .n { position: absolute; left: 30px; top: -26px; width: 26px; height: 26px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; font: 800 14px/1 Inter, sans-serif; }
+
+      /* ---------------- type on the frame */
+      .cap { position: absolute; left: 120px; right: 120px; top: 300px; z-index: 6; text-align: center; color: var(--fg); font: 800 76px/1.04 Inter, sans-serif; letter-spacing: -0.04em; }
+      .cap .l { display: block; overflow: hidden; padding: 0.02em 0 0.1em; }
+      .cap .l > span { display: inline-block; }
+      .cap .l em { font-style: normal; color: var(--sky); }
+      #stat { position: absolute; left: 120px; right: 120px; top: 320px; z-index: 6; text-align: center; color: var(--fg); }
+      #stat .k { font: 600 32px/1 Inter, sans-serif; color: var(--sky); letter-spacing: -0.01em; }
+      #stat .num { margin-top: 18px; display: flex; justify-content: center; align-items: flex-end; font: 900 210px/1 Inter, sans-serif; letter-spacing: -0.06em; height: 210px; }
+      #stat .num .reel { height: 210px; }
+      #stat .num .reel span { height: 210px; line-height: 210px; }
+      #stat .num .u { font-size: 110px; line-height: 1; margin: 0 0 22px 18px; letter-spacing: -0.03em; color: var(--sky); }
+      #stat .was { position: relative; display: inline-block; margin-top: 24px; font: 600 38px/1 Inter, sans-serif; color: #8e96a8; }
+      #stat .was i { position: absolute; left: -6px; right: -6px; top: 52%; height: 4px; background: #ff5a5a; transform-origin: 0 50%; transform: scaleX(0); }
+      #end { position: absolute; left: 120px; right: 120px; top: 720px; z-index: 6; text-align: center; color: var(--fg); }
+      #end .l { display: block; overflow: hidden; padding: 0.02em 0 0.12em; }
+      #end .l > span { display: inline-block; }
+      #end .big { font: 800 124px/1 Inter, sans-serif; letter-spacing: -0.045em; }
+      #end .big i { font-style: normal; color: var(--sky); }
+      #end .tag { margin-top: 22px; font: 600 36px/1.3 Inter, sans-serif; letter-spacing: -0.01em; color: #c9d3e6; }
+      #end .better { margin-top: 40px; font: 800 72px/1 Inter, sans-serif; letter-spacing: -0.04em; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="18.5" data-width="1080" data-height="1920" data-motion-blur="on">
+      <div id="bg" data-layout-ignore data-motion-blur="off"><div class="glow" id="glowOld"></div><div class="glow" id="glowNew"></div></div>
+
+      <div id="phone" data-layout-ignore>
+        <div class="screen">
+          <div id="home"><div class="apps"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          <div id="content">
+            <!-- 2011 -->
+            <div class="site" id="old"><div class="page">
+              <div id="oHead"><div id="oTitle">Frizetava Kemme</div><div id="oSub">Jusu matu meistari kopsh 2003!!</div></div>
+              <div id="oNav"><span>Sakums</span><span>Par mums</span><span>Cenas</span><span>Kontakti</span></div>
+              <div id="oMarq"><div class="run" id="oRun"></div></div>
+              <div id="oImg"><div class="px" id="oPx"></div><div class="band" id="oBand"></div>
+                <div class="broken"><svg width="34" height="40" viewBox="0 0 34 40"><path d="M2 2h20l10 10v26H2z" fill="#fff" stroke="#777" stroke-width="2"/><path d="M2 24l8-6 6 5 7-8 9 9" fill="none" stroke="#c33" stroke-width="2"/></svg><span>[salons_foto1.JPG]<br />Attels nav atrasts</span></div>
+              </div>
+              <div id="oNew">JAUNUMS!</div>
+              <div id="oRight">
+                <h3>PAR MUMS</h3>
+                <p>Mes esam frizetava ar 20 gadu pieredzi. Pie mums var nogriezt matus, nokrasot un ari ieveidot. Zvaniet!!!</p>
+                <div id="oCount">Apmekletaji: <b id="oCnt">000417</b></div>
+                <div id="oPhone">Pierakstities: zvaniet<br />2X XXX XXX (darba laika)</div>
+              </div>
+              <div id="oStripes"><span>LAPA TIEK BUVETA</span></div>
+              <table id="oTable">
+                <tr><th>Pakalpojums</th><th>Cena</th></tr>
+                <tr><td>Viriesu griezums</td><td>12 Ls</td></tr>
+                <tr><td>Sieviesu griezums</td><td>22 Ls</td></tr>
+                <tr><td>Krasosana</td><td>no 30 Ls</td></tr>
+                <tr><td>Bernu griezums</td><td>8 Ls</td></tr>
+              </table>
+              <div id="oFoot">© 2011 Frizetava Kemme | Lapa labak redzama 800x600 izskirtspeja<br />Pedejo reizi atjaunota: 14.03.2011</div>
+            </div></div>
+
+            <!-- now -->
+            <div class="site" id="new">
+              <div id="nNav"><div id="nLogo"></div><div class="r"><div id="nPill">Pierakstīties</div><div id="nBurger"><i></i><i></i></div></div></div>
+              <div id="nHead"><span class="l"><span>Griezums,</span></span><span class="l"><span>kas tev</span></span><span class="l"><span><em>piestāv.</em></span></span></div>
+              <div id="nCard">
+                <svg class="sc" viewBox="-60 -60 120 120" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round">
+                  <g id="bladeA"><path class="dr" d="M-6 6 L44 -36" /><circle class="dr" cx="-20" cy="20" r="14" /></g>
+                  <g id="bladeB"><path class="dr" d="M-6 -6 L44 36" /><circle class="dr" cx="-20" cy="-20" r="14" /></g>
+                </svg>
+                <div class="chip">Atvērts · līdz 20:00</div>
+                <div class="cover" id="nCover"></div>
+              </div>
+              <div id="nRate"><span id="nStars">★★★★★<span class="f" id="nStarsF">★★★★★</span></span>
+                <b><span class="reel" id="rA"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span></span>,<span class="reel" id="rB"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></b>
+                <span>· <span id="nRev">0</span> atsauksmes</span></div>
+              <div id="nSlotsL">Brīvie laiki šodien</div>
+              <div id="nSlots"><span>10:00</span><span>11:30</span><span>14:30</span><span>16:00</span></div>
+              <div id="nCta"><span class="t">Pierakstīties</span><span class="t">→</span></div>
+              <div id="nList">
+                <div class="row"><i></i><span>Vīriešu griezums</span><span class="p">18 €</span></div>
+                <div class="row"><i></i><span>Sieviešu griezums</span><span class="p">32 €</span></div>
+                <div class="row"><i></i><span>Krāsošana</span><span class="p">no 45 €</span></div>
+              </div>
+              <div id="sheen"></div>
+            </div>
+            <div id="scan"><div class="trail"></div><div class="line"></div>
+              <div class="tag"><span class="roll" id="tagRoll"><span>Navigācija</span><span>Virsraksts</span><span>Foto</span><span>Atsauksmes · laiki</span><span>Poga</span><span>Cenas</span></span></div></div>
+            <div id="dim"></div>
+            <div id="sheet">
+              <div class="h"></div><div class="k">Šodien, piektdiena</div><h4>Izvēlies laiku</h4>
+              <div class="svc">Vīriešu griezums · 30 min <span>18 €</span></div>
+              <div class="grid"><span>10:00</span><span>11:30</span><span class="busy">13:00</span><span id="s1430">14:30</span><span>16:00</span><span class="busy">17:30</span></div>
+              <div id="ok"><span class="t">Apstiprināt pierakstu</span>
+                <svg viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle id="spin" cx="15" cy="15" r="11" stroke-dasharray="48 100" opacity="0" /><path id="tick" d="M8 15.5l4.5 4.5L22 10.5" stroke-dasharray="22" stroke-dashoffset="22" /></svg></div>
+            </div>
+          </div>
+          <div id="status"><span>9:41</span><span style="display:flex;gap:6px;align-items:center">
+            <svg viewBox="0 0 18 12" fill="#111"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+            <svg viewBox="0 0 26 12" fill="none" stroke="#111"><rect x="0.5" y="0.5" width="22" height="11" rx="3"/><rect x="2.5" y="2.5" width="15" height="7" rx="1.5" fill="#111" stroke="none"/><path d="M24.5 4v4" stroke-width="1.5"/></svg></span></div>
+          <div id="island"><div class="in"><div class="ok"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg></div><div><b>Pieraksts apstiprināts</b><span>Šodien 14:30 · Vīriešu griezums</span></div></div></div>
+          <div id="homebar"></div>
+          <div class="touch" id="tSwipe"><i class="rp"></i></div>
+          <div class="touch" id="t1"><i class="rp"></i><span class="n">1</span></div>
+          <div class="touch" id="t2"><i class="rp"></i><span class="n">2</span></div>
+          <div class="touch" id="t3"><i class="rp"></i><span class="n">3</span></div>
+        </div>
+      </div>
+
+      <div id="capA" class="cap clip" data-start="0" data-duration="1.85" data-track-index="2" data-layout-allow-overlap>
+        <span class="l"><span>Vai tava mājaslapa</span></span><span class="l"><span>vēl izskatās <em>šādi?</em></span></span>
+      </div>
+      <div id="capB" class="cap clip" data-start="1.85" data-duration="1.35" data-track-index="2" data-layout-allow-overlap>
+        <span class="l"><span>Klients aiziet</span></span><span class="l"><span>pēc 3 sekundēm.</span></span>
+      </div>
+      <div id="capC" class="cap clip" data-start="3.2" data-duration="0.7" data-track-index="2" data-layout-allow-overlap>
+        <span class="l"><span><em>Atjaunojam.</em></span></span>
+      </div>
+      <div id="capD" class="cap clip" data-start="8.0" data-duration="0.9" data-track-index="2" data-layout-allow-overlap>
+        <span class="l"><span>Tagad tā</span></span><span class="l"><span><em>strādā.</em></span></span>
+      </div>
+      <div id="capE" class="cap clip" data-start="8.9" data-duration="3.7" data-track-index="2" data-layout-allow-overlap>
+        <span class="l"><span>Pieraksts</span></span><span class="l"><span><em>3 pieskārienos.</em></span></span>
+      </div>
+      <div id="stat" class="clip" data-start="12.65" data-duration="2.4" data-track-index="3">
+        <div class="k">Ielādes laiks telefonā</div>
+        <div class="num"><span class="reel" id="sA"><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span><span>0</span></span><span>,</span><span class="reel" id="sB"><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></span><span class="u">s</span></div>
+        <div class="was">bija 7,4 s<i></i></div>
+      </div>
+      <div id="end" class="clip" data-start="15.3" data-duration="3.2" data-track-index="2">
+        <span class="l big"><span>kagus<i>.eu</i></span></span>
+        <div class="tag">Mājaslapas, pieraksti un sociālie tīkli.</div>
+        <span class="l better"><span>We do it better.</span></span>
+      </div>
+
+      <div id="flash" data-layout-ignore data-motion-blur="off"></div>
+      <div id="grain-wrap" data-layout-ignore data-motion-blur="off"><div id="grain"></div></div>
+
+      <!-- synthesised in music.py, no samples; -14 LUFS -->
+      <audio id="music" class="clip" src="assets/mix.wav" data-start="0" data-duration="18.5" data-track-index="5" data-volume="1"></audio>
+    </div>
+
+    <script>
+      // ------------------------------------------------------------------ times (the same in music.py)
+      const DUR = 18.5;
+      const SWIPE = 2.5, REOPEN = 3.25;
+      const KNOTS = [[4.0, 0], [4.5, 100], [5.0, 262], [5.5, 458], [6.0, 582], [6.5, 656], [7.0, 844]];   // the scan line stops under each block
+      const UP = { nav: 4.0, head: 4.5, img: 5.0, rate: 5.5, slots: 5.72, cta: 6.0, list: 6.5 };
+      const ZOOM_OUT = 7.25, DROP = 8.0;
+      const TAP = [9.0, 10.0, 11.0], CHECK = 11.5, ISLAND = 11.95, STAT = 12.6, LAND = 13.5, OUT = 15.0, END = 15.4;
+
+      const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+      const seg = (t, a, b) => cl((t - a) / (b - a));
+      const lerp = (a, b, k) => a + (b - a) * k;
+      const E = {
+        io: (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2),
+        out: (k) => 1 - Math.pow(1 - k, 3),
+        expo: (k) => (k >= 1 ? 1 : 1 - Math.pow(2, -10 * k)),
+        back: (k) => { const c = 1.8; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); },
+      };
+      let seed = 2011;
+      const rnd = () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+      const $ = (s) => document.querySelector(s);
+
+      // ------------------------------------------------------------------ build the bits that are made of many pieces
+      const MARQ = "*** LAIPNI LUDZAM MUSU MAJASLAPA!!! *** AKCIJA!!! *** ";
+      $("#oRun").innerHTML = (MARQ + MARQ).split("").map((c) => `<span>${c}</span>`).join("");
+      const PXC = ["#7b5a45", "#9c7356", "#5e4636", "#b08968", "#c9a27e", "#6d5240", "#8a6a50", "#a57f61"];
+      seed = 7;
+      $("#oPx").innerHTML = Array.from({ length: 13 * 16 }, () => `<i style="background:${PXC[Math.floor(rnd() * PXC.length)]}"></i>`).join("");
+      $("#nLogo").innerHTML = "Ķemme".split("").map((c) => `<span>${c}</span>`).join("") + `<span class="d">.</span>`;
+      seed = 9;
+      $("#nCover").innerHTML = Array.from({ length: 40 }, () => `<i style="background:${PXC[Math.floor(rnd() * PXC.length)]}"></i>`).join("");
+      document.querySelectorAll("#nCard .dr").forEach((p) => { const L = p.getTotalLength ? p.getTotalLength() : 100; p.style.strokeDasharray = L; p.style.strokeDashoffset = L; p.dataset.len = L; });
+
+      // ------------------------------------------------------------------ the scan line's height at time t
+      function lineY(t) {
+        if (t <= KNOTS[0][0]) return 0;
+        for (let i = 1; i < KNOTS.length; i++) {
+          const [t1, y1] = KNOTS[i], [t0, y0] = KNOTS[i - 1];
+          if (t <= t1) return lerp(y0, y1, E.io(seg(t, t0, t1)));
+        }
+        return 844;
+      }
+
+      // ------------------------------------------------------------------ the phone on the frame
+      const phone = $("#phone");
+      const pose = { s: 1.5, cx: 540, cy: 1160, rx: 0, ry: 0, rz: 0 };
+      const REST = { s: 1.5, cx: 540, cy: 1160, rx: 0, ry: 0, rz: 0 };
+      const mixPose = (a, b, k) => { for (const key in pose) pose[key] = lerp(a[key], b[key], k); };
+      function follow(Y) { return { s: 2.05, cx: 540, cy: 960 + (422 - Y) * 0.25, rx: 0, ry: 0, rz: 0 }; }   // the phone fills the frame; the line travels down it
+      function placePhone(t) {
+        const Y = lineY(t);
+        if (t < 3.3) mixPose(REST, REST, 0);
+        else if (t < 4.0) mixPose(REST, follow(0), E.io(seg(t, 3.3, 4.0)));
+        else if (t < ZOOM_OUT) mixPose(follow(Y), follow(Y), 0);
+        else if (t < 8.0) {                                    // zoom out with a little 3D turn
+          const k = E.io(seg(t, ZOOM_OUT, 8.0));
+          mixPose(follow(844), { ...REST, ry: -16, rx: 7 }, k);
+        } else if (t < 8.6) mixPose({ ...REST, ry: -16, rx: 7 }, REST, E.out(seg(t, 8.0, 8.6)));
+        else if (t < STAT) mixPose(REST, REST, 0);
+        else if (t < OUT) mixPose(REST, { s: 1.05, cx: 540, cy: 1430, rx: 0, ry: 0, rz: 0 }, E.io(seg(t, STAT, 13.0)));
+        else mixPose({ s: 1.05, cx: 540, cy: 1430, rx: 0, ry: 0, rz: 0 }, { s: 0.95, cx: 560, cy: 2700, rx: 18, ry: 0, rz: 7 }, Math.pow(seg(t, OUT, 15.55), 2));
+        const bob = t < 3.3 || (t > 8.6 && t < OUT) ? 5 * Math.sin(t * 1.4) : 0;
+        phone.style.transform = `translate(${pose.cx - 540}px, ${pose.cy - 960 + bob}px) perspective(1800px) rotateX(${pose.rx}deg) rotateY(${pose.ry}deg) rotateZ(${pose.rz}deg) scale(${pose.s})`;
+        return Y;
+      }
+
+      // ------------------------------------------------------------------ the root timeline
+      const tl = gsap.timeline({ paused: true });
+      const clock = { t: 0 };
+      const tagEl = $("#scan .tag"), grain = $("#grain"), oldEl = $("#old"), newEl = $("#new"), scan = $("#scan"), run = $("#oRun"), band = $("#oBand"), cnt = $("#oCnt");
+      const stripes = $("#oStripes"), rev = $("#nRev"), rA = $("#rA"), rB = $("#rB"), sA = $("#sA"), sB = $("#sB"), spin = $("#spin");
+      function frame(t) {
+        const n = Math.floor(t * 30);
+        grain.style.transform = `translate(${((n * 73) % 240) - 120}px, ${((n * 151) % 240) - 120}px)`;
+        const Y = placePhone(t);
+        // old above the line is gone, new below the line is not there yet
+        const show = t >= 3.95 ? Y : 0;
+        newEl.style.clipPath = `inset(0px 0px ${844 - show}px 0px)`;
+        oldEl.style.clipPath = `inset(${show}px 0px 0px 0px)`;
+        scan.style.top = `${Y}px`;
+        const below = Y < 150;                                   // near the rounded top corner the tag rides under the line
+        tagEl.style.bottom = below ? "auto" : "9px";
+        tagEl.style.top = below ? "9px" : "auto";
+        scan.style.opacity = t < 3.95 ? 0 : t < 7.0 ? 1 : 1 - seg(t, 7.0, 7.2);
+        // 2011: the marquee crawls, the photo loads band by band (and fails), the counter, the stripes
+        run.style.transform = `translateX(${-((t * 120) % 1090)}px)`;
+        const bandTop = t < 0.35 ? 0 : t < 1.9 ? [118, 236, 352, 470][Math.min(3, Math.floor((t - 0.35) / 0.4))] : 470;
+        band.style.top = `${bandTop}px`;
+        band.style.height = `${470 - bandTop}px`;
+        if (t > 4.95 && t < 5.4) { seed = n * 13 + 1; cnt.textContent = Array.from({ length: 6 }, () => Math.floor(rnd() * 10)).join(""); } else cnt.textContent = "000417";
+        const sp = t < 4.6 ? t * 30 : 4.6 * 30 + (t - 4.6) * 30 + 260 * Math.pow(seg(t, 4.6, 5.55), 2);
+        stripes.style.backgroundPosition = `${sp}px 0`;
+        // new: odometers and counters
+        const kr = E.out(seg(t, UP.rate, UP.rate + 0.6));
+        rA.scrollTop = 0;
+        rA.firstElementChild.style.marginTop = `${-kr * 4 * 18}px`;
+        rB.firstElementChild.style.marginTop = `${-kr * 9 * 18}px`;
+        rev.textContent = String(Math.round(126 * E.out(seg(t, UP.rate + 0.05, UP.rate + 0.7))));
+        $("#nStarsF").style.width = `${100 * E.io(seg(t, UP.rate + 0.1, UP.rate + 0.6))}%`;
+        const ks = E.out(seg(t, 12.9, LAND));
+        sA.firstElementChild.style.marginTop = `${-ks * 7 * 210}px`;
+        sB.firstElementChild.style.marginTop = `${-ks * 4 * 210}px`;
+        spin.style.transform = `rotate(${(t - 11.2) * 720}deg)`;
+        spin.style.transformOrigin = "15px 15px";
+        // the background light: warm and dull, then kagus blue
+        $("#glowOld").style.opacity = 1 - seg(t, 4.0, 7.0);
+        $("#glowNew").style.opacity = seg(t, 4.0, 7.0) * (t > OUT ? 1.15 : 1);
+      }
+      tl.fromTo(clock, { t: 0 }, { t: DUR, duration: DUR, ease: "none", onUpdate() { frame(clock.t); } }, 0);
+
+      // ---- captions
+      const lineIn = (sel, at) => tl.fromTo(sel + " .l > span", { yPercent: 110 }, { yPercent: 0, duration: 0.45, ease: "power4.out", stagger: 0.08 }, at);
+      const lineOut = (sel, at) => tl.fromTo(sel + " .l > span", { yPercent: 0 }, { yPercent: -110, duration: 0.26, ease: "power3.in", stagger: 0.04, immediateRender: false }, at);
+      lineOut("#capA", 1.58);
+      lineIn("#capB", 1.88); lineOut("#capB", 2.95);
+      lineIn("#capC", 3.22); lineOut("#capC", 3.6);
+      lineIn("#capD", 8.02); lineOut("#capD", 8.66);
+      lineIn("#capE", 8.92); lineOut("#capE", 12.35);
+
+      // ---- act 1: the photo gives up, the visitor swipes the site away, then it comes back
+      tl.fromTo("#oPx", { opacity: 1 }, { opacity: 0, duration: 0.05, immediateRender: false }, 1.9);
+      tl.fromTo("#oImg .broken", { opacity: 0 }, { opacity: 1, duration: 0.05 }, 1.9);
+      tl.fromTo("#oNew", { rotate: -8, scale: 1 }, { rotate: 8, scale: 1.08, duration: 0.25, ease: "sine.inOut", yoyo: true, repeat: 15 }, 0);
+      tl.fromTo("#tSwipe", { opacity: 0, x: 195, y: 820, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.12 }, SWIPE - 0.1);
+      tl.to("#tSwipe", { y: 560, duration: 0.35, ease: "power2.in" }, SWIPE + 0.05);
+      tl.to("#tSwipe", { opacity: 0, duration: 0.1 }, SWIPE + 0.38);
+      tl.fromTo("#content", { scale: 1, y: 0, borderRadius: 0, opacity: 1 }, { scale: 0.42, y: -150, borderRadius: 60, opacity: 0, duration: 0.42, ease: "power3.in" }, SWIPE + 0.08);
+      tl.fromTo("#content", { scale: 0.2, y: -200, x: -110, opacity: 0, borderRadius: 60 }, { scale: 1, y: 0, x: 0, opacity: 1, borderRadius: 0, duration: 0.5, ease: "expo.out", immediateRender: false }, REOPEN);
+
+      // ---- the scan: the old parts give way just before the line reaches them...
+      tl.fromTo("#oTitle", { x: 0, textShadow: "4px 4px 0 #b00000" }, { keyframes: [
+        { x: -10, textShadow: "-6px 0 0 #00e5ff, 6px 0 0 #ff2d55", duration: 0.05 }, { x: 8, duration: 0.05 }, { x: -4, textShadow: "8px 0 0 #00e5ff, -8px 0 0 #ff2d55", duration: 0.05 },
+        { x: 12, duration: 0.05 }, { x: 0, textShadow: "4px 4px 0 #b00000", duration: 0.05 } ], immediateRender: false }, 3.95);
+      seed = 31;
+      document.querySelectorAll("#oRun span").forEach((s, i) => {
+        tl.fromTo(s, { y: 0, rotate: 0 }, { y: 320 + 200 * rnd(), rotate: (rnd() - 0.5) * 200, duration: 0.55, ease: "power2.in", immediateRender: false }, 4.3 + 0.004 * i + 0.08 * rnd());
+      });
+      // ...and the new ones arrive, each its own way
+      tl.fromTo("#nLogo span", { rotationX: -95, opacity: 0 }, { rotationX: 0, opacity: 1, duration: 0.45, ease: "back.out(2)", stagger: 0.04 }, UP.nav);
+      tl.fromTo("#nBurger i", { scaleX: 0 }, { scaleX: 1, duration: 0.35, ease: "expo.out", stagger: 0.06 }, UP.nav + 0.15);
+      tl.fromTo("#nPill", { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "back.out(2.6)" }, UP.nav + 0.2);
+      tl.fromTo("#nHead .l > span", { yPercent: 105, skewY: 8 }, { yPercent: 0, skewY: 0, duration: 0.55, ease: "power4.out", stagger: 0.09 }, UP.head);
+      tl.fromTo("#nCover i", { scale: 1 }, { scale: 0, duration: 0.3, ease: "power2.in", stagger: { grid: [5, 8], from: "start", amount: 0.4 } }, UP.img + 0.05);
+      document.querySelectorAll("#nCard .dr").forEach((p, i) => tl.fromTo(p, { strokeDashoffset: +p.dataset.len }, { strokeDashoffset: 0, duration: 0.45, ease: "power2.inOut" }, UP.img + 0.3 + 0.05 * i));
+      tl.fromTo("#bladeA", { rotate: 0 }, { keyframes: [{ rotate: 14, duration: 0.12 }, { rotate: 0, duration: 0.1 }, { rotate: 14, duration: 0.12 }, { rotate: 0, duration: 0.1 }], transformOrigin: "-6px 0px", ease: "power2.inOut" }, UP.img + 0.75);
+      tl.fromTo("#bladeB", { rotate: 0 }, { keyframes: [{ rotate: -14, duration: 0.12 }, { rotate: 0, duration: 0.1 }, { rotate: -14, duration: 0.12 }, { rotate: 0, duration: 0.1 }], transformOrigin: "-6px 0px", ease: "power2.inOut" }, UP.img + 0.75);
+      tl.fromTo("#nCard .chip", { x: -30, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4, ease: "expo.out" }, UP.img + 0.55);
+      tl.fromTo("#nSlotsL", { opacity: 0, scaleX: 1.6 }, { opacity: 1, scaleX: 1, duration: 0.45, ease: "expo.out" }, UP.slots - 0.05);
+      tl.fromTo("#nSlots span", { x: 140, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: "back.out(1.7)", stagger: 0.06 }, UP.slots);
+      tl.fromTo("#nCta", { width: 56, scale: 0 }, { scale: 1, duration: 0.2, ease: "back.out(3)", immediateRender: true }, UP.cta);
+      tl.to("#nCta", { width: 346, duration: 0.45, ease: "expo.out" }, UP.cta + 0.18);
+      tl.fromTo("#nCta .t", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.3, ease: "power3.out", stagger: 0.08 }, UP.cta + 0.35);
+      tl.fromTo("#nList .row i", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "expo.out", stagger: 0.1 }, UP.list);
+      tl.fromTo("#nList .row span", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power3.out", stagger: 0.05 }, UP.list + 0.08);
+      // the tag on the line names each block as it is rebuilt
+      [UP.head, UP.img, UP.rate, UP.cta, UP.list].forEach((at, i) => tl.to("#tagRoll", { y: -22 * (i + 1), duration: 0.25, ease: "power3.inOut" }, at));
+      // a sheen across the finished page
+      tl.fromTo("#sheen", { x: 0, opacity: 1 }, { x: 760, opacity: 1, duration: 0.55, ease: "power2.inOut", immediateRender: false }, 7.0);
+      tl.fromTo("#flash", { opacity: 0.25 }, { opacity: 0, duration: 0.3, ease: "power2.out", immediateRender: false }, DROP);
+
+      // ---- booking: three taps
+      const tap = (id, x, y, at) => {
+        tl.fromTo(id, { x, y, opacity: 0, scale: 1.4 }, { opacity: 1, scale: 1, duration: 0.12, ease: "power2.out" }, at - 0.12);
+        tl.fromTo(id + " .rp", { scale: 1, opacity: 0.9 }, { scale: 2.4, opacity: 0, duration: 0.45, ease: "power2.out" }, at);
+        tl.fromTo(id + " .n", { scale: 0 }, { scale: 1, duration: 0.3, ease: "back.out(3)" }, at);
+        tl.to(id, { opacity: 0, duration: 0.2 }, at + 0.45);
+      };
+      tap("#t1", 195, 628, TAP[0]);
+      tl.fromTo("#nCta", { scale: 1 }, { keyframes: [{ scale: 0.95, duration: 0.08 }, { scale: 1, duration: 0.2 }], immediateRender: false }, TAP[0]);
+      tl.fromTo("#dim", { opacity: 0 }, { opacity: 1, duration: 0.3 }, TAP[0] + 0.12);
+      tl.fromTo("#sheet", { yPercent: 105 }, { yPercent: 0, duration: 0.5, ease: "back.out(1.2)" }, TAP[0] + 0.12);
+      tl.fromTo("#sheet .grid span", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power3.out", stagger: 0.035 }, TAP[0] + 0.35);
+      tap("#t2", 75, 698, TAP[1]);
+      tl.fromTo("#s1430", { backgroundColor: "#ffffff", color: "#121212", borderColor: "#dddddd", scale: 1 }, { backgroundColor: "#121212", color: "#ffffff", borderColor: "#121212", duration: 0.15, immediateRender: false }, TAP[1]);
+      tl.fromTo("#s1430", { scale: 1 }, { keyframes: [{ scale: 0.92, duration: 0.07 }, { scale: 1.04, duration: 0.12 }, { scale: 1, duration: 0.15 }], immediateRender: false }, TAP[1]);
+      tl.fromTo("#ok", { backgroundColor: "#d9d9d9" }, { backgroundColor: "#121212", duration: 0.25 }, TAP[1] + 0.1);
+      tap("#t3", 195, 788, TAP[2]);
+      tl.to("#ok .t", { opacity: 0, duration: 0.1 }, TAP[2] + 0.04);
+      tl.to("#ok", { width: 56, x: 145, duration: 0.35, ease: "expo.inOut" }, TAP[2] + 0.04);
+      tl.fromTo("#spin", { opacity: 0 }, { opacity: 1, duration: 0.1 }, TAP[2] + 0.3);
+      tl.to("#spin", { opacity: 0, duration: 0.08 }, CHECK);
+      tl.to("#ok", { backgroundColor: "#1f9d6b", duration: 0.15 }, CHECK);
+      tl.fromTo("#tick", { strokeDashoffset: 22 }, { strokeDashoffset: 0, duration: 0.3, ease: "power2.out" }, CHECK + 0.02);
+      tl.fromTo("#ok", { scale: 1 }, { keyframes: [{ scale: 1.15, duration: 0.12 }, { scale: 1, duration: 0.2 }], immediateRender: false }, CHECK);
+      tl.to("#sheet", { yPercent: 105, duration: 0.35, ease: "power3.in" }, 11.82);
+      tl.to("#dim", { opacity: 0, duration: 0.3 }, 11.85);
+      tl.fromTo("#island", { xPercent: -50, width: 120, height: 35, borderRadius: 18 }, { xPercent: -50, width: 360, height: 76, borderRadius: 30, duration: 0.5, ease: "back.out(1.5)" }, ISLAND);
+      tl.fromTo("#island .in", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.25 }, ISLAND + 0.2);
+      tl.to("#island .in", { opacity: 0, duration: 0.12 }, 12.75);
+      tl.to("#island", { width: 120, height: 35, borderRadius: 18, duration: 0.35, ease: "power3.inOut" }, 12.8);
+
+      // ---- the number
+      tl.fromTo("#stat .k", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 12.7);
+      tl.fromTo("#stat .num", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power3.out" }, 12.8);
+      tl.fromTo("#stat .num", { scale: 1 }, { keyframes: [{ scale: 1.08, duration: 0.08 }, { scale: 1, duration: 0.35, ease: "back.out(2)" }], immediateRender: false }, LAND);
+      tl.fromTo("#stat .was", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 13.65);
+      tl.fromTo("#stat .was i", { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: "power2.inOut" }, 13.85);
+      tl.to("#stat", { opacity: 0, y: -40, duration: 0.3, ease: "power2.in" }, 14.7);
+
+      // ---- end card
+      tl.fromTo("#flash", { opacity: 0.18 }, { opacity: 0, duration: 0.35, ease: "power2.out", immediateRender: false }, END);
+      tl.fromTo("#end .big > span", { yPercent: 110 }, { yPercent: 0, duration: 0.6, ease: "power4.out" }, END);
+      tl.fromTo("#end .tag", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, END + 0.25);
+      tl.fromTo("#end .better > span", { yPercent: 110 }, { yPercent: 0, duration: 0.6, ease: "power4.out" }, END + 0.75);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      frame(0);
+    </script>
+  </body>
+</html>
