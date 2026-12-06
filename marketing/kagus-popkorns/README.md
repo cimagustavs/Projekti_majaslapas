@@ -6,10 +6,10 @@
 
 | Laiks | Kas notiek |
 |---|---|
-| 0–4,5 s | Taimeris skaita 0:05 → 0:00, bet krāsns ir auksta un tumša, un maiss stāv plakans. Dzirdami tikai klikšķi un tukša telpa. Uzraksti: "Viss ir gatavs. Laiks skrien." un "Bet nekas nenotiek." |
+| 0–4,5 s | Virtuves taimeris priekšplānā skaita 0:05 → 0:00. Krāsns aiz tā ir tumša, tās displejs nedeg (vads nav iesprausts), un maiss stāv plakans. Dzirdami tikai klikšķi un tukša telpa. Uzraksti: "Viss ir gatavs. Laiks skrien." un "Bet nekas nenotiek." |
 | 4,5 s | 0:00, trīs pīkstieni (pēdējais noslīd), un nekas nenotiek. |
 | 4,8–6 s | Kamera nolaižas pie letes. Vads nav iesprausts, blakus stāv balts kagus pagarinātājs. "Trūkst tikai karstuma." |
-| 6–7,1 s | "Pieslēdz kagus." Kontaktdakša paceļas un ieklikšķas. Kontakta gredzens iedegas zils, un pa vadu uz krāsni aizskrien gaismas impulss. Kamera tam seko. |
+| 6–7,1 s | "Pieslēdz kagus." Tikai tagad pamostas krāsns displejs ("On"). Kontaktdakša paceļas un ieklikšķas. Kontakta gredzens iedegas zils, un pa vadu uz krāsni aizskrien gaismas impulss. Kamera tam seko. |
 | 7,1–10 s | Krāsns ieslēdzas (gaisma no aukstas kļūst silta, sāk dūkt), un displejs skaita 3-2-1. Maiss briest, graudi sprakšķ arvien biežāk. "Mēs ieslēdzam karstumu." |
 | 9,72 s | Dūkoņa apklust, 0,28 s klusuma. |
 | 10,0 s | Durvis atsprāgst, popkorns lido kamerā, ieslēdzas bīts. |
