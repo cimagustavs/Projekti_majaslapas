@@ -77,6 +77,6 @@ Konteinerā nav GPU, tāpēc WebGL darbojas programmatūrā (SwiftShader), un vi
 - ēnu karte ir 1024 px;
 - graudu ģeometrija ir vienkāršāka (20×14 segmenti).
 
-Pēc tam renderēju ar 4 paralēliem procesiem un segmentētu uzņemšanu (`HF_SEGMENTED_CAPTURE=true … --workers 4 --resume`). Tas aizņēma 32 min 46 s. Datorā ar GPU tas būtu daudzkārt ātrāk.
+Pēc tam renderēju ar 4 paralēliem procesiem un segmentētu uzņemšanu (`HF_SEGMENTED_CAPTURE=true … --workers 4 --resume`). v1 (15 s) aizņēma 32 min 46 s, v2 (20 s, 1200 kadri) ≈ 45 min. Datorā ar GPU tas būtu daudzkārt ātrāk.
 
 Kopējais laiks: 2026-12-05, no 19:14 līdz 20:26 UTC, ≈ 72 min, no tiem ≈ 53 min renderēšana (ieskaitot pārtraukto mēģinājumu).
