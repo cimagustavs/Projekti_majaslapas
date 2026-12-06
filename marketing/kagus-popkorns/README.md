@@ -1,19 +1,23 @@
 # kagus.eu: "Popkorns"
 
-`kagus-popkorns.mp4` ir vertikāls rullītis Instagram, TikTok un Shorts formātā (1080×1920, 60 fps, 15 s, −14 LUFS). Tas ir veidots tikai ar kodu: three.js ainu un numpy sintezētu skaņu, bez kameras, bez AI ģenerācijas un bez semplu.
+`kagus-popkorns.mp4` ir vertikāls rullītis Instagram, TikTok un Shorts formātā (1080×1920, 60 fps, 20 s, −14 LUFS). Tas ir veidots tikai ar kodu: three.js ainu un numpy sintezētu skaņu, bez kameras, bez AI ģenerācijas un bez semplu.
 
-## Stāsts
+## Stāsts (v2)
 
 | Laiks | Kas notiek |
 |---|---|
-| 0–5 s | Mikroviļņu krāsns skaita no 0:05. Maiss briest un raustās, iekšā sāk sprakšķēt graudi, sākumā reti, tad arvien biežāk. Kamera lēnām tuvojas un sāk trīcēt. Uzraksts: "Kas notiks pēc 5 sekundēm?", tad "Viss ir gatavs. Trūkst karstuma." |
-| 4,72 s | Krāsns dūkoņa apklust, un ir 0,28 s pilnīga klusuma. Kamera sastingst. |
-| 5,0 s | Displejs rāda 0:00, tad "End". Durvis atsprāgst vaļā, un popkorns lido kamerā. Mūzikā ieslēdzas bīts. |
-| 5,3–9,6 s | Laiks palēninās. Starp graudiem, kas karājas gaisā, uznirst 5 paziņojumi: pieprasījums no mājaslapas, divi pieraksti, jauni sekotāji, komentārs. Katrs uznirst kā "pop", sinhroni ar skaņu. |
-| 9,6–12 s | Graudi slāni pa slānim lido augšā un saliekas kagus logo. Pārējie nokrīt. |
-| 12,0 s | Mikroviļņu krāsns "ding!" (sintezēts zvans). Pa logo izskrien vilnis, parādās kagus.eu, "Mājaslapas, pieraksti un sociālie tīkli." un apakšā "We do it better." (tāpat kā kagus.eu mājaslapā). |
+| 0–4,5 s | Taimeris skaita 0:05 → 0:00, bet krāsns ir auksta un tumša, un maiss stāv plakans. Dzirdami tikai klikšķi un tukša telpa. Uzraksti: "Viss ir gatavs. Laiks skrien." un "Bet nekas nenotiek." |
+| 4,5 s | 0:00, trīs pīkstieni (pēdējais noslīd), un nekas nenotiek. |
+| 4,8–6 s | Kamera nolaižas pie letes. Vads nav iesprausts, blakus stāv balts kagus pagarinātājs. "Trūkst tikai karstuma." |
+| 6–7,1 s | "Pieslēdz kagus." Kontaktdakša paceļas un ieklikšķas. Kontakta gredzens iedegas zils, un pa vadu uz krāsni aizskrien gaismas impulss. Kamera tam seko. |
+| 7,1–10 s | Krāsns ieslēdzas (gaisma no aukstas kļūst silta, sāk dūkt), un displejs skaita 3-2-1. Maiss briest, graudi sprakšķ arvien biežāk. "Mēs ieslēdzam karstumu." |
+| 9,72 s | Dūkoņa apklust, 0,28 s klusuma. |
+| 10,0 s | Durvis atsprāgst, popkorns lido kamerā, ieslēdzas bīts. |
+| 10,6–14,6 s | Palēnināts laiks. Paziņojumi nāk trīs viļņos: 01 Mājaslapa, 02 Pieraksti, 03 Sociālie tīkli. Pa diviem katrā, un tie sakrājas pilnā iesūtnē. |
+| 14,6–17 s | Graudi saliekas kagus logo, pārējie nokrīt. |
+| 17,0 s | "Ding!", kagus.eu, "Mājaslapas, pieraksti un sociālie tīkli." un "We do it better." |
 
-Ideja: tavs bizness ir kā popkorns krāsnī. Viss ir gatavs, trūkst tikai karstuma, un kagus to karstumu ieslēdz.
+Ideja: tavs bizness ir kā popkorns krāsnī. Viss ir gatavs, laiks skrien, bet bez karstuma nekas nenotiek. kagus ir tas, ko pieslēdz, lai sāktos.
 
 ## Faili
 
@@ -34,7 +38,7 @@ npx hyperframes render --quality delivery --fps 60
 
 ## Ilustratīvs saturs
 
-Paziņojumi ("+38 jauni sekotāji", "Piektdien 14:30", "«Cik maksā?»") ir piemēri, nevis reāli klientu dati.
+Paziņojumi ("+38 jauni sekotāji", "Piektdien 14:30", "«Cik maksā? Vajag šonedēļ.»", "Zvans no mājaslapas") ir piemēri, nevis reāli klientu dati.
 
 ## Iterācijas
 
@@ -59,6 +63,12 @@ Paziņojumi ("+38 jauni sekotāji", "Piektdien 14:30", "«Cik maksā?»") ir pie
    - Noņemts "Jelgavā un Rīgā".
    - Pievienots "We do it better.", tas pats teikums, kas kagus.eu galvenajā virsrakstā.
    - Pārrenderēta tikai aste no 11,75 s (`--start 11.75 --end 15`), un tā salīmēta ar pirmajiem 705 kadriem no iepriekšējā rendera. Visu 33 minūšu renderi atkārtot nevajadzēja.
+
+5. **v2: skaidrāks stāsts (20 s).** Atsauksme bija: "nav saprotams, ka mēs ieslēdzam karstumu". Pirmajā versijā krāsns sprāga pati no sevis, un kagus parādījās tikai beigās. Tagad:
+   - taimeris skrien un nekas nenotiek;
+   - redzams iemesls (vads nav iesprausts);
+   - kagus to pieslēdz, un tikai tad notiek sprādziens;
+   - paziņojumi vairs nav 5 vienādas kartītes, bet trīs nosaukti viļņi (mājaslapa, pieraksti, sociālie tīkli), kas piepilda iesūtni.
 
 ## Renderēšana šajā konteinerā
 

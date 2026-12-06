@@ -4,11 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1080, height=1920" />
     <title>kagus.eu: Popkorns</title>
-    <!-- "Popkorns": 15 s, 1080×1920. A microwave counts down from 0:05 while a bag of popcorn swells and twitches.
-         At zero the door blows open and the popcorn bursts at the camera; time slows, and among the hanging
-         pieces five notifications pop up (an enquiry, two bookings, new followers, a comment). Then every piece
-         flies into place and the popcorn becomes the kagus logo, on the microwave's "ding".
-         three.js, drawn from timeline time. Music and every sound: music.py. Logo targets: logo_points.py. -->
+    <!-- "Popkorns" v2: 20 s, 1080×1920. The microwave's timer runs down, but nothing happens: the oven is cold, the bag
+         lies flat. The camera finds the reason on the counter: the cord is not plugged in. The plug snaps into a kagus
+         socket, a pulse runs along the cord, the oven lights up warm and counts 3-2-1, and the bag bursts. In slow motion
+         the notifications arrive in three waves (website, bookings, social) and fill an inbox; then the popcorn
+         becomes the kagus logo on the "ding". three.js, drawn from timeline time. Sound: music.py. Logo: logo_points.py. -->
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <script src="assets/logo-points.js"></script>
     <style>
@@ -28,17 +28,24 @@
         font: 800 88px/1.02 Inter, sans-serif; letter-spacing: -0.035em; }
       .cap .l { display: block; overflow: hidden; padding: 0.02em 0 0.1em; }
       .cap .l > span { display: inline-block; }
-      #cap1, #cap2, #cap3 { top: 300px; }
-      #cap2 { font-size: 80px; }
-      #cap3 { top: 292px; left: 150px; right: 150px; padding: 14px 0 18px; border-radius: 28px; background: #0c0f15; font-size: 76px; }
+      .cap { top: 300px; }
+      .cap.plate { top: 292px; left: 150px; right: 150px; padding: 14px 0 18px; border-radius: 28px; background: #0c0f15; font-size: 76px; }
+      .hd { position: absolute; left: 150px; right: 150px; top: 300px; z-index: 6; text-align: center; color: var(--fg);
+        padding: 12px 0 16px; border-radius: 28px; background: #0c0f15; font: 800 76px/1.05 Inter, sans-serif; letter-spacing: -0.035em; }
+      .hd .l { display: block; overflow: hidden; padding: 0.02em 0 0.1em; }
+      .hd .l > span { display: inline-block; }
+      .hd small { display: block; margin-bottom: 6px; font: 700 26px/1 Inter, sans-serif; letter-spacing: 0.14em; color: var(--sky); text-transform: uppercase; }
 
       #cards { position: absolute; left: 124px; top: 500px; width: 656px; z-index: 6; }
-      .card { position: absolute; left: 0; width: 656px; height: 134px; border-radius: 30px; background: #f7f8fb;
-        display: flex; align-items: center; gap: 22px; padding: 0 28px; color: var(--ink); transform-origin: 20% 50%; }
-      .card .ic { flex: none; width: 74px; height: 74px; border-radius: 18px; display: grid; place-items: center; }
-      .card .ic svg { width: 40px; height: 40px; }
-      .card b { display: block; font: 800 33px/1.15 Inter, sans-serif; letter-spacing: -0.01em; }
-      .card span { display: block; font: 500 29px/1.2 Inter, sans-serif; color: #3b4150; white-space: nowrap; }
+      .card { position: absolute; left: 0; width: 656px; height: 112px; border-radius: 26px; background: #f7f8fb;
+        display: flex; align-items: center; gap: 20px; padding: 0 24px; color: var(--ink); transform-origin: 14% 50%;
+        box-shadow: 0 18px 40px rgb(0 0 0 / 0.35); }
+      .card .ic { position: relative; flex: none; width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center; }
+      .card .ic svg { width: 36px; height: 36px; }
+      .card .ring { position: absolute; inset: -6px; border-radius: 22px; border: 4px solid currentColor; opacity: 0; }
+      .card b { display: block; font: 800 30px/1.15 Inter, sans-serif; letter-spacing: -0.01em; }
+      .card span { display: block; font: 500 26px/1.2 Inter, sans-serif; color: #3b4150; white-space: nowrap; }
+      .card em { position: absolute; right: 24px; top: 16px; font: 600 20px/1 Inter, sans-serif; font-style: normal; color: #8a90a0; }
 
       #end { position: absolute; left: 120px; right: 120px; top: 968px; z-index: 6; text-align: center; color: var(--fg); }
       #end .l { display: block; overflow: hidden; padding: 0.02em 0 0.12em; }
@@ -50,67 +57,88 @@
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1080" data-height="1920" data-motion-blur="on">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="20" data-width="1080" data-height="1920" data-motion-blur="on">
       <canvas id="gl" width="1080" height="1920" data-layout-ignore data-motion-blur="off"></canvas>
       <div id="vig" data-layout-ignore data-motion-blur="off"></div>
       <div id="grain-wrap" data-layout-ignore data-motion-blur="off"><div id="grain"></div></div>
       <div id="flash" data-layout-ignore data-motion-blur="off"></div>
 
-      <div id="cap1" class="cap clip" data-start="0" data-duration="2.45" data-track-index="2" data-layout-allow-overlap>
-        <span class="l"><span>Kas notiks pēc</span></span><span class="l"><span>5 sekundēm?</span></span>
+      <div id="cap1" class="cap clip" data-start="0" data-duration="2.35" data-track-index="2" data-layout-allow-overlap>
+        <span class="l"><span>Viss ir gatavs.</span></span><span class="l"><span>Laiks skrien.</span></span>
       </div>
-      <div id="cap2" class="cap clip" data-start="2.5" data-duration="2.5" data-track-index="2" data-layout-allow-overlap>
-        <span class="l"><span>Viss ir gatavs.</span></span><span class="l"><span>Trūkst karstuma.</span></span>
+      <div id="cap2" class="cap clip" data-start="2.35" data-duration="2.45" data-track-index="2" data-layout-allow-overlap>
+        <span class="l"><span>Bet nekas</span></span><span class="l"><span>nenotiek.</span></span>
       </div>
-      <div id="cap3" class="cap clip" data-start="5.3" data-duration="4.5" data-track-index="2" data-layout-allow-overlap>
+      <div id="cap3" class="cap plate clip" data-start="4.8" data-duration="1.15" data-track-index="2" data-layout-allow-overlap>
+        <span class="l"><span>Trūkst tikai</span></span><span class="l"><span>karstuma.</span></span>
+      </div>
+      <div id="cap4" class="cap plate clip" data-start="5.95" data-duration="1.1" data-track-index="2" data-layout-allow-overlap>
+        <span class="l"><span>Pieslēdz</span></span><span class="l"><span>kagus.</span></span>
+      </div>
+      <div id="cap5" class="cap plate clip" data-start="7.12" data-duration="2.82" data-track-index="2" data-layout-allow-overlap>
         <span class="l"><span>Mēs ieslēdzam</span></span><span class="l"><span>karstumu.</span></span>
       </div>
+      <div id="hd0" class="hd clip" data-start="10.6" data-duration="1.0" data-track-index="2" data-layout-allow-overlap>
+        <small>01 / 03</small><span class="l"><span>Mājaslapa</span></span>
+      </div>
+      <div id="hd1" class="hd clip" data-start="11.6" data-duration="1.0" data-track-index="2" data-layout-allow-overlap>
+        <small>02 / 03</small><span class="l"><span>Pieraksti</span></span>
+      </div>
+      <div id="hd2" class="hd clip" data-start="12.6" data-duration="2.05" data-track-index="2" data-layout-allow-overlap>
+        <small>03 / 03</small><span class="l"><span>Sociālie tīkli</span></span>
+      </div>
 
-      <div id="cards" class="clip" data-start="5.85" data-duration="4.25" data-track-index="3">
+      <div id="cards" class="clip" data-start="10.7" data-duration="4.3" data-track-index="3">
         <div class="card" id="c0" style="top: 0px">
-          <div class="ic" style="background: #3f7fe6"><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3.2"><circle cx="20" cy="20" r="14"/><path d="M6 20h28M20 6c5 5 5 23 0 28M20 6c-5 5-5 23 0 28"/></svg></div>
-          <div><b>Mājaslapa</b><span>Jauns pieprasījums: «Cik maksā?»</span></div>
+          <div class="ic" style="background: #3f7fe6; color: #3f7fe6"><i class="ring"></i><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3.2"><circle cx="20" cy="20" r="14"/><path d="M6 20h28M20 6c5 5 5 23 0 28M20 6c-5 5-5 23 0 28"/></svg></div>
+          <div><b>Jauns pieprasījums</b><span>«Cik maksā? Vajag šonedēļ.»</span></div><em>tagad</em>
         </div>
-        <div class="card" id="c1" style="top: 148px">
-          <div class="ic" style="background: #1f9d6b"><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3.2"><rect x="7" y="9" width="26" height="24" rx="4"/><path d="M7 16h26M14 5v7M26 5v7M14 24l4 4 8-8"/></svg></div>
-          <div><b>Pieraksts</b><span>Piektdien 14:30 · rezervēts</span></div>
+        <div class="card" id="c1" style="top: 124px">
+          <div class="ic" style="background: #3f7fe6; color: #3f7fe6"><i class="ring"></i><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3.2" stroke-linejoin="round"><path d="M10 7h6l3 8-4 3c2 4 4 6 8 8l3-4 8 3v6c0 2-2 3-4 3C18 33 7 22 7 11c0-2 1-4 3-4z"/></svg></div>
+          <div><b>Zvans no mājaslapas</b><span>Klients atrada jūs meklētājā.</span></div><em>tagad</em>
         </div>
-        <div class="card" id="c2" style="top: 296px">
-          <div class="ic" style="background: #e5484d"><svg viewBox="0 0 40 40" fill="#fff"><path d="M20 33s-12-7.4-12-16a7 7 0 0 1 12-4.9A7 7 0 0 1 32 17c0 8.6-12 16-12 16z"/></svg></div>
-          <div><b>Sociālie tīkli</b><span>+38 jauni sekotāji</span></div>
+        <div class="card" id="c2" style="top: 248px">
+          <div class="ic" style="background: #1f9d6b; color: #1f9d6b"><i class="ring"></i><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3.2"><rect x="7" y="9" width="26" height="24" rx="4"/><path d="M7 16h26M14 5v7M26 5v7M14 24l4 4 8-8"/></svg></div>
+          <div><b>Jauns pieraksts</b><span>Piektdien 14:30 · apstiprināts</span></div><em>tagad</em>
         </div>
-        <div class="card" id="c3" style="top: 444px">
-          <div class="ic" style="background: #1f9d6b"><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3.2"><rect x="7" y="9" width="26" height="24" rx="4"/><path d="M7 16h26M14 5v7M26 5v7M14 24l4 4 8-8"/></svg></div>
-          <div><b>Pieraksts</b><span>Sestdien 10:00 · rezervēts</span></div>
+        <div class="card" id="c3" style="top: 372px">
+          <div class="ic" style="background: #1f9d6b; color: #1f9d6b"><i class="ring"></i><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3.2"><rect x="7" y="9" width="26" height="24" rx="4"/><path d="M7 16h26M14 5v7M26 5v7M14 24l4 4 8-8"/></svg></div>
+          <div><b>Jauns pieraksts</b><span>Sestdien 10:00 · apstiprināts</span></div><em>tagad</em>
         </div>
-        <div class="card" id="c4" style="top: 592px">
-          <div class="ic" style="background: #8a5cf6"><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3.2"><path d="M8 10h24v16H18l-7 6v-6H8z" stroke-linejoin="round"/></svg></div>
-          <div><b>Komentārs</b><span>«Kur var pieteikties?»</span></div>
+        <div class="card" id="c4" style="top: 496px">
+          <div class="ic" style="background: #e5484d; color: #e5484d"><i class="ring"></i><svg viewBox="0 0 40 40" fill="#fff"><path d="M20 33s-12-7.4-12-16a7 7 0 0 1 12-4.9A7 7 0 0 1 32 17c0 8.6-12 16-12 16z"/></svg></div>
+          <div><b>+38 jauni sekotāji</b><span>Šonedēļ, no viena rullīša</span></div><em>tagad</em>
+        </div>
+        <div class="card" id="c5" style="top: 620px">
+          <div class="ic" style="background: #8a5cf6; color: #8a5cf6"><i class="ring"></i><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3.2"><path d="M8 10h24v16H18l-7 6v-6H8z" stroke-linejoin="round"/></svg></div>
+          <div><b>Jauns komentārs</b><span>«Kur var pieteikties?»</span></div><em>tagad</em>
         </div>
       </div>
 
-      <div id="end" class="clip" data-start="11.9" data-duration="3.1" data-track-index="2">
+      <div id="end" class="clip" data-start="16.9" data-duration="3.1" data-track-index="2">
         <span class="l big"><span>kagus<i>.eu</i></span></span>
         <div class="tag">Mājaslapas, pieraksti un sociālie tīkli.</div>
         <span class="l better"><span>We do it better.</span></span>
       </div>
 
       <!-- synthesised in music.py, no samples; -14 LUFS -->
-      <audio id="music" class="clip" src="assets/mix.wav" data-start="0" data-duration="15" data-track-index="5" data-volume="1"></audio>
+      <audio id="music" class="clip" src="assets/mix.wav" data-start="0" data-duration="20" data-track-index="5" data-volume="1"></audio>
     </div>
 
     <script>
-      // ------------------------------------------------------------------ DOM timeline (captions, cards, end card)
-      const POP = 5.0, DING = 12.0, HUM_END = 4.72;
-      const CARDS = [5.9, 6.55, 7.2, 7.85, 8.5];
-      const PRE_POPS = [1.1, 1.9, 2.55, 3.0, 3.32, 3.58, 3.78, 3.94, 4.07, 4.18, 4.28, 4.36, 4.43, 4.5, 4.56, 4.61, 4.66];
-      window.POPCORN = { POP, DING, HUM_END, CARDS, PRE_POPS };
+      // ------------------------------------------------------------------ DOM timeline (captions, headers, cards, end card)
+      const DUR = 20;
+      const ZERO = 4.5, CONNECT = 6.45, HEAT = 7.1, HUM_END = 9.72, POP = 10.0, DING = 17.0;
+      const CARDS = [10.75, 11.2, 11.75, 12.2, 12.75, 13.2];
+      const HEADS = [10.6, 11.6, 12.6];
+      const PRE_POPS = [7.75, 8.25, 8.6, 8.85, 9.03, 9.18, 9.3, 9.4, 9.48, 9.55, 9.61, 9.66, 9.7];
+      window.POPCORN = { ZERO, CONNECT, HEAT, POP, DING, HUM_END, CARDS, PRE_POPS };
 
       const tl = gsap.timeline({ paused: true });
       const clock = { t: 0 };
       const grain = document.getElementById("grain");
       tl.fromTo(clock, { t: 0 }, {
-        t: 15, duration: 15, ease: "none",
+        t: DUR, duration: DUR, ease: "none",
         onUpdate() {
           const t = clock.t, n = Math.floor(t * 30);
           gsap.set(grain, { x: ((n * 73) % 240) - 120, y: ((n * 151) % 240) - 120 });
@@ -118,18 +146,29 @@
         },
       }, 0);
 
-      // cap1 is on screen at frame 0 (the thumbnail); it leaves upward
-      tl.fromTo("#cap1 .l > span", { yPercent: 0 }, { yPercent: -110, duration: 0.3, ease: "power3.in", stagger: 0.04, immediateRender: false }, 2.15);
-      tl.fromTo("#cap2 .l > span", { yPercent: 110 }, { yPercent: 0, duration: 0.45, ease: "power4.out", stagger: 0.08 }, 2.5);
-      tl.fromTo("#cap2", { opacity: 1 }, { opacity: 0, duration: 0.08, immediateRender: false }, HUM_END + 0.2);
-      tl.fromTo("#cap3 .l > span", { yPercent: 110 }, { yPercent: 0, duration: 0.5, ease: "power4.out", stagger: 0.08 }, 5.35);
-      tl.fromTo("#cap3 .l > span", { yPercent: 0 }, { yPercent: -110, duration: 0.3, ease: "power3.in", stagger: 0.05, immediateRender: false }, 9.55);
-      // the notifications pop like kernels: from small, past full size, back
-      CARDS.forEach((at, i) => {
-        tl.fromTo("#c" + i, { scale: 0.2, opacity: 0, rotate: i % 2 ? 4 : -4 }, { scale: 1, opacity: 1, rotate: 0, duration: 0.45, ease: "back.out(2.6)" }, at);
+      const lineIn = (sel, at) => tl.fromTo(sel + " .l > span", { yPercent: 110 }, { yPercent: 0, duration: 0.45, ease: "power4.out", stagger: 0.08 }, at);
+      const lineOut = (sel, at) => tl.fromTo(sel + " .l > span", { yPercent: 0 }, { yPercent: -110, duration: 0.28, ease: "power3.in", stagger: 0.04, immediateRender: false }, at);
+      // cap1 is on screen at frame 0 (the thumbnail)
+      lineOut("#cap1", 2.05);
+      lineIn("#cap2", 2.4);   lineOut("#cap2", 4.5);
+      lineIn("#cap3", 4.85);  lineOut("#cap3", 5.65);
+      lineIn("#cap4", 6.0);   lineOut("#cap4", 6.78);
+      lineIn("#cap5", 7.15);
+      tl.fromTo("#cap5", { opacity: 1 }, { opacity: 0, duration: 0.08, immediateRender: false }, HUM_END + 0.1);
+      // three waves: the header drops in, then its notifications pop like kernels and stack up
+      HEADS.forEach((at, i) => {
+        tl.fromTo("#hd" + i, { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(2.2)" }, at);
+        lineIn("#hd" + i, at);
+        if (i < 2) tl.fromTo("#hd" + i, { opacity: 1 }, { opacity: 0, y: -30, duration: 0.15, ease: "power2.in", immediateRender: false }, HEADS[i + 1] - 0.14);
       });
-      tl.fromTo(".card", { y: 0, opacity: 1 }, { y: -60, opacity: 0, duration: 0.3, ease: "power3.in", stagger: 0.04, immediateRender: false }, 9.6);
-      // the flash of the burst, and of the ding
+      tl.fromTo("#hd2", { opacity: 1 }, { opacity: 0, y: -40, duration: 0.25, ease: "power2.in", immediateRender: false }, 14.4);
+      CARDS.forEach((at, i) => {
+        tl.fromTo("#c" + i, { scale: 0.2, opacity: 0, rotate: i % 2 ? 5 : -5 }, { scale: 1, opacity: 1, rotate: 0, duration: 0.45, ease: "back.out(2.6)" }, at);
+        tl.fromTo("#c" + i + " .ring", { scale: 0.7, opacity: 0.9 }, { scale: 1.9, opacity: 0, duration: 0.5, ease: "power2.out" }, at + 0.05);
+      });
+      tl.fromTo(".card", { y: 0, opacity: 1 }, { y: -60, opacity: 0, duration: 0.3, ease: "power3.in", stagger: 0.04, immediateRender: false }, 14.6);
+      // flashes: the plug, the burst, the ding
+      tl.fromTo("#flash", { opacity: 0.3 }, { opacity: 0, duration: 0.18, ease: "power2.out", immediateRender: false }, CONNECT);
       tl.fromTo("#flash", { opacity: 0.6 }, { opacity: 0, duration: 0.2, ease: "power2.out", immediateRender: false }, POP);
       tl.fromTo("#flash", { opacity: 0.22 }, { opacity: 0, duration: 0.3, ease: "power2.out", immediateRender: false }, DING);
       // end card
@@ -146,7 +185,7 @@
 
     <script type="module">
       import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.184.0/+esm";
-      const { POP, DING, HUM_END, PRE_POPS } = window.POPCORN;
+      const { ZERO, CONNECT, HEAT, POP, DING, HUM_END, PRE_POPS } = window.POPCORN;
       const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
       const seg = (t, a, b) => cl((t - a) / (b - a));
       const lerp = (a, b, k) => a + (b - a) * k;
@@ -199,6 +238,7 @@
       const rim = new THREE.DirectionalLight(0x5b8ff0, 2.2);
       rim.position.set(7, 4, -6);
       scene.add(rim);
+      const COLD = new THREE.Color(0x8fb2e6), WARM = new THREE.Color(0xffa24a), COLD_E = new THREE.Color(0x0c1424), WARM_E = new THREE.Color(0x3a2412);
       const inside = new THREE.PointLight(0xffa24a, 6, 9, 1.6);   // the oven lamp
       inside.position.set(-0.65, 2.3, -1.6);
       scene.add(inside);
@@ -329,8 +369,104 @@
       bagGroup.add(bag);
       const bumps = PRE_POPS.map(() => [rnd() * 1.4 - 0.7, rnd() * 1.4 - 0.7]);
 
+      // ------------------------------------------------------------------ the kagus power strip, the plug, the cord
+      await document.fonts.load("800 150px Inter");
+      const SOCK = new THREE.Vector3(0.15, 0, 2.45);          // strip centre on the counter
+      const HOLE = new THREE.Vector3(SOCK.x + 0.3, 0.36, SOCK.z);  // the socket, on top of the strip
+      const stripMat = new THREE.MeshStandardMaterial({ color: 0xe6e9ee, roughness: 0.4 });
+      const strip = new THREE.Mesh(new THREE.ExtrudeGeometry(rrect(-0.62, -0.32, 0.62, 0.32, 0.12), { depth: 0.3, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 3, curveSegments: 8 }), stripMat);
+      strip.rotation.x = -Math.PI / 2;
+      strip.position.set(SOCK.x, 0.03, SOCK.z);
+      strip.castShadow = true; strip.receiveShadow = true;
+      scene.add(strip);
+      const lcv = document.createElement("canvas"); lcv.width = 512; lcv.height = 200;
+      const lctx = lcv.getContext("2d");
+      lctx.font = "800 150px Inter, sans-serif"; lctx.textBaseline = "middle"; lctx.textAlign = "left";
+      const wK = lctx.measureText("kagus").width, wD = lctx.measureText(".").width, x0 = (512 - wK - wD) / 2;
+      lctx.fillStyle = "#10131a"; lctx.fillText("kagus", x0, 104);
+      lctx.fillStyle = "#3f7fe6"; lctx.fillText(".", x0 + wK, 104);
+      const lTex = new THREE.CanvasTexture(lcv); lTex.colorSpace = THREE.SRGBColorSpace; lTex.anisotropy = 8;
+      const label = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.26), new THREE.MeshBasicMaterial({ map: lTex, transparent: true }));
+      label.rotation.x = -Math.PI / 2;
+      label.position.set(SOCK.x - 0.24, 0.362, SOCK.z + 0.02);
+      scene.add(label);
+      const recess = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.02, 48), new THREE.MeshStandardMaterial({ color: 0x2a2f38, roughness: 0.6 }));
+      recess.position.set(HOLE.x, 0.352, HOLE.z);
+      scene.add(recess);
+      const holeMat = new THREE.MeshBasicMaterial({ color: 0x050608 });
+      for (const dx of [-0.075, 0.075]) { const h = new THREE.Mesh(new THREE.CircleGeometry(0.028, 20), holeMat); h.rotation.x = -Math.PI / 2; h.position.set(HOLE.x + dx, 0.364, HOLE.z); scene.add(h); }
+      const ledMat = new THREE.MeshStandardMaterial({ color: 0x1b2a44, emissive: 0x4f8dff, emissiveIntensity: 0, roughness: 0.3 });
+      const led = new THREE.Mesh(new THREE.TorusGeometry(0.235, 0.016, 10, 64), ledMat);
+      led.rotation.x = -Math.PI / 2;
+      led.position.set(HOLE.x, 0.362, HOLE.z);
+      scene.add(led);
+      const sockLight = new THREE.PointLight(0x5b95ff, 0, 5, 1.6);
+      sockLight.position.set(HOLE.x, 0.75, HOLE.z + 0.2);
+      scene.add(sockLight);
+      const shock = new THREE.Mesh(new THREE.RingGeometry(0.22, 0.27, 64), new THREE.MeshBasicMaterial({ color: 0x8fb8ff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+      shock.rotation.x = -Math.PI / 2;
+      shock.position.set(HOLE.x, 0.37, HOLE.z);
+      scene.add(shock);
+      // the plug: a round (Schuko) plug, cord out of the back
+      const plug = new THREE.Group();
+      scene.add(plug);
+      const plugMat = new THREE.MeshStandardMaterial({ color: 0x1d2027, roughness: 0.45, metalness: 0.1 });
+      const pBody = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.19, 0.34, 40), plugMat);
+      pBody.position.y = 0.17; pBody.castShadow = true;
+      plug.add(pBody);
+      const pBoot = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.12, 0.14, 24), plugMat);
+      pBoot.position.y = 0.4;
+      plug.add(pBoot);
+      const pinMat = new THREE.MeshStandardMaterial({ color: 0xc9ccd2, metalness: 1, roughness: 0.25 });
+      for (const dx of [-0.075, 0.075]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.19, 16), pinMat); p.position.set(dx, -0.09, 0); plug.add(p); }
+      const LIE = new THREE.Vector3(1.32, 0.19, 2.85);          // unplugged: on its side, pins towards the strip
+      const UP = new THREE.Vector3(HOLE.x, 0.365, HOLE.z);       // plugged in: the body sits on the socket
+      const ccv = document.createElement("canvas"); ccv.width = 1024; ccv.height = 4;
+      const cctx = ccv.getContext("2d");
+      const grd = cctx.createLinearGradient(0, 0, 1024, 0);
+      grd.addColorStop(0, "#000"); grd.addColorStop(0.44, "#000"); grd.addColorStop(0.5, "#fff"); grd.addColorStop(0.56, "#000"); grd.addColorStop(1, "#000");
+      cctx.fillStyle = grd; cctx.fillRect(0, 0, 1024, 4);
+      const pulseTex = new THREE.CanvasTexture(ccv);
+      const cordMat = new THREE.MeshStandardMaterial({ color: 0x1a1d23, roughness: 0.5, emissive: 0x7fb0ff, emissiveMap: pulseTex, emissiveIntensity: 0 });
+      const cord = new THREE.Mesh(new THREE.BufferGeometry(), cordMat);
+      cord.castShadow = true;
+      scene.add(cord);
+      const CORD_TAIL = [V3c(2.3, 0.04, 3.05), V3c(2.42, 0.04, 1.7), V3c(2.18, 0.04, 0.55), V3c(2.05, 0.05, -0.5)];
+      function V3c(x, y, z) { return new THREE.Vector3(x, y, z); }
+      const pq = new THREE.Quaternion(), qLie = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.05, 0.35, -Math.PI / 2)), qUp = new THREE.Quaternion();
+      function placePlug(t) {
+        const k1 = E.io(seg(t, CONNECT - 0.45, CONNECT - 0.1));     // lift and turn upright over the socket
+        const k2 = seg(t, CONNECT - 0.1, CONNECT);                   // drop in
+        const hover = UP.clone().setY(0.72);
+        plug.position.lerpVectors(LIE, hover, k1);
+        plug.position.y += Math.sin(Math.PI * k1) * 0.25;
+        if (k2 > 0) plug.position.y = lerp(0.72, UP.y, k2 * k2);
+        if (t > CONNECT) plug.position.y = UP.y - 0.025 * Math.exp(-(t - CONNECT) * 30) * Math.cos((t - CONNECT) * 60);
+        pq.slerpQuaternions(qLie, qUp, k1);
+        plug.quaternion.copy(pq);
+        // the cord leaves the back of the plug, bends down to the counter and runs under the microwave
+        plug.updateMatrixWorld(true);
+        const ex = new THREE.Vector3(0, 0.47, 0).applyMatrix4(plug.matrixWorld);
+        const dir = new THREE.Vector3(0, 1, 0).applyQuaternion(plug.quaternion);
+        const p1 = ex.clone().addScaledVector(dir, 0.16), p2 = p1.clone().lerp(CORD_TAIL[0], 0.5);
+        p2.y = Math.max(0.04, p2.y * 0.4);
+        const curve = new THREE.CatmullRomCurve3([ex, p1, p2, ...CORD_TAIL], false, "centripetal");
+        cord.geometry.dispose();
+        cord.geometry = new THREE.TubeGeometry(curve, 140, 0.035, 8, false);
+        // the power: a pulse runs from the plug to the oven
+        const u = seg(t, CONNECT + 0.05, HEAT - 0.02);
+        pulseTex.offset.x = 0.5 - u;
+        cordMat.emissiveIntensity = u > 0 && u < 1 ? 6 : 0;
+        const on = t >= CONNECT ? 1 : 0;
+        ledMat.emissiveIntensity = on * (3 + 9 * Math.exp(-(t - CONNECT) * 6));
+        sockLight.intensity = on * (2.5 + 30 * Math.exp(-(t - CONNECT) * 7));
+        const sk = seg(t, CONNECT, CONNECT + 0.55);
+        shock.scale.setScalar(1 + 6 * E.out(sk));
+        shock.material.opacity = sk > 0 && sk < 1 ? 0.9 * (1 - sk) : 0;
+      }
+
       function shapeBag(t) {
-        const I = 0.12 + 0.88 * Math.pow(E.smooth(seg(t, 0, 4.7)), 1.2);
+        const I = 0.12 + 0.88 * Math.pow(E.smooth(seg(t, HEAT, 9.7)), 1.2);
         const pos = bagGeo.attributes.position.array;
         for (let i = 0; i < pos.length; i += 3) {
           const x = bagBase[i], y = bagBase[i + 1], z = bagBase[i + 2];
@@ -372,7 +508,13 @@
       let lastDisp = "";
       function drawDisplay(t) {
         let chars, colon;
-        if (t < POP) { chars = ["0", "0", String(Math.max(1, 5 - Math.floor(t)))]; colon = (t % 1) < 0.5 || t >= HUM_END; }
+        if (t < ZERO) { chars = ["0", "0", String(5 - Math.floor(t / 0.9))]; colon = (t % 0.9) < 0.45; }
+        else if (t < CONNECT) {                                   // 0:00 and nothing: it blinks three times, then just sits there
+          const on = t > ZERO + 0.6 || ((t - ZERO) % 0.2) < 0.12;
+          chars = on ? ["0", "0", "0"] : [" ", " ", " "]; colon = on;
+        }
+        else if (t < HEAT) { chars = [" ", "0", "n"]; colon = false; }
+        else if (t < POP) { chars = ["0", "0", String(Math.max(1, Math.ceil(POP - t)))]; colon = ((t - HEAT) % 1) < 0.5 || t >= HUM_END; }
         else if (t < POP + 0.06) { chars = ["0", "0", "0"]; colon = true; }
         else { chars = ["E", "n", "d"]; colon = false; }
         const key = chars.join("") + colon;
@@ -430,7 +572,7 @@
       const G = -7.5;
 
       // time warp: full speed for the burst, then slow motion while the notifications pop
-      const speed = (t) => (t < 5.3 ? 1 : t < 5.8 ? lerp(1, 0.06, E.out(seg(t, 5.3, 5.8))) : t < 9.6 ? 0.06 : lerp(0.06, 0.6, seg(t, 9.6, 10.4)));
+      const speed = (t) => (t < 10.3 ? 1 : t < 10.8 ? lerp(1, 0.06, E.out(seg(t, 10.3, 10.8))) : t < 14.6 ? 0.06 : lerp(0.06, 0.6, seg(t, 14.6, 15.4)));
       const TAU = new Float32Array(10 * 600 + 2);
       for (let k = 1; k < TAU.length; k++) TAU[k] = TAU[k - 1] + speed(POP + (k - 0.5) / 600) / 600;
       const tau = (t) => { if (t <= POP) return 0; const x = (t - POP) * 600, i = Math.min(TAU.length - 2, Math.floor(x)); return TAU[i] + (TAU[i + 1] - TAU[i]) * (x - i); };
@@ -446,7 +588,7 @@
       const LOGO_C = new THREE.Vector3(0, 5.73, 3.5), LOGO_W = 2.05 / window.LOGO_ASPECT;
       const NL = Math.min(window.LOGO_PTS.length, NP);
       const tmp = new THREE.Vector3();
-      const order = [...Array(NP).keys()].sort((a, b) => phys(pc[a], tau(9.9), tmp).y - phys(pc[b], tau(9.9), new THREE.Vector3()).y);
+      const order = [...Array(NP).keys()].sort((a, b) => phys(pc[a], tau(14.9), tmp).y - phys(pc[b], tau(14.9), new THREE.Vector3()).y);
       const tg = window.LOGO_PTS.map(([x, y], i) => [x, y, i]).sort((a, b) => a[1] - b[1]);
       seed = 5;
       order.forEach((idx, k) => {
@@ -454,7 +596,7 @@
         if (k < NL) {
           const [x, y] = tg[k];
           c.t = new THREE.Vector3(LOGO_C.x + x * LOGO_W, LOGO_C.y + y * LOGO_W, LOGO_C.z + (rnd() - 0.5) * 0.12);
-          c.start = 9.85 + 1.15 * (k / NL) + 0.12 * rnd();
+          c.start = 14.85 + 1.15 * (k / NL) + 0.12 * rnd();
           c.rest = new THREE.Euler(rnd() * 6.3, rnd() * 6.3, rnd() * 6.3);
         }
       });
@@ -484,8 +626,8 @@
                 if (t > DING) { const u = t - DING - 0.35 * PP.distanceTo(LOGO_C) / 2; if (u > 0) sc *= 1 + 0.35 * Math.exp(-u * 10) * Math.sin(u * 30); }
                 if (t > DING) { R.set(c.rest.x + 0.15 * Math.sin(t * 1.3 + c.h * 9), c.rest.y + 0.15 * Math.cos(t * 1.1 + c.h * 7), c.rest.z); Q.setFromEuler(R); }
               }
-            } else if (t > 9.6) {
-              const u = t - 9.6;                         // pieces with no place in the logo fall away
+            } else if (t > 14.6) {
+              const u = t - 14.6;                         // pieces with no place in the logo fall away
               PP.y -= 4.5 * u * u;
               if (PP.y < c.size) PP.y = c.size;
             }
@@ -500,33 +642,32 @@
 
       // ------------------------------------------------------------------ camera
       const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
-      const P0 = V3(0.6, 2.05, 11.6), T0 = V3(0.3, 1.45, 0);
+      const A0 = V3(0.6, 2.05, 11.6), U0 = V3(0.3, 1.45, 0);       // the cold oven
+      const A1 = V3(0.6, 1.95, 10.6), U1 = V3(0.35, 1.3, 0.4);
+      const C0 = V3(1.45, 2.2, 6.75), W0 = V3(0.62, 0.3, 2.55);    // the counter: the plug and the kagus strip
+      const C1 = V3(1.3, 1.9, 6.05), W1 = V3(0.6, 0.32, 2.55);
+      const H0 = V3(0.6, 1.95, 9.9), N0 = V3(0.45, 1.45, 0);       // follow the power back up; the oven heats
       const P1 = V3(0.6, 1.8, 9.2), T1 = V3(0.55, 1.45, 0);
       const P2 = V3(0, 2.6, 12.5), T2 = V3(0, 2.5, 2);
       const P3 = V3(-0.35, 2.75, 11.6), T3 = V3(-0.1, 2.55, 2);
       const P4 = V3(0, 5.0, 12.5), T4 = V3(0, 4.6, 3.5);
       const P5 = V3(0, 4.95, 11.9), T5 = V3(0, 4.62, 3.5);
       const cp = new THREE.Vector3(), ct = new THREE.Vector3();
+      const mv = (pa, ta_, pb, tb, k) => { cp.lerpVectors(pa, pb, k); ct.lerpVectors(ta_, tb, k); };
       function placeCamera(t) {
-        if (t < POP) {
-          const k = E.io(seg(t, 0, HUM_END));
-          cp.lerpVectors(P0, P1, k); ct.lerpVectors(T0, T1, k);
-        } else if (t < 5.7) {
-          const k = E.expo(seg(t, POP, 5.7));
-          cp.lerpVectors(P1, P2, k); ct.lerpVectors(T1, T2, k);
-        } else if (t < 9.6) {
-          const k = E.io(seg(t, 5.7, 9.6));
-          cp.lerpVectors(P2, P3, k); ct.lerpVectors(T2, T3, k);
-        } else if (t < 11.9) {
-          const k = E.io(seg(t, 9.6, 11.9));
-          cp.lerpVectors(P3, P4, k); ct.lerpVectors(T3, T4, k);
-        } else {
-          const k = E.out(seg(t, 11.9, 15));
-          cp.lerpVectors(P4, P5, k); ct.lerpVectors(T4, T5, k);
-        }
+        if (t < 4.8) mv(A0, U0, A1, U1, E.io(seg(t, 0, 4.8)));
+        else if (t < 5.9) mv(A1, U1, C0, W0, E.io(seg(t, 4.8, 5.9)));
+        else if (t < CONNECT + 0.12) mv(C0, W0, C1, W1, E.out(seg(t, 5.9, CONNECT + 0.12)));
+        else if (t < HEAT) mv(C1, W1, H0, N0, E.io(seg(t, CONNECT + 0.12, HEAT)));
+        else if (t < POP) mv(H0, N0, P1, T1, E.io(seg(t, HEAT, HUM_END)));
+        else if (t < 10.7) mv(P1, T1, P2, T2, E.expo(seg(t, POP, 10.7)));
+        else if (t < 14.6) mv(P2, T2, P3, T3, E.io(seg(t, 10.7, 14.6)));
+        else if (t < 16.9) mv(P3, T3, P4, T4, E.io(seg(t, 14.6, 16.9)));
+        else mv(P4, T4, P5, T5, E.out(seg(t, 16.9, 20)));
         // shake: a nervous build, dead still in the silence, a hit on the burst, a tap on the ding
-        let a = t < HUM_END ? 0.022 * Math.pow(seg(t, 1.2, HUM_END), 2) : 0;
+        let a = t > HEAT && t < HUM_END ? 0.022 * Math.pow(seg(t, HEAT + 0.3, HUM_END), 2) : 0;
         for (const p of PRE_POPS) if (t > p && t < HUM_END) a += 0.035 * Math.exp(-(t - p) * 18);
+        if (t >= CONNECT) a += 0.05 * Math.exp(-(t - CONNECT) * 14);
         if (t >= POP) a += 0.3 * Math.exp(-(t - POP) * 6);
         if (t >= DING) a += 0.06 * Math.exp(-(t - DING) * 9);
         cp.x += a * Math.sin(t * 83.1); cp.y += a * Math.cos(t * 71.7); ct.x += a * 0.5 * Math.sin(t * 59.3);
@@ -539,7 +680,8 @@
         placeCamera(t);
         drawDisplay(t);
         // the turntable turns while the oven runs; the bag twitches, then bursts
-        const turn = 0.8 * Math.min(t, POP);
+        const turn = 0.8 * cl(t - HEAT, 0, POP - HEAT);   // nothing turns until the power is in
+        placePlug(t);
         tray.rotation.y = turn;
         bagGroup.rotation.y = turn;
         if (t < POP + 0.05) {
@@ -555,14 +697,17 @@
         doorPivot.rotation.y = -1.9 * E.back(cl(T / 0.16));
         // lights
         const flick = 1 + 0.04 * Math.sin(t * 50) + 0.03 * Math.sin(t * 23);
-        let lamp = t < POP ? 11 * flick : lerp(70, 9, E.out(seg(t, POP, 5.8)));
-        lamp *= 1 - 0.9 * seg(t, 10, 12);
-        inside.intensity = lamp;
-        cavMat.emissiveIntensity = t < POP ? 1 : lerp(4, 1, seg(t, POP, 5.8)) * (1 - 0.92 * seg(t, 10, 12));
-        spill.intensity = t < POP ? 1.1 * flick : lerp(40, 6, E.out(seg(t, POP, 5.8))) * (1 - 0.7 * seg(t, 10, 12));
-        key.intensity = 1.6 * (1 - 0.35 * seg(t, 10, 12));
-        cavMat.color.setRGB(0.85, 0.8, 0.71).multiplyScalar(1 - 0.85 * seg(t, 10, 12));
-        front.intensity = 60 * E.smooth(seg(t, 10, 11.8)) * (1 + 0.8 * (t > DING ? Math.exp(-(t - DING) * 4) : 0));
+        const hk = E.out(seg(t, HEAT - 0.04, HEAT + 0.12));             // cold blue standby light -> warm heat
+        const dim = 1 - seg(t, 15, 17);                                  // the oven fades so the logo leads
+        inside.color.copy(COLD).lerp(WARM, hk);
+        cavMat.emissive.copy(COLD_E).lerp(WARM_E, hk);
+        let lamp = t < HEAT ? 3.2 : t < POP ? lerp(40, 11, E.out(seg(t, HEAT, HEAT + 0.5))) * flick : lerp(70, 9, E.out(seg(t, POP, 10.8)));
+        inside.intensity = lamp * (1 - 0.9 * (1 - dim));
+        cavMat.emissiveIntensity = t < POP ? lerp(0.7, 1, hk) : lerp(4, 1, seg(t, POP, 10.8)) * (1 - 0.92 * (1 - dim));
+        spill.intensity = t < HEAT ? 0 : t < POP ? lerp(6, 1.1, E.out(seg(t, HEAT, HEAT + 0.5))) * flick : lerp(40, 6, E.out(seg(t, POP, 10.8))) * (1 - 0.7 * (1 - dim));
+        key.intensity = 1.6 * (1 - 0.35 * (1 - dim));
+        cavMat.color.setRGB(0.85, 0.8, 0.71).multiplyScalar(1 - 0.85 * (1 - dim));
+        front.intensity = 60 * E.smooth(seg(t, 15, 16.8)) * (1 + 0.8 * (t > DING ? Math.exp(-(t - DING) * 4) : 0));
         placePopcorn(t);
         renderer.render(scene, camera);
       }
