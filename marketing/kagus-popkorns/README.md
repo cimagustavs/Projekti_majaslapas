@@ -32,7 +32,7 @@ Ideja: tavs bizness ir kā popkorns krāsnī. Viss ir gatavs, laiks skrien, bet 
 ```bash
 python3 logo_points.py
 python3 music.py assets/mix-raw.wav
-ffmpeg -i assets/mix-raw.wav -af "volume=5.8dB,alimiter=limit=0.7:level=false" assets/mix.wav
+ffmpeg -i assets/mix-raw.wav -af "volume=7.6dB,alimiter=limit=0.7:level=false" assets/mix.wav
 npx hyperframes render --quality delivery --fps 60
 ```
 
