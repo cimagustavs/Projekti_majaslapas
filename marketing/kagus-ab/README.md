@@ -8,15 +8,15 @@ Formāts ir "dopamīna cilpa": likmes, jautājums, viltus virziens, jauns āķis
 
 | Laiks | Bīts | Kas notiek |
 |---|---|---|
-| 0–1,5 s | Likmes | 22:47. "Laurai rīt kāzas. Mati — nav nogriezti." Pulkstenis un meklēšanas rezultāti ir redzami jau pirmajā kadrā. |
+| 0–1,5 s | Likmes | 22:47. "Laurai rīt kāzas. Mati - nav nogriezti." Pulkstenis un meklēšanas rezultāti ir redzami jau pirmajā kadrā. |
 | 1,5–3 s | Jautājums | Telefons sadalās divos celiņos. "Kur viņa pierakstīsies? A vai B?" |
 | 3–6,5 s | Viltus virziens | A izskatās kā žurnālā, un tai parādās atzīmes "Skaists dizains ✓", "4,9 ★ ✓" un "Kā žurnālā ✓". B ir "vienkārša…". "Skaidrs, ka A." |
 | 6,5 s | Pagrieziens | Kadrs sastingst pelēks, un parādās "Nē." |
 | 7,2–12,5 s | Sacensības | A: ielāde, izvēlne, "zvaniet darba laikā", zvans, "slēgts". B: brīvie laiki ir pirmajā ekrānā, viens pieskāriens, vārds, ✓ 00:11. |
 | 12,5–14 s | Jauns āķis | "B uzvarēja ar 1 lietu. Ne ar dizainu. Ar ko?" |
-| 14–17 s | Atbilde | "Brīvie laiki — uzreiz. Bez zvana. Arī 23:00." Brīvie laiki iedegas viens pēc otra. |
-| 17–19,5 s | Jautājums skatītājam | "Un tava lapa — A vai B?" Burti A un B iedegas pārmaiņus kā ruletē. |
-| 19,5–22 s | CTA | "Komentē PĀRBAUDE — pateiksim, vai tava lapa ir A vai B. Bez maksas." Pēc tam kagus.eu un "We do it better." |
+| 14–17 s | Atbilde | "Brīvie laiki - uzreiz. Bez zvana. Arī 23:00." Brīvie laiki iedegas viens pēc otra. |
+| 17–19,5 s | Jautājums skatītājam | "Un tava lapa - A vai B?" Burti A un B iedegas pārmaiņus kā ruletē. |
+| 19,5–22 s | CTA | "Komentē PĀRBAUDE - pateiksim, vai tava lapa ir A vai B. Bez maksas." Pēc tam kagus.eu un "We do it better." |
 
 Kāpēc skatās ilgāk par 3. sekundi: līdz tam skatītājs klusībā jau ir izvēlējies A vai B, un viņš paliek, lai uzzinātu, vai ir uzminējis.
 

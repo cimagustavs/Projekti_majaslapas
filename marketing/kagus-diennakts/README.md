@@ -9,7 +9,7 @@ Stils atšķiras no "Popkorns" (3D, asi triecieni) un "Atjaunojam" (telefons, sk
 | Laiks | Kas notiek |
 |---|---|
 | 0–4,5 s | Diena (08:00 → 17:30). Saule iet pa loku, garām iet klienti. "Kas notiek, kad tu aizslēdz durvis?" |
-| 4,45–5,25 s | Saulriets. Rullo slēgi nobrauc lejā, iedegas laterna, un logā nodziest gaisma. "Tu ej mājās. Klienti — nē." |
+| 4,45–5,25 s | Saulriets. Rullo slēgi nobrauc lejā, iedegas laterna, un logā nodziest gaisma. "Tu ej mājās. Klienti - nē." |
 | 5,4–6,6 s | Iestājas nakts: zvaigznes un mēness. |
 | 6,6–7,4 s | Virs guļošās kafejnīcas paceļas stikla rezervāciju kartīte. |
 | 7,5–12 s | Gaismas punkti no kadra malām pa līknēm atlido uz kartīti. Katrs aizpilda vienu rindu (0/7 → 7/7), un katrs ir viena melodijas nots. "Mājaslapa pieņem rezervācijas naktī." |
