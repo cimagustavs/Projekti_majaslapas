@@ -22,7 +22,7 @@ Ja ir interese, atbildiet uz šo e-pastu, un atsūtīšu dažus projektus, pie k
 
 Ar cieņu,
 Kārlis Anmanis
-kagus.eu | +371 20 216 090
+kagus.eu | +371 20 152 277
 
 Ja nevēlaties saņemt šādas ziņas, atbildiet "Nē", un vairs nerakstīšu."""
 
@@ -40,7 +40,7 @@ If you're interested, reply to this e-mail and I'll send over a few projects we'
 
 Best regards,
 Kārlis Anmanis
-kagus.eu | +371 20 216 090
+kagus.eu | +371 20 152 277
 
 If you'd rather not receive messages like this, reply "No" and I won't write again."""
 
