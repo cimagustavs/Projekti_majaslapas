@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kārlis Anmanis</title>
+<meta name="description" content="Kārlis Anmanis - kagus un kontakti.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=TikTok+Sans:opsz,wdth,wght@12..36,75..150,400..900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e10;
+    --card: #19191c;
+    --line: #2a2a2f;
+    --text: #f4f4f5;
+    --muted: #a1a1aa;
+    --acc: #ff9a3c;
+    --acc-ink: #1a0f04;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "TikTok Sans", system-ui, -apple-system, sans-serif;
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    padding: 56px 16px 40px;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; }
+
+  .avatar {
+    width: 112px; height: 112px; border-radius: 50%;
+    background: var(--card) center / cover no-repeat;
+    border: 3px solid var(--acc);
+    display: grid; place-items: center;
+    font-size: 44px; font-weight: 900; color: var(--acc);
+    margin-bottom: 18px;
+  }
+  h1 {
+    font-size: 34px; font-weight: 900; font-stretch: 80%;
+    text-transform: uppercase; letter-spacing: .5px; line-height: 1;
+  }
+  .bio { color: var(--muted); font-size: 16px; text-align: center; margin: 10px 0 30px; line-height: 1.45; }
+
+  .label {
+    align-self: flex-start; font-size: 12px; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--muted); margin: 0 0 10px 4px;
+  }
+
+  .main-btn {
+    width: 100%; display: flex; align-items: center; gap: 14px;
+    background: var(--acc); color: var(--acc-ink); text-decoration: none;
+    border-radius: 18px; padding: 18px 20px; margin-bottom: 30px;
+    transition: transform .15s ease;
+  }
+  .main-btn:active { transform: scale(.98); }
+  .main-btn .logo {
+    width: 46px; height: 46px; border-radius: 12px; background: var(--acc-ink); color: var(--acc);
+    display: grid; place-items: center; font-weight: 900; font-size: 22px; flex: none;
+  }
+  .main-btn b { display: block; font-size: 20px; font-weight: 900; font-stretch: 80%; text-transform: uppercase; }
+  .main-btn small { font-size: 14px; opacity: .8; }
+  .main-btn .arrow { margin-left: auto; font-size: 22px; font-weight: 900; }
+
+  .contact { width: 100%; display: grid; gap: 10px; margin-bottom: 30px; }
+  .btn {
+    display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--text);
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px;
+    font-size: 17px; font-weight: 600; transition: transform .15s ease, border-color .15s ease;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn:hover { border-color: var(--acc); }
+  .btn svg { width: 24px; height: 24px; flex: none; fill: var(--acc); }
+  .btn span.sub { margin-left: auto; color: var(--muted); font-weight: 400; font-size: 15px; }
+
+  .social { display: flex; gap: 14px; margin-bottom: 36px; }
+  .social a {
+    width: 52px; height: 52px; border-radius: 50%; background: var(--card); border: 1px solid var(--line);
+    display: grid; place-items: center;
+  }
+  .social svg { width: 22px; height: 22px; fill: var(--text); }
+
+  footer { color: var(--muted); font-size: 13px; }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <!-- Photo: put karlis.jpg next to this file and replace the K with nothing:
+       <div class="avatar" style="background-image:url(karlis.jpg)"></div> -->
+  <div class="avatar">K</div>
+  <h1>Kārlis Anmanis</h1>
+  <p class="bio">Filmēju to, ko daru.<br>Kopā ar Gustavu vadu kagus.</p>
+
+  <p class="label">Mans uzņēmums</p>
+  <a class="main-btn" href="https://kagus.eu" target="_blank" rel="noopener">
+    <span class="logo">K</span>
+    <span><b>kagus</b><small>Paskaties, ko mēs darām</small></span>
+    <span class="arrow">→</span>
+  </a>
+
+  <p class="label">Sazinies ar mani</p>
+  <div class="contact">
+    <a class="btn" href="https://wa.me/37120152277" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.8 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1a17 17 0 0 1-1.7-.6 13 13 0 0 1-5-4.4c-.4-.5-1.2-1.6-1.2-3s.8-2.2 1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.6.3.1.2.1.8-.1 1.4Z"/></svg>
+      WhatsApp<span class="sub">20 152 277</span>
+    </a>
+    <a class="btn" href="tel:+37120152277">
+      <svg viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z"/></svg>
+      Zvanīt<span class="sub">20 152 277</span>
+    </a>
+    <a class="btn" href="mailto:EPASTS_TE">
+      <svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6c0-1.1.9-2 2-2Zm8 7 8-5H4l8 5Zm0 2L4 8v10h16V8l-8 5Z"/></svg>
+      E-pasts<span class="sub">EPASTS_TE</span>
+    </a>
+  </div>
+
+  <div class="social">
+    <a href="https://www.tiktok.com/@TIKTOK_TE" target="_blank" rel="noopener" aria-label="TikTok">
+      <svg viewBox="0 0 24 24"><path d="M16.6 2h-3.4v13.4a2.9 2.9 0 1 1-2-2.8V9.1a6.3 6.3 0 1 0 5.4 6.3V8.6a8 8 0 0 0 4.4 1.4V6.6a4.5 4.5 0 0 1-4.4-4.6Z"/></svg>
+    </a>
+    <a href="https://www.instagram.com/INSTAGRAM_TE" target="_blank" rel="noopener" aria-label="Instagram">
+      <svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4ZM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4ZM12 2c-2.7 0-3.1 0-4.1.1-1.1 0-1.8.2-2.4.5a5 5 0 0 0-2.9 2.9c-.3.6-.5 1.3-.5 2.4C2 8.9 2 9.3 2 12s0 3.1.1 4.1c0 1.1.2 1.8.5 2.4a5 5 0 0 0 2.9 2.9c.6.3 1.3.5 2.4.5 1 .1 1.4.1 4.1.1s3.1 0 4.1-.1c1.1 0 1.8-.2 2.4-.5a5 5 0 0 0 2.9-2.9c.3-.6.5-1.3.5-2.4.1-1 .1-1.4.1-4.1s0-3.1-.1-4.1c0-1.1-.2-1.8-.5-2.4a5 5 0 0 0-2.9-2.9c-.6-.3-1.3-.5-2.4-.5C15.1 2 14.7 2 12 2Zm0 1.8c2.7 0 3 0 4 .1 1 0 1.5.2 1.9.3.5.2.8.4 1.1.8.4.3.6.7.8 1.1.1.4.3.9.3 1.9.1 1 .1 1.3.1 4s0 3-.1 4c0 1-.2 1.5-.3 1.9-.2.5-.4.8-.8 1.1-.3.4-.7.6-1.1.8-.4.1-.9.3-1.9.3-1 .1-1.3.1-4 .1s-3 0-4-.1c-1 0-1.5-.2-1.9-.3a3 3 0 0 1-1.1-.8c-.4-.3-.6-.7-.8-1.1-.1-.4-.3-.9-.3-1.9-.1-1-.1-1.3-.1-4s0-3 .1-4c0-1 .2-1.5.3-1.9.2-.5.4-.8.8-1.1.3-.4.7-.6 1.1-.8.4-.1.9-.3 1.9-.3 1-.1 1.3-.1 4-.1Z"/></svg>
+    </a>
+  </div>
+
+  <footer><a href="https://kagus.eu">kagus.eu</a></footer>
+</main>
+</body>
+</html>
